@@ -44,3 +44,5 @@
 
 // Conditionally noexcept if expr is noexcept.
 #define KOR_NOEXCEPT_EXPR(...) noexcept(noexcept(__VA_ARGS__))
+#define KOR_NOEXCEPT_EXPR_RET(...) noexcept(noexcept(__VA_ARGS__)) -> decltype(__VA_ARGS__)
+#define KOR_NOEXCEPT_EXPR_RET_BODY(...) noexcept(noexcept(__VA_ARGS__)) -> decltype(__VA_ARGS__) { return __VA_ARGS__; }

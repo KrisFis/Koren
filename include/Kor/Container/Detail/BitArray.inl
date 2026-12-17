@@ -99,33 +99,33 @@ typename TBitArray<WordT, AllocatorFamilyT>::ConstReferenceType TBitArray<WordT,
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::AllocatorType& TBitArray<WordT, AllocatorFamilyT>::GetAllocator() noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::AllocatorType& TBitArray<WordT, AllocatorFamilyT>::GetAllocator() noexcept
 {
-	TODO_IMPLEMENT()
+	return _storage.Allocator;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-const typename TBitArray<WordT, AllocatorFamilyT>::AllocatorType& TBitArray<WordT, AllocatorFamilyT>::GetAllocator() const noexcept
+KOR_FORCEINLINE const typename TBitArray<WordT, AllocatorFamilyT>::AllocatorType& TBitArray<WordT, AllocatorFamilyT>::GetAllocator() const noexcept
 {
-	TODO_IMPLEMENT()
+	return _storage.Allocator;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBitArray<WordT, AllocatorFamilyT>::GetData() noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBitArray<WordT, AllocatorFamilyT>::GetData() noexcept
 {
-	TODO_IMPLEMENT()
+	return _storage.Data;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-const typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBitArray<WordT, AllocatorFamilyT>::GetData() const noexcept
+KOR_FORCEINLINE const typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBitArray<WordT, AllocatorFamilyT>::GetData() const noexcept
 {
-	TODO_IMPLEMENT()
+	return _storage.Data;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetNum() const noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetNum() const noexcept
 {
-	TODO_IMPLEMENT()
+	return _storage.ToBitIndex()
 }
 
 template<typename WordT, typename AllocatorFamilyT>

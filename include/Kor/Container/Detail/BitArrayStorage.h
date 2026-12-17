@@ -5,14 +5,12 @@
 
 #include "Kor/Container/Minimal.h"
 
-#include "Kor/Container/Detail/ArrayStorage.h"
-
 KOR_NAMESPACE_BEGIN
 
 namespace Detail
 {
 	template<typename WordT, typename AllocatorT>
-	class TBitArrayStorage : public TArrayStorage<WordT, AllocatorT>
+	class TBitArrayStorage
 	{
 		using Super = TArrayStorage<WordT, AllocatorT>;
 		using Super::ElementType; // private: discourage use, prefer WordType
@@ -49,6 +47,13 @@ namespace Detail
 		{
 			return bitNum > 0
 				? ((bitNum + BitsPerWord - 1) / BitsPerWord)
+				: 0;
+		}
+
+		static constexpr SizeType ToBitNum(SizeType num) noexcept
+		{
+			return num > 0
+				? num * BitsPerWord
 				: 0;
 		}
 

@@ -5,6 +5,7 @@
 
 #include "Kor/Container/Minimal.h"
 
+#include "Kor/Container/Algo.h"
 #include "Kor/Container/ArrayView.h"
 #include "Kor/Container/Detail/ArrayStorage.h"
 
@@ -19,8 +20,7 @@
 #include "Kor/Utility/Swap.h"
 
 KOR_NAMESPACE_BEGIN
-
-// [ TArray ]
+	// [ TArray ]
 // A dynamically-sized, heap-allocated array container.
 // * ElementType must be non-void and pure (non-reference, non-cv)
 //
