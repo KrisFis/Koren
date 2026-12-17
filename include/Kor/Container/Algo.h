@@ -64,6 +64,14 @@ namespace Algo
 
 		return RetType{nullptr};
 	}
+
+	// Returns whether container contains element by predicate
+	// Predicate: bool(const ElementType&)
+	template<typename ContainerT, typename PredT>
+	KOR_FORCEINLINE bool ContainsBy(const ContainerT& container, PredT&& pred)
+	{
+		return !!FindBy(container, Forward<PredT>(pred));
+	}
 }
 
 KOR_NAMESPACE_END

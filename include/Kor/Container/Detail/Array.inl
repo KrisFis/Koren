@@ -394,15 +394,21 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename KeyType>
 KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::Contains(const KeyType& key) const noexcept
 {
-	return !!Find(key);
+	return Algo::ContainsBy(
+		[&key](const ElementType& el) noexcept -> bool
+		{
+			return SMemoryOps::IsEqual(&el, &key);
+		}
+	);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 template<typename PredT>
 KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::ContainsBy(PredT&& pred) const
 {
-	return !!FindBy(Forward<PredT>(pred));
+	return Algo::ContainsBy(Forward<PredT>(pred));
 }
+
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Reserve(SizeType num) noexcept
 {
