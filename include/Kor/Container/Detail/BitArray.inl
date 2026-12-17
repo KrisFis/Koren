@@ -125,7 +125,7 @@ KOR_FORCEINLINE const typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBi
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetNum() const noexcept
 {
-	return _storage.ToBitIndex()
+	return _storage.ToBitIndex() *
 }
 
 template<typename WordT, typename AllocatorFamilyT>
