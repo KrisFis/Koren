@@ -4,19 +4,6 @@
 #pragma once // silence tooling
 
 template<typename WordT, typename AllocatorFamilyT>
-struct TContainerTraits<TBitArray<WordT, AllocatorFamilyT>>
-	: TContainerTraitsBase<TBitArray<WordT, AllocatorFamilyT>>
-{
-	using Type = TBitArray<AllocatorFamilyT>;
-
-	using ElementType = bool;
-	using AllocatorFamilyType = AllocatorFamilyT;
-	using SizeType = typename Type::SizeType;
-
-	enum { InlineMemory = false };
-};
-
-template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE constexpr TBitArray<WordT, AllocatorFamilyT>::TBitArray() noexcept
 	: _storage()
 {}
@@ -32,70 +19,110 @@ KOR_FORCEINLINE consteval TBitArray<WordT, AllocatorFamilyT>::TBitArray(Init::SC
 {}
 
 template<typename WordT, typename AllocatorFamilyT>
-TBitArray<WordT, AllocatorFamilyT>::TBitArray(const TBitArray& other) noexcept
+KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::TBitArray(const TBitArray& other) noexcept
 	: TBitArray()
 {
-	TODO_IMPLEMENT()
+	if (other._storage.Num == 0) return;
+	_storage.template CopyFromOther<false>(other._storage);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-constexpr TBitArray<WordT, AllocatorFamilyT>::TBitArray(TBitArray&& other) noexcept
+KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::TBitArray(TBitArray&& other) noexcept
+	: TBitArray()
 {
-	TODO_IMPLEMENT()
+	if (other._storage.Num == 0) return;
+	_storage.template MoveFromOther<false>(Move(other._storage));
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-TBitArray<WordT, AllocatorFamilyT>::TBitArray(SizeType num, bool value) noexcept
+KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::TBitArray(bool val, SizeType num) noexcept
+	: TBitArray()
 {
-	TODO_IMPLEMENT()
+	if (num == 0) return;
+
+	_storage.template Reallocate<false>(num);
+	SMemoryOps::Fill(_storage.Data, (uint8)val, num);
+
+	_storage.Num = num;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-TBitArray<WordT, AllocatorFamilyT>::TBitArray(AllocatorType&& allocator, SizeType num, bool value) noexcept
+KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::TBitArray(AllocatorType&& allocator, bool val, SizeType num) noexcept
+	: TBitArray(Move(allocator))
 {
-	TODO_IMPLEMENT()
+	if (num == 0) return;
+
+	_storage.template Reallocate<false>(num);
+	SMemoryOps::Fill(_storage.Data, (uint8)val, num);
+
+	_storage.Num = num;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-TBitArray<WordT, AllocatorFamilyT>::~TBitArray() noexcept
+KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::~TBitArray() noexcept
 {
-	TODO_IMPLEMENT()
+	if (_storage.ReservedNum == 0) return;
+	_storage.Deallocate();
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-TBitArray<WordT, AllocatorFamilyT>& TBitArray<WordT, AllocatorFamilyT>::operator=(const TBitArray& other) noexcept
+KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>& TBitArray<WordT, AllocatorFamilyT>::operator=(const TBitArray& other) noexcept
 {
-	TODO_IMPLEMENT()
+	if (this != &other)
+	{
+		_storage.CopyFromOther(other._storage);
+	}
+	return *this;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-TBitArray<WordT, AllocatorFamilyT>& TBitArray<WordT, AllocatorFamilyT>::operator=(TBitArray&& other) noexcept
+KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>& TBitArray<WordT, AllocatorFamilyT>::operator=(TBitArray&& other) noexcept
 {
-	TODO_IMPLEMENT()
+	if (this != &other)
+	{
+		_storage.MoveFromOther(Move(other._storage));
+	}
+	return *this;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-bool TBitArray<WordT, AllocatorFamilyT>::operator==(const TBitArray& other) const noexcept
+KOR_INLINE bool TBitArray<WordT, AllocatorFamilyT>::operator==(const TBitArray& other) const noexcept
 {
-	TODO_IMPLEMENT()
+	return
+		_storage.Num == other._storage.Num &&
+		SMemoryOps::IsEqual((void*)_storage.Data, (void*)other._storage.Data, _storage.Num);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-bool TBitArray<WordT, AllocatorFamilyT>::operator!=(const TBitArray& other) const noexcept
+KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::operator!=(const TBitArray& other) const noexcept
 {
-	TODO_IMPLEMENT()
+	return !operator==(other);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::ReferenceType TBitArray<WordT, AllocatorFamilyT>::operator[](SizeType idx) noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBitArray<WordT, AllocatorFamilyT>::operator*() noexcept
 {
-	TODO_IMPLEMENT()
+	return _storage.Data;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::ConstReferenceType TBitArray<WordT, AllocatorFamilyT>::operator[](SizeType idx) const noexcept
+KOR_FORCEINLINE const typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBitArray<WordT, AllocatorFamilyT>::operator*() const noexcept
 {
-	TODO_IMPLEMENT()
+	return _storage.Data;
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE_DEBUG typename TBitArray<WordT, AllocatorFamilyT>::ReferenceType TBitArray<WordT, AllocatorFamilyT>::operator[](SizeType idx) noexcept
+{
+	KOR_ASSERT(IsValidIndex(idx));
+	return ReferenceType(TODO_IMPLEMENT);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE_DEBUG typename TBitArray<WordT, AllocatorFamilyT>::ConstReferenceType TBitArray<WordT, AllocatorFamilyT>::operator[](SizeType idx) const noexcept
+{
+	KOR_ASSERT(IsValidIndex(idx));
+	return ConstReferenceType(TODO_IMPLEMENT);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -125,95 +152,169 @@ KOR_FORCEINLINE const typename TBitArray<WordT, AllocatorFamilyT>::WordType* TBi
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetNum() const noexcept
 {
-	return _storage.ToBitIndex() *
+	return _storage.Num;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetWordNum() const noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetReservedNum() const noexcept
+{
+	return _storage.ReservedNum;
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::IsEmpty() const noexcept
+{
+	return _storage.Num == 0;
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::IsValidIndex(SizeType idx) const noexcept
+{
+	return idx >= 0 && idx < _storage.Num;
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::GetAt(SizeType idx, bool fallback) const noexcept
+{
+	if (!IsValidIndex(idx)) return fallback;
+
+	const SizeType wordIdx = StorageType::ToWordIndex(idx);
+	const SizeType bitIdx = StorageType::ToBitIndex(idx);
+
+	return (_storage.Data[wordIdx] >> bitIdx) & WordType(1);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::SetAt(SizeType idx, bool val) noexcept
+{
+	if (!IsValidIndex(idx)) return false;
+
+	const SizeType wordIdx = StorageType::ToWordIndex(idx);
+	const SizeType bitIdx = StorageType::ToBitIndex(idx);
+
+	WordType& word = _storage.Data[wordIdx];
+
+	word = static_cast<WordType>(
+		(word & ~(WordType(1) << bitIdx)) |
+		(WordType(val) << bitIdx)
+	);
+	return true;
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::FlipAt(SizeType idx) noexcept
+{
+	if (!IsValidIndex(idx)) return false;
+
+	const SizeType wordIdx = StorageType::ToWordIndex(idx);
+	const SizeType bitIdx = StorageType::ToBitIndex(idx);
+
+	_storage.Data[wordIdx] ^= WordType(1) << bitIdx;
+	return true;
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Reserve(SizeType num) noexcept
+{
+	if (num <= _storage.ReservedNum) return;
+	_storage.Grow(num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::ReserveExact(SizeType num) noexcept
+{
+	if (num <= _storage.ReservedNum) return;
+	_storage.Reallocate(num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::SetNum(SizeType num, bool val) noexcept
+{
+	if (num > _storage.Num)
+	{
+		if (num > _storage.ReservedNum) _storage.Grow(num);
+		SMemoryOps::Zero(_storage.Data + _storage.Num, num - _storage.Num);
+		_storage.Num = num;
+	}
+	else if (num < _storage.Num)
+	{
+		_storage.Num = num;
+	}
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::ShrinkToFit() noexcept
+{
+	if (_storage.Num == _storage.ReservedNum) return;
+	_storage.Reallocate(_storage.Num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Reset() noexcept
+{
+	_storage.Num = 0;
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::Empty(SizeType num) noexcept
+{
+	if (_storage.Num == 0) return;
+
+	if (num > 0)
+	{
+		_storage.Num = 0;
+		_storage.Reallocate(num);
+	}
+	else if (_storage.ReservedNum > 0)
+	{
+		_storage.Deallocate();
+	}
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::Add(bool val, SizeType num) noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetReservedNum() const noexcept
+typename TBitArray<WordT, AllocatorFamilyT>::ReferenceType TBitArray<WordT, AllocatorFamilyT>::Add_GetRef(bool val, SizeType num) noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::GetReservedWordNum() const noexcept
+typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::AddUninitialized(SizeType num) noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-bool TBitArray<WordT, AllocatorFamilyT>::IsEmpty() const noexcept
+typename TBitArray<WordT, AllocatorFamilyT>::ReferenceType TBitArray<WordT, AllocatorFamilyT>::AddUninitialized_GetRef() noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-bool TBitArray<WordT, AllocatorFamilyT>::IsValidIndex(SizeType idx) const noexcept
+void TBitArray<WordT, AllocatorFamilyT>::Push(bool val) noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::ReferenceType TBitArray<WordT, AllocatorFamilyT>::GetAt(SizeType idx) noexcept
+void TBitArray<WordT, AllocatorFamilyT>::Insert(SizeType idx, bool val) noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::ConstReferenceType TBitArray<WordT, AllocatorFamilyT>::GetAt(SizeType idx) const noexcept
+typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::Append(const TBitArray& other) noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-void TBitArray<WordT, AllocatorFamilyT>::Reserve(SizeType num) noexcept
-{
-	TODO_IMPLEMENT()
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-void TBitArray<WordT, AllocatorFamilyT>::ReserveExact(SizeType num) noexcept
-{
-	TODO_IMPLEMENT()
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-void TBitArray<WordT, AllocatorFamilyT>::SetNum(SizeType num, bool value) noexcept
-{
-	TODO_IMPLEMENT()
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-void TBitArray<WordT, AllocatorFamilyT>::ShrinkToFit() noexcept
-{
-	TODO_IMPLEMENT()
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-void TBitArray<WordT, AllocatorFamilyT>::Reset() noexcept
-{
-	TODO_IMPLEMENT()
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-void TBitArray<WordT, AllocatorFamilyT>::Empty(SizeType num) noexcept
-{
-	TODO_IMPLEMENT()
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::Add(bool value) noexcept
-{
-	TODO_IMPLEMENT()
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::Add(bool value, SizeType num) noexcept
+typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::Append(TBitArray&& other) noexcept
 {
 	TODO_IMPLEMENT()
 }
@@ -237,7 +338,25 @@ bool TBitArray<WordT, AllocatorFamilyT>::Pop() noexcept
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-void TBitArray<WordT, AllocatorFamilyT>::Fill(bool value) noexcept
+void TBitArray<WordT, AllocatorFamilyT>::Swap(TBitArray& other) noexcept
+{
+	TODO_IMPLEMENT()
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+void TBitArray<WordT, AllocatorFamilyT>::Swap(SizeType firstIdx, SizeType secondIdx) noexcept
+{
+	TODO_IMPLEMENT()
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+void TBitArray<WordT, AllocatorFamilyT>::SwapRange(SizeType firstIdx, SizeType secondIdx, SizeType num) noexcept
+{
+	TODO_IMPLEMENT()
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+void TBitArray<WordT, AllocatorFamilyT>::Fill(bool val) noexcept
 {
 	TODO_IMPLEMENT()
 }
@@ -255,13 +374,29 @@ void TBitArray<WordT, AllocatorFamilyT>::Assign(TBitArray&& other) noexcept
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::FindIndex(bool value) const noexcept
+typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::FindIndex(bool val) const noexcept
 {
 	TODO_IMPLEMENT()
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-bool TBitArray<WordT, AllocatorFamilyT>::Contains(bool value) const noexcept
+bool TBitArray<WordT, AllocatorFamilyT>::Contains(bool val) const noexcept
 {
 	TODO_IMPLEMENT()
 }
+
+// Container traits
+// -------------------------------------------------------------------------
+
+template<typename WordT, typename AllocatorFamilyT>
+struct TContainerTraits<TBitArray<WordT, AllocatorFamilyT>>
+	: TContainerTraitsBase<TBitArray<WordT, AllocatorFamilyT>>
+{
+	using Type = TBitArray<AllocatorFamilyT>;
+
+	using ElementType = bool;
+	using AllocatorFamilyType = AllocatorFamilyT;
+	using SizeType = typename Type::SizeType;
+
+	enum { InlineMemory = false };
+};

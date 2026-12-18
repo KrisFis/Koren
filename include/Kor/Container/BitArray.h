@@ -31,11 +31,15 @@ KOR_NAMESPACE_BEGIN
 template<typename WordT, typename AllocatorFamilyT>
 class TBitArray
 {
+	using AllocatorFamilyTraits = TAllocatorFamilyTraits<AllocatorFamilyT>;
+
 	static_assert(TIsInteger<WordT>::Value && TIsUnsigned<WordT>::Value,
 		"WordT must be an unsigned integer type"
 	);
 
-	using AllocatorFamilyTraits = TAllocatorFamilyTraits<AllocatorFamilyT>;
+	static_assert(TIsSigned<typename AllocatorFamilyTraits::SizeType>::Value,
+		"Allocator SizeType must be signed"
+	);
 
 public:
 	using WordType = WordT;
@@ -64,11 +68,11 @@ public:
 
 	// Steals buffer/Num/capacity from `other`.
 	// * `other` is left empty.
-	constexpr TBitArray(TBitArray&& other) noexcept;
+	TBitArray(TBitArray&& other) noexcept;
 
-	// Reserves `num` bits and initializes them to `value`. Num becomes `num`.
-	explicit TBitArray(SizeType num, bool value = false) noexcept;
-	explicit TBitArray(AllocatorType&& allocator, SizeType num, bool value = false) noexcept;
+	// Reserves `num` bits and initializes them to `val`. Num becomes `num`.
+	explicit TBitArray(bool val, SizeType num) noexcept;
+	explicit TBitArray(AllocatorType&& allocator, bool val, SizeType num) noexcept;
 
 	// Destructor
 	// -------------------------------------------------------------------------
@@ -86,6 +90,14 @@ public:
 
 	bool operator==(const TBitArray& other) const noexcept;
 	bool operator!=(const TBitArray& other) const noexcept;
+
+	// Dereference Operators
+	// Raw pointer to the data buffer. Null if empty and never allocated.
+	// * Safe to call on an empty array; it's a query, not a read.
+	// -------------------------------------------------------------------------
+
+	WordType* operator*() noexcept;
+	const WordType* operator*() const noexcept;
 
 	// Index Operators
 	// -------------------------------------------------------------------------
@@ -106,45 +118,84 @@ public:
 	// Number of stored bits.
 	SizeType GetNum() const noexcept;
 
-	// Number of stored words
-	SizeType GetWordNum() const noexcept;
-
 	// Number of bits storable before the next reallocation.
 	SizeType GetReservedNum() const noexcept;
-
-	// Number of words storable before the next reallocation.
-	SizeType GetReservedWordNum() const noexcept;
 
 	// Validation
 	// -------------------------------------------------------------------------
 
+	// True if the array has no elements.
 	bool IsEmpty() const noexcept;
+
+	// True if idx is in [0, GetNum()).
 	bool IsValidIndex(SizeType idx) const noexcept;
 
-	// Get
+	// GetAt / SetAt / FlipAt
+	// Safe, non-crashing access; never touches memory out of bounds.
 	// -------------------------------------------------------------------------
 
-	ReferenceType GetAt(SizeType idx) noexcept;
-	ConstReferenceType GetAt(SizeType idx) const noexcept;
+	// Returns the bit at `idx`, or `fallback` if idx is invalid.
+	bool GetAt(SizeType idx, bool fallback = false) const noexcept;
+
+	// Sets the bit if idx is valid. Returns false (no-op) otherwise.
+	bool SetAt(SizeType idx, bool val) noexcept;
+
+	// Flips the bit if idx is valid. Returns false (no-op) otherwise.
+	bool FlipAt(SizeType idx) noexcept;
 
 	// Reserve / SetNum / Reset
 	// -------------------------------------------------------------------------
 
+	// Ensures capacity for at least `num` elements; Num is unchanged.
+	// * No-op if capacity already satisfies the request.
 	void Reserve(SizeType num) noexcept;
+
+	// Ensures capacity for exact `num` elements; Num is unchanged.
+	// * No-op if capacity already satisfies the request.
 	void ReserveExact(SizeType num) noexcept;
 
-	void SetNum(SizeType num, bool value = false) noexcept;
+	// Sets Num to `num`, never releasing memory.
+	// * Grown elements are zero-constructed; shrunk elements are destroyed.
+	void SetNum(SizeType num, bool val = false) noexcept;
 
+	// Frees excess capacity so GetReservedNum() == GetNum().
+	// * No-op if already tight or empty.
 	void ShrinkToFit() noexcept;
 
+	// Destroys all elements. Num becomes 0, capacity is unchanged.
 	void Reset() noexcept;
+
+	// Destroys all elements, then reserves `num` slots.
 	void Empty(SizeType num = 0) noexcept;
 
 	// Add
 	// -------------------------------------------------------------------------
 
-	SizeType Add(bool value) noexcept;
-	SizeType Add(bool value, SizeType num) noexcept;
+	// Appends `val` `num` times. Returns the index of the first one added.
+	SizeType Add(bool val, SizeType num = 1) noexcept;
+
+	// Appends `val` times. Returns the reference.
+	ReferenceType Add_GetRef(bool val, SizeType num = 1) noexcept;
+
+	// Appends `num` uninitialized elements. Returns the index of the first one added.
+	// * Caller should initialize each added element before reading it.
+	SizeType AddUninitialized(SizeType num = 1) noexcept;
+	ReferenceType AddUninitialized_GetRef() noexcept;
+
+	// Push alias for stack-style usage
+	void Push(bool val) noexcept;
+
+	// Insert / Append
+	// -------------------------------------------------------------------------
+
+	// Inserts a copy of `val` at `idx`.
+	// * Shifts elements at/after `idx` right to make room.
+	// * Requires 0 <= idx <= GetNum(); idx == GetNum() behaves like Add
+	void Insert(SizeType idx, bool val) noexcept;
+
+	// Appends all elements from `other`. Returns the index of the first one added.
+	SizeType Append(const TBitArray& other) noexcept;
+	SizeType Append(TBitArray&& other) noexcept;
 
 	// Remove
 	// -------------------------------------------------------------------------
@@ -152,21 +203,45 @@ public:
 	void RemoveAt(SizeType idx, SizeType num = 1) noexcept;
 	void RemoveAtSwap(SizeType idx, SizeType num = 1) noexcept;
 
+	// Removes and returns the last element.
+	// * Requires GetNum() > 0; asserts on an empty array, unlike GetLast().
 	bool Pop() noexcept;
+
+	// Swap
+	// Index ranges must lie within [0, GetNum()).
+	// -------------------------------------------------------------------------
+
+	// Swaps the elements between array instances
+	void Swap(TBitArray& other) noexcept;
+
+	// Swaps the elements at `firstIdx` and `secondIdx`.
+	void Swap(SizeType firstIdx, SizeType secondIdx) noexcept;
+
+	// Swaps `num` contiguous elements starting at `firstIdx` with `num` starting at `secondIdx`.
+	// * Ranges must not overlap.
+	void SwapRange(SizeType firstIdx, SizeType secondIdx, SizeType num = 1) noexcept;
 
 	// Fill / Assign
 	// -------------------------------------------------------------------------
 
-	void Fill(bool value) noexcept;
+	// Overwrites every existing bit with `val`. Num is unchanged.
+	void Fill(bool val) noexcept;
 
+	// Replaces this array's contents with a copy of `other`.
 	void Assign(const TBitArray& other) noexcept;
+
+	// Replaces this array's contents by taking `other`'s.
+	// * `other` is left empty.
 	void Assign(TBitArray&& other) noexcept;
 
 	// Query
 	// -------------------------------------------------------------------------
 
-	SizeType FindIndex(bool value) const noexcept;
-	bool Contains(bool value) const noexcept;
+	// Returns the index of the first match, or KOR_INDEX_NONE
+	SizeType FindIndex(bool val) const noexcept;
+
+	// True if any element matches. Never asserts; false on an empty array.
+	bool Contains(bool val) const noexcept;
 
 	// Iterators
 	// -------------------------------------------------------------------------
@@ -177,7 +252,8 @@ public:
 	// ConstIteratorType end() const noexcept;
 
 private:
-	Detail::TBitArrayStorage<WordType, AllocatorType> _storage;
+	using StorageType = Detail::TBitArrayStorage<WordType, AllocatorType>;
+	StorageType _storage;
 };
 
 #include "Kor/Container/Detail/BitArray.inl"

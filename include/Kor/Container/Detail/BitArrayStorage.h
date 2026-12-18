@@ -5,6 +5,9 @@
 
 #include "Kor/Container/Minimal.h"
 
+#include "Kor/Memory/AllocatorOps.h"
+#include "Kor/Memory/AllocatorTraits.h"
+
 KOR_NAMESPACE_BEGIN
 
 namespace Detail
@@ -30,20 +33,24 @@ namespace Detail
 		// Creates an empty storage object with a default-constructed allocator.
 		KOR_FORCEINLINE constexpr TBitArrayStorage(
 			WordType* data = nullptr,
-			SizeType num = 0) noexcept
+			SizeType num = 0,
+			SizeType reservedNum = 0) noexcept
 			: Allocator()
-			, Data(nullptr)
-			, Num()
+			, Data(data)
+			, Num(num)
+			, ReservedNum(reservedNum)
 		{}
 
 		// Creates an empty storage object with a supplied allocator.
 		KOR_FORCEINLINE constexpr TBitArrayStorage(
 			AllocatorType&& allocator,
 			WordType* data = nullptr,
-			SizeType num = 0) noexcept
+			SizeType num = 0,
+			SizeType reservedNum = 0) noexcept
 			: Allocator(Move(allocator))
-			, Data(nullptr)
-			, Num()
+			, Data(data)
+			, Num(num)
+			, ReservedNum(reservedNum)
 		{}
 
 		// Const-eval construction hook used by the library initialization tags.
@@ -58,34 +65,73 @@ namespace Detail
 		// Pointer to the first word in the allocated storage.
 		WordT* Data;
 
-		// Number of words in Data.
+		// Number of used bits
 		SizeType Num;
+
+		// Number of reserved bits
+		SizeType ReservedNum;
 
 		// Ops
 		// -------------------------------------------------------------------------
 
-		static constexpr SizeType ToWordNum(SizeType bitNum) noexcept
+		KOR_FORCEINLINE static constexpr SizeType ToWordNum(SizeType bitNum) noexcept
 		{
 			return bitNum > 0
 				? ((bitNum + BitsPerWord - 1) / BitsPerWord)
 				: 0;
 		}
 
-		static constexpr SizeType ToBitNum(SizeType num) noexcept
+		KOR_FORCEINLINE static constexpr SizeType ToBitNum(SizeType num) noexcept
 		{
 			return num > 0
 				? num * BitsPerWord
 				: 0;
 		}
 
-		static constexpr SizeType ToWordIndex(SizeType idx) noexcept
+		KOR_FORCEINLINE static constexpr SizeType ToWordIndex(SizeType idx) noexcept
 		{
 			return idx / BitsPerWord;
 		}
 
-		static constexpr SizeType ToBitIndex(SizeType idx) noexcept
+		KOR_FORCEINLINE static constexpr SizeType ToBitIndex(SizeType idx) noexcept
 		{
 			return idx % BitsPerWord;
+		}
+
+		// Memory
+		// -------------------------------------------------------------------------
+
+		template<bool HasItems = true>
+		void Reallocate(SizeType num) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		void Deallocate() noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		void Grow(SizeType num) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		void Shrink(SizeType num) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		template<bool HasItems = true>
+		void CopyFromOther(const TBitArrayStorage& other) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		template<bool HasItems = true>
+		void CopyFromOther(TBitArrayStorage&& other) noexcept
+		{
+			TODO_IMPLEMENT();
 		}
 
 		// Mutation

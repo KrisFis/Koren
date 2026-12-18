@@ -34,11 +34,15 @@ KOR_NAMESPACE_BEGIN
 template<typename ElementT, typename AllocatorFamilyT>
 class TArray
 {
+	using AllocatorFamilyTraits = TAllocatorFamilyTraits<AllocatorFamilyT>;
+
 	static_assert(!TIsVoid<ElementT>::Value && TIsClean<ElementT>::Value,
 		"ElementType must be non-void clean type (no qualifiers)"
 	);
 
-	using AllocatorFamilyTraits = TAllocatorFamilyTraits<AllocatorFamilyT>;
+	static_assert(TIsSigned<typename AllocatorFamilyTraits::SizeType>::Value,
+		"Allocator SizeType must be signed"
+	);
 
 public:
 	using ElementType = ElementT;
@@ -161,7 +165,6 @@ public:
 	bool IsEmpty() const noexcept;
 
 	// True if idx is in [0, GetNum()).
-	// * Never asserts; the standard guard to use before operator[]/Insert/RemoveAt.
 	bool IsValidIndex(SizeType idx) const noexcept;
 
 	// View
@@ -181,22 +184,18 @@ public:
 	TArrayView<ElementType, SizeType> RightView(SizeType num) noexcept;
 	TConstArrayView<ElementType, SizeType> RightView(SizeType num) const noexcept;
 
-	// Get
+	// GetAt/SetAt
 	// Safe, non-crashing access; unlike operator[] these never read out of bounds.
 	// -------------------------------------------------------------------------
 
-	// Requires 0 <= idx < GetNum() to read a real element.
-	// * Asserts on a bad index; release builds return nullptr instead.
+	// Gets value at specific index, null otherwise
 	ElementType* GetAt(SizeType idx) noexcept;
 	const ElementType* GetAt(SizeType idx) const noexcept;
 
-	// Pointer to the first element, or null if empty. Never asserts.
-	ElementType* GetFirst() noexcept;
-	const ElementType* GetFirst() const noexcept;
-
-	// Pointer to the last element, or null if empty. Never asserts.
-	ElementType* GetLast() noexcept;
-	const ElementType* GetLast() const noexcept;
+	// Sets/Replaces value at specific index
+	// * No-op if idx not valid
+	bool SetAt(SizeType idx, const ElementType& val) noexcept;
+	bool SetAt(SizeType idx, ElementType&& val) noexcept;
 
 	// Reserve / ReserveExact / SetNum / Reset
 	// -------------------------------------------------------------------------
@@ -227,7 +226,7 @@ public:
 	// Destroys all elements. Num becomes 0, capacity is unchanged.
 	void Reset() noexcept;
 
-	// Destroys all elements, then reserves `num` slots (default 0).
+	// Destroys all elements, then reserves `num` slots.
 	void Empty(SizeType num = 0) noexcept;
 
 	// Add
@@ -235,11 +234,11 @@ public:
 	// * _GetRef variants behave the same but return a reference instead of an index.
 	// -------------------------------------------------------------------------
 
-	// Appends a copy of `val`. Returns its index.
-	SizeType Add(const ElementType& val) noexcept;
+	// Appends a copy of `val` `num` times. Returns the index of the first one added.
+	SizeType Add(const ElementType& val, SizeType num = 1) noexcept;
 	SizeType Add(ElementType&& val) noexcept;
 
-	ElementType& Add_GetRef(const ElementType& val) noexcept;
+	ElementType& Add_GetRef(const ElementType& val, SizeType num = 1) noexcept;
 	ElementType& Add_GetRef(ElementType&& val) noexcept;
 
 	// Appends `val` only if no equal element already exists (requires operator==).
@@ -259,11 +258,11 @@ public:
 	ElementType& AddZeroed_GetRef() noexcept;
 
 	// Appends `num` uninitialized elements. Returns the index of the first one added.
-	// * Caller must initialize each added element before reading it.
+	// * Caller should initialize each added element before reading it.
 	SizeType AddUninitialized(SizeType num = 1) noexcept;
 	ElementType& AddUninitialized_GetRef() noexcept;
 
-	// Push/Pop aliases for stack-style usage; Push behaves like Add.
+	// Push alias for stack-style usage
 	void Push(const ElementType& val) noexcept;
 	void Push(ElementType&& val) noexcept;
 
@@ -303,9 +302,6 @@ public:
 
 	// Appends all elements from `list`.
 	SizeType Append(const ILType& list) noexcept;
-
-	// Appends `num` copies of `val`.
-	SizeType Append(const ElementType& val, SizeType num) noexcept;
 
 	// Appends `num` elements from `data`.
 	// * `data` may be null only if `num == 0`.
@@ -442,7 +438,8 @@ public:
 	const ElementType* end() const noexcept;
 
 private:
-	Detail::TArrayStorage<ElementType, AllocatorType> _storage;
+	using StorageType = Detail::TArrayStorage<ElementType, AllocatorType>;
+	StorageType _storage;
 };
 
 #include "Kor/Container/Detail/Array.inl"

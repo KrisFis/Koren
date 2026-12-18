@@ -59,9 +59,9 @@ namespace Detail
 			SizeType num = 0,
 			SizeType reservedNum = 0) noexcept
 			: Allocator()
-			, Data(nullptr)
-			, Num()
-			, ReservedNum(0)
+			, Data(data)
+			, Num(num)
+			, ReservedNum(reservedNum)
 		{}
 
 		// Creates an empty storage object with a supplied allocator.
@@ -71,9 +71,9 @@ namespace Detail
 			SizeType num = 0,
 			SizeType reservedNum = 0) noexcept
 			: Allocator(Move(allocator))
-			, Data(nullptr)
-			, Num()
-			, ReservedNum(0)
+			, Data(data)
+			, Num(num)
+			, ReservedNum(reservedNum)
 		{}
 
 		// Const-eval construction hook used by the library initialization tags.

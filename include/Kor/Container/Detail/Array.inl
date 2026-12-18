@@ -4,108 +4,6 @@
 #pragma once // silence tooling
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::AllocatorType& TArray<ElementT, AllocatorFamilyT>::GetAllocator() noexcept
-{
-	return _storage.Allocator;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const TArray<ElementT, AllocatorFamilyT>::AllocatorType& TArray<ElementT, AllocatorFamilyT>::GetAllocator() const noexcept
-{
-	return _storage.Allocator;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::GetData() noexcept
-{
-	return _storage.Data;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::GetData() const noexcept
-{
-	return _storage.Data;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::GetNum() const noexcept
-{
-	return _storage.Num;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::GetReservedNum() const noexcept
-{
-	return _storage.ReservedNum;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::IsEmpty() const noexcept
-{
-	return _storage.Num == 0;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::IsValidIndex(SizeType idx) const noexcept
-{
-	return SMathOps::IsWithin(idx, (SizeType)0, _storage.Num - 1);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::View() noexcept
-{
-	return TArrayView<ElementType, SizeType>(_storage.Data, _storage.Num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::View() const noexcept
-{
-	return TConstArrayView<ElementType, SizeType>(_storage.Data, _storage.Num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) noexcept
-{
-	KOR_ASSERT(idx + num <= _storage.Num);
-	return TArrayView<ElementType, SizeType>(_storage.Data + idx, num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) const noexcept
-{
-	KOR_ASSERT(idx + num <= _storage.Num);
-	return TConstArrayView<ElementType, SizeType>(_storage.Data + idx, num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::LeftView(SizeType num) noexcept
-{
-	KOR_ASSERT(num <= _storage.Num);
-	return TArrayView<ElementType, SizeType>(_storage.Data, num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::LeftView(SizeType num) const noexcept
-{
-	KOR_ASSERT(num <= _storage.Num);
-	return TConstArrayView<ElementType, SizeType>(_storage.Data, num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::RightView(SizeType num) noexcept
-{
-	KOR_ASSERT(num <= _storage.Num);
-	return TArrayView<ElementType, SizeType>(_storage.Data + (_storage.Num - num), num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::RightView(SizeType num) const noexcept
-{
-	KOR_ASSERT(num <= _storage.Num);
-	return TConstArrayView<ElementType, SizeType>(_storage.Data + (_storage.Num - num), num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE constexpr TArray<ElementT, AllocatorFamilyT>::TArray() noexcept
 	: _storage()
 {}
@@ -298,6 +196,189 @@ KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::~TArray() noexcept
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(const TArray& other) noexcept
+{
+	if (this != &other)
+	{
+		_storage.CopyFromOther(other._storage);
+	}
+	return *this;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(TArray&& other) noexcept
+{
+	if (this != &other)
+	{
+		_storage.MoveFromOther(Move(other._storage));
+	}
+	return *this;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(const ILType& list) noexcept
+{
+	Assign(list.begin(), list.size());
+	return *this;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE bool TArray<ElementT, AllocatorFamilyT>::operator==(const TArray& other) const noexcept
+{
+	return
+		_storage.Num == other._storage.Num &&
+		SMemoryOps::IsEqual(_storage.Data, other._storage.Data, _storage.Num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::operator!=(const TArray& other) const noexcept
+{
+	return !operator==(other);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE bool TArray<ElementT, AllocatorFamilyT>::operator==(const ILType& other) const noexcept
+{
+	return
+		_storage.Num == (SizeType)other.size() &&
+		SMemoryOps::IsEqual(_storage.Data, other.begin(), _storage.Num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::operator!=(const ILType& other) const noexcept
+{
+	return !operator==(other);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::operator*() noexcept
+{
+	return _storage.Data;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::operator*() const noexcept
+{
+	return _storage.Data;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE_DEBUG ElementT& TArray<ElementT, AllocatorFamilyT>::operator[](SizeType idx) noexcept
+{
+	KOR_ASSERT(IsValidIndex(idx));
+	return _storage.Data[idx];
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE_DEBUG const ElementT& TArray<ElementT, AllocatorFamilyT>::operator[](SizeType idx) const noexcept
+{
+	KOR_ASSERT(IsValidIndex(idx));
+	return _storage.Data[idx];
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::AllocatorType& TArray<ElementT, AllocatorFamilyT>::GetAllocator() noexcept
+{
+	return _storage.Allocator;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE const TArray<ElementT, AllocatorFamilyT>::AllocatorType& TArray<ElementT, AllocatorFamilyT>::GetAllocator() const noexcept
+{
+	return _storage.Allocator;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::GetData() noexcept
+{
+	return _storage.Data;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::GetData() const noexcept
+{
+	return _storage.Data;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::GetNum() const noexcept
+{
+	return _storage.Num;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::GetReservedNum() const noexcept
+{
+	return _storage.ReservedNum;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::IsEmpty() const noexcept
+{
+	return _storage.Num == 0;
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::IsValidIndex(SizeType idx) const noexcept
+{
+	return SMathOps::IsWithin(idx, (SizeType)0, _storage.Num - 1);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::View() noexcept
+{
+	return TArrayView<ElementType, SizeType>(_storage.Data, _storage.Num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::View() const noexcept
+{
+	return TConstArrayView<ElementType, SizeType>(_storage.Data, _storage.Num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) noexcept
+{
+	KOR_ASSERT(idx + num <= _storage.Num);
+	return TArrayView<ElementType, SizeType>(_storage.Data + idx, num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) const noexcept
+{
+	KOR_ASSERT(idx + num <= _storage.Num);
+	return TConstArrayView<ElementType, SizeType>(_storage.Data + idx, num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::LeftView(SizeType num) noexcept
+{
+	KOR_ASSERT(num <= _storage.Num);
+	return TArrayView<ElementType, SizeType>(_storage.Data, num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::LeftView(SizeType num) const noexcept
+{
+	KOR_ASSERT(num <= _storage.Num);
+	return TConstArrayView<ElementType, SizeType>(_storage.Data, num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::RightView(SizeType num) noexcept
+{
+	KOR_ASSERT(num <= _storage.Num);
+	return TArrayView<ElementType, SizeType>(_storage.Data + (_storage.Num - num), num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_INLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::RightView(SizeType num) const noexcept
+{
+	KOR_ASSERT(num <= _storage.Num);
+	return TConstArrayView<ElementType, SizeType>(_storage.Data + (_storage.Num - num), num);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE_DEBUG ElementT* TArray<ElementT, AllocatorFamilyT>::GetAt(SizeType idx) noexcept
 {
 	return IsValidIndex(idx) ? _storage.Data + idx : nullptr;
@@ -310,27 +391,19 @@ KOR_FORCEINLINE_DEBUG const ElementT* TArray<ElementT, AllocatorFamilyT>::GetAt(
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::GetFirst() noexcept
+KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::SetAt(SizeType idx, const ElementType& val) noexcept
 {
-	return _storage.Num > 0 ? _storage.Data : nullptr;
+	if (!IsValidIndex(idx)) return false;
+	_storage.Data[idx] = val;
+	return true;
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::GetFirst() const noexcept
+KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::SetAt(SizeType idx, ElementType&& val) noexcept
 {
-	return _storage.Num > 0 ? _storage.Data : nullptr;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::GetLast() noexcept
-{
-	return _storage.Num > 0 ? _storage.Data + (_storage.Num - 1) : nullptr;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::GetLast() const noexcept
-{
-	return _storage.Num > 0 ? _storage.Data + (_storage.Num - 1) : nullptr;
+	if (!IsValidIndex(idx)) return false;
+	_storage.Data[idx] = Move(val);
+	return true;
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
@@ -555,11 +628,13 @@ KOR_INLINE void TArray<ElementT, AllocatorFamilyT>::Assign(const ElementType* da
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::Add(const ElementType& val) noexcept
+KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::Add(const ElementType& val, SizeType num) noexcept
 {
+	if (num == 0) return KOR_INDEX_NONE;
+
 	const SizeType idx = _storage.Num;
-	_storage.Add();
-	SMemoryOps::CopyConstruct(_storage.Data + idx, &val);
+	_storage.Add(num);
+	SMemoryOps::FillConstruct(_storage.Data + idx, val, num);
 	return idx;
 }
 
@@ -573,9 +648,9 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::Add_GetRef(const ElementType& val) noexcept
+KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::Add_GetRef(const ElementType& val, SizeType num) noexcept
 {
-	const SizeType idx = Add(val);
+	const SizeType idx = Add(val, num);
 	return _storage.Data[idx];
 }
 
@@ -761,17 +836,6 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::Append(const ElementType& val, SizeType num) noexcept
-{
-	if (num == 0) return KOR_INDEX_NONE;
-
-	const SizeType idx = _storage.Num;
-	_storage.Add(num);
-	SMemoryOps::FillConstruct(_storage.Data + idx, val, num);
-	return idx;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::Append(const ElementType* data, SizeType num) noexcept
 {
 	if (num == 0) return KOR_INDEX_NONE;
@@ -905,7 +969,7 @@ KOR_FORCEINLINE ElementT TArray<ElementT, AllocatorFamilyT>::RemoveAtSwap_GetCop
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE ElementT TArray<ElementT, AllocatorFamilyT>::Pop() noexcept
 {
-	ElementT copy = *GetLast();
+	ElementT copy = *GetAt(_storage.Num - 1);
 	_storage.RemoveFromBack();
 	return copy;
 }
@@ -969,87 +1033,6 @@ template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::end() const noexcept
 {
 	return _storage.Data + _storage.Num;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(const TArray& other) noexcept
-{
-	if (this != &other)
-	{
-		_storage.CopyFromOther(other._storage);
-	}
-	return *this;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(TArray&& other) noexcept
-{
-	if (this != &other)
-	{
-		_storage.MoveFromOther(Move(other._storage));
-	}
-	return *this;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(const ILType& list) noexcept
-{
-	Assign(list.begin(), list.size());
-	return *this;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE bool TArray<ElementT, AllocatorFamilyT>::operator==(const TArray& other) const noexcept
-{
-	return
-		_storage.Num == other._storage.Num &&
-		SMemoryOps::IsEqual(_storage.Data, other._storage.Data, _storage.Num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::operator!=(const TArray& other) const noexcept
-{
-	return !operator==(other);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE bool TArray<ElementT, AllocatorFamilyT>::operator==(const ILType& other) const noexcept
-{
-	return
-		_storage.Num == (SizeType)other.size() &&
-		SMemoryOps::IsEqual(_storage.Data, other.begin(), _storage.Num);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::operator!=(const ILType& other) const noexcept
-{
-	return !operator==(other);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::operator*() noexcept
-{
-	return _storage.Data;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::operator*() const noexcept
-{
-	return _storage.Data;
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::operator[](SizeType idx) noexcept
-{
-	KOR_ASSERT(IsValidIndex(idx));
-	return _storage.Data[idx];
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const ElementT& TArray<ElementT, AllocatorFamilyT>::operator[](SizeType idx) const noexcept
-{
-	KOR_ASSERT(IsValidIndex(idx));
-	return _storage.Data[idx];
 }
 
 // Container traits
