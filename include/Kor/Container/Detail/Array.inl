@@ -707,9 +707,9 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddDefaulted_GetRef() noexcept
+KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddDefaulted_GetRef(SizeType num) noexcept
 {
-	const SizeType idx = AddDefaulted();
+	const SizeType idx = AddDefaulted(num);
 	return _storage.Data[idx];
 }
 
@@ -723,9 +723,9 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddZeroed_GetRef() noexcept
+KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddZeroed_GetRef(SizeType num) noexcept
 {
-	const SizeType idx = AddZeroed();
+	const SizeType idx = AddZeroed(num);
 	return _storage.Data[idx];
 }
 
@@ -738,9 +738,9 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddUninitialized_GetRef() noexcept
+KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddUninitialized_GetRef(SizeType num) noexcept
 {
-	const SizeType idx = AddUninitialized();
+	const SizeType idx = AddUninitialized(num);
 	return _storage.Data[idx];
 }
 

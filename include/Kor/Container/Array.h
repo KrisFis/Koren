@@ -251,16 +251,16 @@ public:
 
 	// Appends `num` default-constructed elements. Returns the index of the first one added.
 	SizeType AddDefaulted(SizeType num = 1) noexcept;
-	ElementType& AddDefaulted_GetRef() noexcept;
+	ElementType& AddDefaulted_GetRef(SizeType num = 1) noexcept;
 
 	// Appends `num` zero-constructed elements. Returns the index of the first one added.
 	SizeType AddZeroed(SizeType num = 1) noexcept;
-	ElementType& AddZeroed_GetRef() noexcept;
+	ElementType& AddZeroed_GetRef(SizeType num = 1) noexcept;
 
 	// Appends `num` uninitialized elements. Returns the index of the first one added.
 	// * Caller should initialize each added element before reading it.
 	SizeType AddUninitialized(SizeType num = 1) noexcept;
-	ElementType& AddUninitialized_GetRef() noexcept;
+	ElementType& AddUninitialized_GetRef(SizeType num = 1) noexcept;
 
 	// Push alias for stack-style usage
 	void Push(const ElementType& val) noexcept;
