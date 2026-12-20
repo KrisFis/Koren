@@ -179,7 +179,7 @@ KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::GetAt(SizeType id
 	if (!IsValidIndex(idx)) return fallback;
 
 	const SizeType wordIdx = StorageType::ToWordIndex(idx);
-	const SizeType bitIdx = StorageType::ToBitIndex(idx);
+	const SizeType bitIdx = StorageType::ToWordBitIndex(idx);
 
 	return (_storage.Data[wordIdx] >> bitIdx) & WordType(1);
 }
@@ -189,15 +189,14 @@ KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::SetAt(SizeType id
 {
 	if (!IsValidIndex(idx)) return false;
 
-	const SizeType wordIdx = StorageType::ToWordIndex(idx);
-	const SizeType bitIdx = StorageType::ToBitIndex(idx);
+	const USizeType uidx = (USizeType)idx;
+	const USizeType wordIdx = StorageType::ToWordIndex(uidx);
+	const USizeType bitIdx = StorageType::ToWordBitIndex(uidx);
 
+	WordType mask = WordType(1) << bitIdx;
 	WordType& word = _storage.Data[wordIdx];
 
-	word = static_cast<WordType>(
-		(word & ~(WordType(1) << bitIdx)) |
-		(WordType(val) << bitIdx)
-	);
+	word = (WordType)(val ? (word | mask) : (word & ~mask));
 	return true;
 }
 
@@ -207,7 +206,7 @@ KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::FlipAt(SizeType i
 	if (!IsValidIndex(idx)) return false;
 
 	const SizeType wordIdx = StorageType::ToWordIndex(idx);
-	const SizeType bitIdx = StorageType::ToBitIndex(idx);
+	const SizeType bitIdx = StorageType::ToWordBitIndex(idx);
 
 	_storage.Data[wordIdx] ^= WordType(1) << bitIdx;
 	return true;

@@ -21,11 +21,13 @@ namespace Detail
 		using AllocatorTraits = TAllocatorTraits<AllocatorT>;
 		using AllocatorOps = TAllocatorOps<AllocatorT>;
 		using SizeType = typename AllocatorTraits::SizeType;
+		using USizeType = typename TMakeUnsigned<SizeType>::Type;
 
 		// Constants
 		// -------------------------------------------------------------------------
 
-		static constexpr SizeType BitsPerWord = sizeof(WordType) * SMemoryConstant::b_PER_BYTE;
+		static constexpr USizeType BitsPerWord = sizeof(WordType) * SMemoryConstant::b_PER_BYTE;
+		static_assert((BitsPerWord & (BitsPerWord - 1)) == 0, "BitsPerWord must be a power of two");
 
 		// Constructors
 		// -------------------------------------------------------------------------
@@ -72,28 +74,35 @@ namespace Detail
 		SizeType ReservedNum;
 
 		// Ops
+		// * Accept only the unsigned size type; callers cast after validating the index.
+		// * Unsigned division/modulo by a power-of-two constant compiles to a pure shift/mask.
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE static constexpr SizeType ToWordNum(SizeType bitNum) noexcept
-		{
-			return bitNum > 0
-				? ((bitNum + BitsPerWord - 1) / BitsPerWord)
-				: 0;
-		}
-
-		KOR_FORCEINLINE static constexpr SizeType ToBitNum(SizeType num) noexcept
+		// Number of words needed to hold 'num' bits (rounds up)
+		KOR_FORCEINLINE static constexpr USizeType ToWordNum(USizeType num) noexcept
 		{
 			return num > 0
-				? num * BitsPerWord
-				: 0;
+				? ((num - 1) / BitsPerWord + 1)
+				: USizeType(0);
 		}
 
-		KOR_FORCEINLINE static constexpr SizeType ToWordIndex(SizeType idx) noexcept
+		// Number of bits in 'num' words
+		KOR_FORCEINLINE static constexpr USizeType ToBitNum(USizeType num) noexcept
+		{
+			return num * BitsPerWord;
+		}
+
+		// Returns the word that contains bit 'idx'.
+		// e.g. with 8-bit words, laid out word 0 first, each word written MSB-left:
+		//   0000 0000 | 00'1'0 0000  -> the '1' is bit idx 13 -> word idx 1, bit 5 within the word (LSB = bit 0)
+		KOR_FORCEINLINE static constexpr USizeType ToWordIndex(USizeType idx) noexcept
 		{
 			return idx / BitsPerWord;
 		}
 
-		KOR_FORCEINLINE static constexpr SizeType ToBitIndex(SizeType idx) noexcept
+		// Returns the position of bit 'idx' within its word (0 = LSB)
+		// e.g. with 8-bit words, idx 13 -> 5 (see ToWordIndex)
+		KOR_FORCEINLINE static constexpr USizeType ToWordBitIndex(USizeType idx) noexcept
 		{
 			return idx % BitsPerWord;
 		}

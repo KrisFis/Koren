@@ -46,6 +46,7 @@ public:
 	using AllocatorFamilyType = AllocatorFamilyT;
 
 	using SizeType = typename AllocatorFamilyTraits::SizeType;
+	using USizeType = typename TMakeUnsigned<SizeType>::Type;
 	using AllocatorType = AllocatorFamilyTraits::template TypedAllocator<uint32>::Type;
 
 	using ReferenceType = TBitReference<WordType>;
