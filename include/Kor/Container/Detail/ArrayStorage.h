@@ -94,6 +94,21 @@ namespace Detail
 		// Number of elements that can fit in the allocated Data buffer.
 		SizeType ReservedNum;
 
+		// Lifetime
+		// -------------------------------------------------------------------------
+
+		void Swap(TArrayStorage& other)
+		{
+			if constexpr (!TIsEmpty<AllocatorT>::Value)
+			{
+				KOR_NAMESPACE::Swap(Allocator, other.Allocator);
+			}
+
+			KOR_NAMESPACE::Swap(Data, other.Data);
+			KOR_NAMESPACE::Swap(Num, other.Num);
+			KOR_NAMESPACE::Swap(ReservedNum, other.ReservedNum);
+		}
+
 		// Memory
 		// -------------------------------------------------------------------------
 

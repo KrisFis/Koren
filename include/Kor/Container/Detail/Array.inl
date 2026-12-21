@@ -975,28 +975,9 @@ KOR_FORCEINLINE ElementT TArray<ElementT, AllocatorFamilyT>::Pop() noexcept
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE void TArray<ElementT, AllocatorFamilyT>::Swap(TArray& other) noexcept
+KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Swap(TArray& other) noexcept
 {
-	if constexpr (!TIsEmpty<AllocatorFamilyType>::Value)
-	{
-		KOR_NAMESPACE::Swap(_storage.Allocator, other._storage.Allocator);
-	}
-
-	KOR_NAMESPACE::Swap(_storage.Data, other._storage.Data);
-	KOR_NAMESPACE::Swap(_storage.Num, other._storage.Num);
-	KOR_NAMESPACE::Swap(_storage.ReservedNum, other._storage.ReservedNum);
-}
-
-template<typename ElementT, typename AllocatorFamilyT>
-KOR_INLINE void TArray<ElementT, AllocatorFamilyT>::Swap(SizeType firstIdx, SizeType secondIdx) noexcept
-{
-	if (firstIdx == secondIdx) return;
-
-	KOR_ASSERT(firstIdx < secondIdx);
-	KOR_ASSERT(IsValidIndex(firstIdx));
-	KOR_ASSERT(IsValidIndex(secondIdx));
-
-	KOR_NAMESPACE::Swap(_storage.Data[firstIdx], _storage.Data[secondIdx]);
+	_storage.Swap(other._storage);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>

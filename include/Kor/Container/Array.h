@@ -358,9 +358,6 @@ public:
 	// Swaps the elements between array instances
 	void Swap(TArray& other) noexcept;
 
-	// Swaps the elements at `firstIdx` and `secondIdx`.
-	void Swap(SizeType firstIdx, SizeType secondIdx) noexcept;
-
 	// Swaps `num` contiguous elements starting at `firstIdx` with `num` starting at `secondIdx`.
 	// * Ranges must not overlap.
 	void SwapRange(SizeType firstIdx, SizeType secondIdx, SizeType num = 1) noexcept;
