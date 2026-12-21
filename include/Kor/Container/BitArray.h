@@ -14,6 +14,8 @@
 #include "Kor/Memory/BitReference.h"
 #include "Kor/Memory/MemoryOps.h"
 
+#include "Kor/TypeTrait/Integer.h"
+
 #include "Kor/Utility/Swap.h"
 
 KOR_NAMESPACE_BEGIN
@@ -181,7 +183,7 @@ public:
 	// Appends `num` uninitialized elements. Returns the index of the first one added.
 	// * Caller should initialize each added element before reading it.
 	SizeType AddUninitialized(SizeType num = 1) noexcept;
-	ReferenceType AddUninitialized_GetRef() noexcept;
+	ReferenceType AddUninitialized_GetRef(SizeType num = 1) noexcept;
 
 	// Push alias for stack-style usage
 	void Push(bool val) noexcept;
@@ -214,9 +216,6 @@ public:
 
 	// Swaps the elements between array instances
 	void Swap(TBitArray& other) noexcept;
-
-	// Swaps the elements at `firstIdx` and `secondIdx`.
-	void Swap(SizeType firstIdx, SizeType secondIdx) noexcept;
 
 	// Swaps `num` contiguous elements starting at `firstIdx` with `num` starting at `secondIdx`.
 	// * Ranges must not overlap.

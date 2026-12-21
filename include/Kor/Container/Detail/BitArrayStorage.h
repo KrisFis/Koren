@@ -74,7 +74,7 @@ namespace Detail
 		SizeType ReservedNum;
 
 		// Ops
-		// * Accept only the unsigned size type; callers cast after validating the index.
+		// * Accept only the unsigned size type; Callers must validate index beforehand (upper and lower bounds)
 		// * Unsigned division/modulo by a power-of-two constant compiles to a pure shift/mask.
 		// -------------------------------------------------------------------------
 
@@ -105,6 +105,30 @@ namespace Detail
 		KOR_FORCEINLINE static constexpr USizeType ToWordBitIndex(USizeType idx) noexcept
 		{
 			return idx % BitsPerWord;
+		}
+
+		template<typename WordType>
+		KOR_INLINE static auto CreateReference(WordType* data, USizeType idx)
+		{
+			using ReferenceType = TChoose<
+				TIsConst<WordType>::Value,
+				TConstBitReference<WordType>,
+				TBitReference<WordType>
+			>::Type;
+
+			const USizeType wordIdx = ToWordIndex(idx);
+			const USizeType bitIdx = ToWordBitIndex(idx);
+			KOR_ASSERT(bitIdx < TLimits<WordType>::Bits);
+
+			return ReferenceType(data[wordIdx], WordType(1) << bitIdx);
+		}
+
+		// Lifetime
+		// -------------------------------------------------------------------------
+
+		void Swap(TBitArrayStorage& other)
+		{
+			TODO_IMPLEMENT();
 		}
 
 		// Memory
@@ -146,16 +170,102 @@ namespace Detail
 		// Mutation
 		// -------------------------------------------------------------------------
 
-		void MaskUnusedBits() noexcept
+		// Increases Num by `num`, growing capacity first if needed.
+		//
+		// Preconditions:
+		// * num > 0
+		//
+		// Important:
+		// * this only reserves logical slots;
+		// * newly added bits are left uninitialized;
+		// * caller must construct bits in the newly exposed range.
+		void Add(SizeType num = 1) noexcept
 		{
-			KOR_ASSERT(Num > 0);
+			TODO_IMPLEMENT();
+		}
 
-			const SizeType usedBitsInLastWord = Num % BitsPerWord;
-			if (usedBitsInLastWord == 0) return;
+		// Opens an uninitialized gap of `num` bits at `idx`.
+		//
+		// Existing bits at and after `idx` are relocated past the gap.
+		// The gap itself is left uninitialized for the caller to construct into.
+		//
+		// Preconditions:
+		// * num > 0
+		// * idx is in [0, Num]
+		//
+		// Postconditions:
+		// * Num is increased by `num`
+		// * [Data + idx, Data + idx + num) is uninitialized storage
+		void Insert(SizeType idx, SizeType num = 1) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
 
-			const SizeType lastWordIdx = ToWordNum(Num) - 1;
-			const WordType mask = (WordType(1) << usedBitsInLastWord) - 1;
-			Data[lastWordIdx] &= mask;
+		// Appends all initialized bits from another non-empty storage object.
+		//
+		// Preconditions:
+		// * this != &other
+		// * other.Num > 0
+		//
+		// The destination grows if needed. Appended bits are copy-constructed
+		// into previously uninitialized storage.
+		void AppendFromOther(const TBitArrayStorage& other) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		// Appends all initialized bits from another storage object by moving them.
+		//
+		// Preconditions:
+		// * this != &other
+		// * other.Num > 0
+		//
+		// Postconditions:
+		// * moved bits are appended to this storage;
+		// * other is reset to an empty state.
+		void AppendFromOther(TBitArrayStorage&& other) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		// Removes `num` bits at `idx`, preserving bit order.
+		//
+		// Bits after the removed range are shifted left to close the gap.
+		//
+		// Preconditions:
+		// * num > 0
+		// * idx is a valid initialized bit index
+		// * [idx, idx + num) is inside [0, Num)
+		void RemoveAt(SizeType idx,	SizeType num = 1) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		// Removes `num` bits at `idx` without preserving bit order.
+		//
+		// Bits from the tail are moved into the removed range.
+		//
+		// Preconditions:
+		// * num > 0
+		// * idx is a valid initialized bit index
+		// * [idx, idx + num) is inside [0, Num)
+		void RemoveAtSwap(SizeType idx, SizeType num = 1) noexcept
+		{
+			TODO_IMPLEMENT();
+		}
+
+		// Removes initialized bits from the end of the storage.
+		//
+		// Preconditions:
+		// * Num > 0
+		// * num <= Num
+		//
+		// Note:
+		// * the current assertion only checks Num > 0; callers are still expected
+		//   to satisfy num <= Num.
+		void RemoveFromBack(SizeType num = 1) noexcept
+		{
+			TODO_IMPLEMENT();
 		}
 	};
 }
