@@ -20,7 +20,8 @@
 #include "Kor/Utility/Swap.h"
 
 KOR_NAMESPACE_BEGIN
-	// [ TArray ]
+
+// [ TArray ]
 // A dynamically-sized, heap-allocated array container.
 // * ElementType must be non-void and pure (non-reference, non-cv)
 //

@@ -109,14 +109,22 @@ template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE_DEBUG typename TBitArray<WordT, AllocatorFamilyT>::ReferenceType TBitArray<WordT, AllocatorFamilyT>::operator[](SizeType idx) noexcept
 {
 	KOR_ASSERT(IsValidIndex(idx));
-	return StorageType::CreateReference(_storage.Data, idx);
+
+	WordType& word = _storage.Data[StorageType::ToWordIndex(idx)];
+	const WordType mask = WordType(1) << StorageType::ToWordBitIndex(idx);
+
+	return MakeBitReference(word, mask);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE_DEBUG typename TBitArray<WordT, AllocatorFamilyT>::ConstReferenceType TBitArray<WordT, AllocatorFamilyT>::operator[](SizeType idx) const noexcept
 {
 	KOR_ASSERT(IsValidIndex(idx));
-	return StorageType::CreateReference((const WordType*)_storage.Data, idx);
+
+	const WordType& word = _storage.Data[StorageType::ToWordIndex(idx)];
+	const WordType mask = WordType(1) << StorageType::ToWordBitIndex(idx);
+
+	return MakeBitReference(word, mask);
 }
 
 template<typename WordT, typename AllocatorFamilyT>

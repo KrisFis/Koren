@@ -87,10 +87,10 @@ namespace Detail
 		// -------------------------------------------------------------------------
 
 		// Allocator used for allocating, reallocating, and freeing Data.
-		AllocatorT Allocator;
+		AllocatorType Allocator;
 
 		// Pointer to the first word in the allocated storage.
-		WordT* Data;
+		WordType* Data;
 
 		// Number of used bits
 		SizeType Num;
@@ -137,16 +137,6 @@ namespace Detail
 		KOR_FORCEINLINE static constexpr WordType ToLowMask(USizeType num) noexcept
 		{
 			return (WordType)(TLimits<WordType>::Max >> (BitsPerWord - num));
-		}
-
-		KOR_FORCEINLINE static TBitReference<WordType> CreateReference(WordType* data, USizeType idx) noexcept
-		{
-			return TBitReference<WordType>(data[ToWordIndex(idx)], (WordType)(WordType(1) << ToWordBitIndex(idx)));
-		}
-
-		KOR_FORCEINLINE static TConstBitReference<WordType> CreateReference(const WordType* data, USizeType idx) noexcept
-		{
-			return TConstBitReference<WordType>(data[ToWordIndex(idx)], (WordType)(WordType(1) << ToWordBitIndex(idx)));
 		}
 
 		KOR_FORCEINLINE static bool ReadBit(const WordType* data, USizeType idx) noexcept

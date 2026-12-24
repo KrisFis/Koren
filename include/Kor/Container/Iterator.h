@@ -35,7 +35,7 @@ namespace Iterators::Container
 		using ContainerType = typename TRemoveConst<ContainerT>::Type;
 		using ElementType = typename ContainerTraits::ElementType;
 		using SizeType = typename ContainerTraits::SizeType;
-		using AccessType = TChoose<Const, const ElementType, ElementType>;
+		using AccessType = TChoose<Const, const ElementType, ElementType>::Type;
 
 		KOR_FORCEINLINE explicit TIndexed(ContainerT& container)
 			: _container(container)
