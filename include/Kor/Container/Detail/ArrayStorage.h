@@ -460,7 +460,7 @@ namespace Detail
 				other.Num
 			);
 
-			AllocatorOps::DeallocateConstructed(other.Data, other.Num);
+			AllocatorOps::DeallocateConstructed(Allocator, other.Data, other.Num);
 
 			other.Data = nullptr;
 			other.ReservedNum = 0;

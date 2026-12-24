@@ -410,7 +410,7 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename KeyType>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::FindIndex(const KeyType& key) const noexcept
 {
-	return Algo::FindIndexBy(this,
+	return Algo::FindIndexBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
 			return SMemoryOps::IsEqual(&el, &key);
@@ -422,14 +422,14 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename PredT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::FindIndexBy(PredT&& pred) const
 {
-	return Algo::FindIndexBy(this, Forward<PredT>(pred));
+	return Algo::FindIndexBy(*this, Forward<PredT>(pred));
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 template<typename KeyType>
 KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::Find(const KeyType& key) noexcept
 {
-	return Algo::FindBy(this,
+	return Algo::FindBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
 			return SMemoryOps::IsEqual(&el, &key);
@@ -441,7 +441,7 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename KeyType>
 KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::Find(const KeyType& key) const noexcept
 {
-	return Algo::FindBy(this,
+	return Algo::FindBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
 			return SMemoryOps::IsEqual(&el, &key);
@@ -453,21 +453,21 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename PredT>
 KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::FindBy(PredT&& pred)
 {
-	return Algo::FindBy(this, Forward<PredT>(pred));
+	return Algo::FindBy(*this, Forward<PredT>(pred));
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 template<typename PredT>
 KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::FindBy(PredT&& pred) const
 {
-	return Algo::FindBy(this, Forward<PredT>(pred));
+	return Algo::FindBy(*this, Forward<PredT>(pred));
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 template<typename KeyType>
 KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::Contains(const KeyType& key) const noexcept
 {
-	return Algo::ContainsBy(this,
+	return Algo::ContainsBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
 			return SMemoryOps::IsEqual(&el, &key);
@@ -479,7 +479,7 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename PredT>
 KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::ContainsBy(PredT&& pred) const
 {
-	return Algo::ContainsBy(this, Forward<PredT>(pred));
+	return Algo::ContainsBy(*this, Forward<PredT>(pred));
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
@@ -862,7 +862,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::RemoveSingle(const ElementType& val) noexcept
 {
-	const SizeType idx = Algo::FindIndexBy(this,
+	const SizeType idx = Algo::FindIndexBy(*this,
 		[&val](const ElementType& el) noexcept -> bool
 		{
 			return SMemoryOps::IsEqual(&el, &val);
@@ -886,7 +886,7 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename PredT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::RemoveSingleBy(PredT&& pred)
 {
-	const SizeType idx = Algo::FindIndexBy(this, Forward<PredT>(pred));
+	const SizeType idx = Algo::FindIndexBy(*this, Forward<PredT>(pred));
 	if (idx == KOR_INDEX_NONE) return 0;
 
 	_storage.RemoveAt(idx);
@@ -907,7 +907,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::RemoveSwapSingle(const ElementType& val) noexcept
 {
-	const SizeType idx = Algo::FindIndexBy(this,
+	const SizeType idx = Algo::FindIndexBy(*this,
 		[&val](const ElementType& el) noexcept -> bool
 		{
 			return SMemoryOps::IsEqual(&el, &val);
@@ -931,7 +931,7 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename PredT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::RemoveSwapSingleBy(PredT&& pred)
 {
-	const SizeType idx = Algo::FindIndexBy(this, Forward<PredT>(pred));
+	const SizeType idx = Algo::FindIndexBy(*this, Forward<PredT>(pred));
 	if (idx == KOR_INDEX_NONE) return 0;
 
 	_storage.RemoveAtSwap(idx);
@@ -978,6 +978,12 @@ template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Swap(TArray& other) noexcept
 {
 	_storage.Swap(other._storage);
+}
+
+template<typename ElementT, typename AllocatorFamilyT>
+KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Swap(SizeType firstIdx, SizeType secondIdx) noexcept
+{
+	return SwapRange(firstIdx, secondIdx, 1);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>

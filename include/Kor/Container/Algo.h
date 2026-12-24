@@ -17,7 +17,9 @@ namespace Algo
 	template<typename ContainerT, typename PredT>
 	auto FindIndexBy(const ContainerT& container, PredT&& pred)
 	{
-		static_assert(TIsContainer<ContainerT>::Value, "ContainerT must be container type");
+		using ContainerCleanT = TClean<ContainerT>::Type;
+		static_assert(TIsContainer<ContainerCleanT>::Value, "ContainerT must be container type");
+
 		using Traits = TContainerTraits<ContainerT>;
 		using SizeType = typename Traits::SizeType;
 		using ElementType = typename Traits::ElementType;
@@ -51,8 +53,10 @@ namespace Algo
 	template<typename ContainerT, typename PredT>
 	auto FindBy(ContainerT& container, PredT&& pred)
 	{
-		static_assert(TIsContainer<ContainerT>::Value, "ContainerT must be container type");
-		using Traits = TContainerTraits<ContainerT>;
+		using ContainerCleanT = TClean<ContainerT>::Type;
+		static_assert(TIsContainer<ContainerCleanT>::Value, "ContainerT must be container type");
+
+		using Traits = TContainerTraits<ContainerCleanT>;
 		using ElementType = typename Traits::ElementType;
 		using RetType = decltype(&*container.begin());
 		static_assert(TIsInvocable<PredT, const ElementType&>::Value, "PredT format must be bool(const ElementT&)");
