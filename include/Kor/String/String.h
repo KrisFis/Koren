@@ -199,8 +199,8 @@ public:
 	// Iteration
 	// -------------------------------------------------------------------------
 
-	IteratorType begin() const noexcept;
-	IteratorType end() const noexcept;
+	constexpr IteratorType begin() const noexcept;
+	constexpr IteratorType end() const noexcept;
 
 private:
 	DataType _data;

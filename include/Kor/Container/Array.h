@@ -54,6 +54,9 @@ public:
 
 	using ILType = std::initializer_list<ElementType>;
 
+	using IteratorType = ElementType*;
+	using ConstIteratorType = const ElementType*;
+
 	// Constructors
 	// -------------------------------------------------------------------------
 
@@ -433,10 +436,10 @@ public:
 	// Iterators
 	// -------------------------------------------------------------------------
 
-	ElementType* begin() noexcept;
-	const ElementType* begin() const noexcept;
-	ElementType* end() noexcept;
-	const ElementType* end() const noexcept;
+	IteratorType begin() noexcept;
+	ConstIteratorType begin() const noexcept;
+	IteratorType end() noexcept;
+	ConstIteratorType end() const noexcept;
 
 private:
 	using StorageType = Detail::TArrayStorage<ElementType, AllocatorType>;

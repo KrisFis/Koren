@@ -1009,25 +1009,25 @@ KOR_INLINE void TArray<ElementT, AllocatorFamilyT>::SwapRange(SizeType firstIdx,
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::begin() noexcept
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::IteratorType TArray<ElementT, AllocatorFamilyT>::begin() noexcept
 {
 	return _storage.Data;
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::begin() const noexcept
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::ConstIteratorType TArray<ElementT, AllocatorFamilyT>::begin() const noexcept
 {
 	return _storage.Data;
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::end() noexcept
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::IteratorType TArray<ElementT, AllocatorFamilyT>::end() noexcept
 {
 	return _storage.Data + _storage.Num;
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::end() const noexcept
+KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::ConstIteratorType TArray<ElementT, AllocatorFamilyT>::end() const noexcept
 {
 	return _storage.Data + _storage.Num;
 }

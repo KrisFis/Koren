@@ -45,6 +45,8 @@ public:
 
 	using ILType = std::initializer_list<typename TRemoveConst<ElementType>::Type>;
 
+	using IteratorType = ElementType*;
+
 	// Constructors
 	// -------------------------------------------------------------------------
 
@@ -159,8 +161,8 @@ public:
 	// Iterators
 	// -------------------------------------------------------------------------
 
-	constexpr ElementType* begin() noexcept;
-	constexpr ElementType* end() noexcept;
+	constexpr IteratorType begin() const noexcept;
+	constexpr IteratorType end() const noexcept;
 
 private:
 	// Non-owned view data
