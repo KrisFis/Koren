@@ -337,11 +337,8 @@ namespace Detail
 			{
 				if constexpr (HasItems)
 				{
-					if (Num > 0)
-					{
-						SMemoryOps::Destruct(Data, Num);
-						Num = 0;
-					}
+					// Must be released by the allocator that owns it
+					if (ReservedNum > 0) Deallocate();
 				}
 
 				Allocator = other.Allocator;
@@ -460,11 +457,8 @@ namespace Detail
 				other.Num
 			);
 
-			AllocatorOps::DeallocateConstructed(Allocator, other.Data, other.Num);
-
-			other.Data = nullptr;
-			other.ReservedNum = 0;
-			other.Num = 0;
+			// Must be released by the allocator that owns it
+			other.Deallocate();
 		}
 
 		// Opens an uninitialized gap of `num` elements at `idx`.

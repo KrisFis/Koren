@@ -41,9 +41,8 @@ KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::TBitArray(bool val, SizeType
 	if (num == 0) return;
 
 	_storage.template Reallocate<false>(num);
-	TODO_IMPLEMENT(); // Bit-based Fill(_storage.Data, (uint8)val, num * sizeof(WordType))
-
-	_storage.Num = num;
+	_storage.Add(num);
+	_storage.FillRange(0, num, val);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -53,9 +52,8 @@ KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::TBitArray(AllocatorType&& al
 	if (num == 0) return;
 
 	_storage.template Reallocate<false>(num);
-	TODO_IMPLEMENT(); // Bit-based Fill(_storage.Data, (uint8)val, num);
-
-	_storage.Num = num;
+	_storage.Add(num);
+	_storage.FillRange(0, num, val);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -68,29 +66,25 @@ KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>::~TBitArray() noexcept
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>& TBitArray<WordT, AllocatorFamilyT>::operator=(const TBitArray& other) noexcept
 {
-	if (this != &other)
-	{
-		_storage.CopyFromOther(other._storage);
-	}
+	Assign(other);
 	return *this;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>& TBitArray<WordT, AllocatorFamilyT>::operator=(TBitArray&& other) noexcept
 {
-	if (this != &other)
-	{
-		_storage.MoveFromOther(Move(other._storage));
-	}
+	Assign(Move(other));
 	return *this;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_INLINE bool TBitArray<WordT, AllocatorFamilyT>::operator==(const TBitArray& other) const noexcept
 {
-	return
-		_storage.Num == other._storage.Num &&
-		SMemoryOps::IsEqual((void*)_storage.Data, (void*)other._storage.Data, _storage.Num); // NOTE: will only work if bits are masked
+	if (_storage.Num != other._storage.Num) return false;
+	if (_storage.Num == 0) return true;
+
+	// Whole words can be compared, unused bits of the last one are always zero
+	return SMemoryOps::IsEqual(_storage.Data, other._storage.Data, StorageType::ToWordNum(_storage.Num));
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -122,7 +116,7 @@ template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE_DEBUG typename TBitArray<WordT, AllocatorFamilyT>::ConstReferenceType TBitArray<WordT, AllocatorFamilyT>::operator[](SizeType idx) const noexcept
 {
 	KOR_ASSERT(IsValidIndex(idx));
-	return StorageType::CreateReference(_storage.Data, idx);
+	return StorageType::CreateReference((const WordType*)_storage.Data, idx);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -170,7 +164,7 @@ KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::IsEmpty() const noexcep
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::IsValidIndex(SizeType idx) const noexcept
 {
-	return idx >= 0 && idx < _storage.Num;
+	return (USizeType)idx < (USizeType)_storage.Num; // negative wraps above any valid Num
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -178,10 +172,7 @@ KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::GetAt(SizeType id
 {
 	if (!IsValidIndex(idx)) return fallback;
 
-	const SizeType wordIdx = StorageType::ToWordIndex(idx);
-	const SizeType bitIdx = StorageType::ToWordBitIndex(idx);
-
-	return (_storage.Data[wordIdx] >> bitIdx) & WordType(1);
+	return StorageType::ReadBit(_storage.Data, (USizeType)idx);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -189,14 +180,7 @@ KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::SetAt(SizeType id
 {
 	if (!IsValidIndex(idx)) return false;
 
-	const USizeType uidx = (USizeType)idx;
-	const USizeType wordIdx = StorageType::ToWordIndex(uidx);
-	const USizeType bitIdx = StorageType::ToWordBitIndex(uidx);
-
-	WordType mask = WordType(1) << bitIdx;
-	WordType& word = _storage.Data[wordIdx];
-
-	word = (WordType)(val ? (word | mask) : (word & ~mask));
+	StorageType::WriteBit(_storage.Data, (USizeType)idx, val);
 	return true;
 }
 
@@ -208,7 +192,7 @@ KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::FlipAt(SizeType i
 	const SizeType wordIdx = StorageType::ToWordIndex(idx);
 	const SizeType bitIdx = StorageType::ToWordBitIndex(idx);
 
-	_storage.Data[wordIdx] ^= WordType(1) << bitIdx;
+	_storage.Data[wordIdx] ^= (WordType)(WordType(1) << bitIdx);
 	return true;
 }
 
@@ -229,43 +213,43 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::ReserveExact(SizeType n
 template<typename WordT, typename AllocatorFamilyT>
 KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::SetNum(SizeType num, bool val) noexcept
 {
-	if (num > _storage.Num)
+	const SizeType oldNum = _storage.Num;
+	if (num > oldNum)
 	{
-		if (num > _storage.ReservedNum) _storage.Grow(num);
-		TODO_IMPLEMENT(); // Bit-based Zero(_storage.Data + _storage.Num, (num - _storage.Num) * sizeof(WordType));
-		_storage.Num = num;
+		_storage.Add(num - oldNum);
+		_storage.FillRange(oldNum, num - oldNum, val);
 	}
-	else if (num < _storage.Num)
+	else if (num < oldNum)
 	{
-		_storage.Num = num;
-		TODO_IMPLEMENT(); // Mask unused
+		_storage.RemoveFromBack(oldNum - num);
 	}
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::ShrinkToFit() noexcept
 {
-	if (_storage.Num == _storage.ReservedNum) return;
-	_storage.Reallocate(_storage.Num);
+	if (_storage.Num > 0)
+	{
+		_storage.Reallocate(_storage.Num); // no-op if word count matches
+	}
+	else if (_storage.ReservedNum > 0)
+	{
+		_storage.Deallocate();
+	}
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Reset() noexcept
 {
-	_storage.Num = 0;
-	TODO_IMPLEMENT(); // Mask unused
+	_storage.Num = 0; // no used words left, nothing to clear
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::Empty(SizeType num) noexcept
 {
-	if (_storage.Num == 0) return;
-
 	if (num > 0)
 	{
-		_storage.Num = 0;
-		_storage.Reallocate(num);
-		TODO_IMPLEMENT(); // Mask unused
+		_storage.ResetAndReallocate(num);
 	}
 	else if (_storage.ReservedNum > 0)
 	{
@@ -279,8 +263,14 @@ KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<
 	if (num == 0) return KOR_INDEX_NONE;
 
 	const SizeType idx = _storage.Num;
+	if (num == 1) // resolved at compile time for the default argument
+	{
+		_storage.AddBit(val);
+		return idx;
+	}
+
 	_storage.Add(num);
-	TODO_IMPLEMENT(); // Bit-based Fill(_storage.Data + idx, val, num * sizeof(WordType));
+	_storage.FillRange(idx, num, val);
 	return idx;
 }
 
@@ -311,14 +301,14 @@ KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::ReferenceType TBitA
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Push(bool val) noexcept
 {
-	Add(val);
+	_storage.AddBit(val);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Insert(SizeType idx, bool val) noexcept
 {
 	_storage.Insert(idx);
-	TODO_IMPLEMENT(); // Bit-based Fill(_storage.Data + idx, val, sizeof(WordType));
+	StorageType::WriteBit(_storage.Data, (USizeType)idx, val);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -337,7 +327,7 @@ KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<
 	if (other._storage.Num == 0) return KOR_INDEX_NONE;
 
 	const SizeType idx = _storage.Num;
-	_storage.AppendFromOther(other._storage);
+	_storage.AppendFromOther(Move(other._storage));
 	return idx;
 }
 
@@ -350,13 +340,21 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::RemoveAt(SizeType idx, 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::RemoveAtSwap(SizeType idx, SizeType num) noexcept
 {
+	if (num == 1) // resolved at compile time for the default argument
+	{
+		_storage.RemoveAtSwapBit(idx);
+		return;
+	}
+
 	_storage.RemoveAtSwap(idx, num);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::Pop() noexcept
 {
-	const bool val = *GetAt(_storage.Num - 1);
+	KOR_ASSERT(_storage.Num > 0);
+
+	const bool val = StorageType::ReadBit(_storage.Data, (USizeType)(_storage.Num - 1));
 	_storage.RemoveFromBack();
 	return val;
 }
@@ -376,21 +374,28 @@ KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::SwapRange(SizeType firstIdx,
 	KOR_ASSERT(0 <= firstIdx && firstIdx + (num - 1) <= _storage.Num - 1);
 	KOR_ASSERT(0 <= secondIdx && secondIdx + (num - 1) <= _storage.Num - 1);
 
-	KOR_NAMESPACE::Swap(_storage.Data[firstIdx], _storage.Data[secondIdx], num);
+	_storage.SwapRange(firstIdx, secondIdx, num);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Fill(bool val) noexcept
 {
-	if (_storage.Num == 0) return;
-	TODO_IMPLEMENT(); // Bit-based Fill(_storage.Data, (uint8)val, _storage.Num * sizeof(WordType))
+	_storage.FillRange(0, _storage.Num, val);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Assign(const TBitArray& other) noexcept
 {
 	if (this == &other) return;
-	_storage.CopyFromOther(other._storage);
+
+	if (other._storage.Num > 0)
+	{
+		_storage.CopyFromOther(other._storage);
+	}
+	else
+	{
+		Reset();
+	}
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -401,15 +406,30 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Assign(TBitArray&& othe
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::FindIndex(bool val) const noexcept
+KOR_INLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::FindIndex(bool val) const noexcept
 {
-	TODO_IMPLEMENT();
+	const USizeType wordNum = StorageType::ToWordNum((USizeType)_storage.Num);
+
+	// Searching for false is searching for true in the inverted word
+	const WordType invert = (WordType)(WordType(val) - WordType(1)); // all zeros or all ones
+
+	for (USizeType i = 0; i < wordNum; ++i)
+	{
+		const WordType word = (WordType)(_storage.Data[i] ^ invert);
+		if (word == 0) continue;
+
+		const SizeType idx = (SizeType)(StorageType::ToBitNum(i) + (USizeType)std::countr_zero(word));
+
+		// Unused bits of the last word are zero, so they match when searching for false
+		return idx < _storage.Num ? idx : KOR_INDEX_NONE;
+	}
+	return KOR_INDEX_NONE;
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-bool TBitArray<WordT, AllocatorFamilyT>::Contains(bool val) const noexcept
+KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::Contains(bool val) const noexcept
 {
-	TODO_IMPLEMENT();
+	return FindIndex(val) != KOR_INDEX_NONE;
 }
 
 // Container traits
@@ -419,7 +439,7 @@ template<typename WordT, typename AllocatorFamilyT>
 struct TContainerTraits<TBitArray<WordT, AllocatorFamilyT>>
 	: TContainerTraitsBase<TBitArray<WordT, AllocatorFamilyT>>
 {
-	using Type = TBitArray<AllocatorFamilyT>;
+	using Type = TBitArray<WordT, AllocatorFamilyT>;
 
 	using ElementType = bool;
 	using AllocatorFamilyType = AllocatorFamilyT;

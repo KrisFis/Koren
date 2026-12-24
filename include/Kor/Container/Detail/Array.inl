@@ -198,20 +198,14 @@ KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::~TArray() noexcept
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(const TArray& other) noexcept
 {
-	if (this != &other)
-	{
-		_storage.CopyFromOther(other._storage);
-	}
+	Assign(other);
 	return *this;
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFamilyT>::operator=(TArray&& other) noexcept
 {
-	if (this != &other)
-	{
-		_storage.MoveFromOther(Move(other._storage));
-	}
+	Assign(Move(other));
 	return *this;
 }
 
@@ -225,9 +219,10 @@ KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>& TArray<ElementT, AllocatorFa
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_INLINE bool TArray<ElementT, AllocatorFamilyT>::operator==(const TArray& other) const noexcept
 {
-	return
-		_storage.Num == other._storage.Num &&
-		SMemoryOps::IsEqual(_storage.Data, other._storage.Data, _storage.Num);
+	if (_storage.Num != other._storage.Num) return false;
+	if (_storage.Num == 0) return true;
+
+	return SMemoryOps::IsEqual(_storage.Data, other._storage.Data, _storage.Num);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
@@ -239,9 +234,10 @@ KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::operator!=(const TArray
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_INLINE bool TArray<ElementT, AllocatorFamilyT>::operator==(const ILType& other) const noexcept
 {
-	return
-		_storage.Num == (SizeType)other.size() &&
-		SMemoryOps::IsEqual(_storage.Data, other.begin(), _storage.Num);
+	if (_storage.Num != (SizeType)other.size()) return false;
+	if (_storage.Num == 0) return true;
+
+	return SMemoryOps::IsEqual(_storage.Data, other.begin(), _storage.Num);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
@@ -547,7 +543,15 @@ template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::ShrinkToFit() noexcept
 {
 	if (_storage.Num == _storage.ReservedNum) return;
-	_storage.Reallocate(_storage.Num);
+
+	if (_storage.Num > 0)
+	{
+		_storage.Reallocate(_storage.Num);
+	}
+	else
+	{
+		_storage.Deallocate();
+	}
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
@@ -562,8 +566,6 @@ KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Reset() noexcept
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_INLINE void TArray<ElementT, AllocatorFamilyT>::Empty(SizeType num) noexcept
 {
-	if (_storage.Num == 0) return;
-
 	if (num > 0)
 	{
 		_storage.ResetAndReallocate(num);
@@ -585,7 +587,15 @@ template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Assign(const TArray& other) noexcept
 {
 	if (this == &other) return;
-	_storage.CopyFromOther(other._storage);
+
+	if (other._storage.Num > 0)
+	{
+		_storage.CopyFromOther(other._storage);
+	}
+	else
+	{
+		Reset();
+	}
 }
 
 template<typename ElementT, typename AllocatorFamilyT>

@@ -25,14 +25,16 @@ KOR_FORCEINLINE constexpr TBitReference<WordT>& TBitReference<WordT>::operator=(
 template<typename WordT>
 KOR_FORCEINLINE constexpr TBitReference<WordT>& TBitReference<WordT>::operator|=(bool value) noexcept
 {
-	if (value) { _data |= _mask; }
+	const WordType pattern = (WordType)(WordType(0) - WordType(value)); // all ones or all zeros
+	_data = (WordType)(_data | (_mask & pattern));
 	return *this;
 }
 
 template<typename WordT>
 KOR_FORCEINLINE constexpr TBitReference<WordT>& TBitReference<WordT>::operator&=(bool value) noexcept
 {
-	if (!value) { _data &= ~_mask; }
+	const WordType pattern = (WordType)(WordType(0) - WordType(value)); // all ones or all zeros
+	_data = (WordType)(_data & (~_mask | pattern));
 	return *this;
 }
 
@@ -45,8 +47,8 @@ KOR_FORCEINLINE constexpr bool TBitReference<WordT>::Get() const noexcept
 template<typename WordT>
 KOR_FORCEINLINE constexpr void TBitReference<WordT>::Set(bool value) noexcept
 {
-	if (value) { _data |= _mask; }
-	else { _data &= ~_mask; }
+	const WordType pattern = (WordType)(WordType(0) - WordType(value)); // all ones or all zeros
+	_data = (WordType)((_data & ~_mask) | (_mask & pattern));
 }
 
 template<typename WordT>

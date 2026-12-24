@@ -18,12 +18,16 @@
 
 #include "Kor/Utility/Swap.h"
 
+// Required std include
+#include <bit>
+
 KOR_NAMESPACE_BEGIN
 
 // [ TBitArray ]
 // A dynamically-sized, heap-allocated packed bit container.
 // * Stores boolean values as bits packed into WordType blocks
 // * WordType must be an unsigned integer type
+// * Unused bits of the last used word are always zero (rest might be garbage)
 //
 // Example:
 //   SBitArray flags;
@@ -49,7 +53,7 @@ public:
 
 	using SizeType = typename AllocatorFamilyTraits::SizeType;
 	using USizeType = typename TMakeUnsigned<SizeType>::Type;
-	using AllocatorType = AllocatorFamilyTraits::template TypedAllocator<uint32>::Type;
+	using AllocatorType = AllocatorFamilyTraits::template TypedAllocator<WordType>::Type;
 
 	using ReferenceType = TBitReference<WordType>;
 	using ConstReferenceType = TConstBitReference<WordType>;
@@ -66,7 +70,7 @@ public:
 	explicit consteval TBitArray(Init::SConstEval) noexcept;
 
 	// Deep copy.
-	// * Capacity becomes exactly Num of `other`; slack is not preserved.
+	// * Capacity becomes Num of `other` rounded up to whole words; slack is not preserved.
 	TBitArray(const TBitArray& other) noexcept;
 
 	// Steals buffer/Num/capacity from `other`.
@@ -153,15 +157,15 @@ public:
 	// * No-op if capacity already satisfies the request.
 	void Reserve(SizeType num) noexcept;
 
-	// Ensures capacity for exact `num` elements; Num is unchanged.
+	// Ensures capacity for `num` elements rounded up to whole words; Num is unchanged.
 	// * No-op if capacity already satisfies the request.
 	void ReserveExact(SizeType num) noexcept;
 
 	// Sets Num to `num`, never releasing memory.
-	// * Grown elements are zero-constructed; shrunk elements are destroyed.
+	// * Grown elements are set to `val`.
 	void SetNum(SizeType num, bool val = false) noexcept;
 
-	// Frees excess capacity so GetReservedNum() == GetNum().
+	// Frees excess capacity so GetReservedNum() is GetNum() rounded up to whole words.
 	// * No-op if already tight or empty.
 	void ShrinkToFit() noexcept;
 

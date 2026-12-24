@@ -27,20 +27,20 @@ struct TArrayArchive : public SArchive
 	KOR_FORCEINLINE TArrayArchive(EArchiveType type, EArchiveMode mode, ArrayType&& data)
 		: SArchive(type, mode)
 	{
-		SetData(Forward(data));
+		SetData(Forward<ArrayType>(data));
 	}
 
 	// Data set/get
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE void SetData(ArrayType&& data) { _data = data; _offset = _data.GetNum(); }
+	KOR_FORCEINLINE void SetData(ArrayType&& data) { _data = Move(data); _offset = _data.GetNum(); }
 	KOR_FORCEINLINE const ArrayType& GetData() const { return _data; }
 
 	// SArchive overrides
 	// -------------------------------------------------------------------------
 
 	KOR_FORCEINLINE virtual bool IsValid() const override { return true; }
-	KOR_FORCEINLINE virtual void Flush() override { SetData(ArrayType()); }
+	KOR_FORCEINLINE virtual void Flush() override { _data.Reset(); _offset = 0; } // keeps capacity
 	KOR_FORCEINLINE virtual SizeType GetTotalBytes() const override { return _data.GetNum() * ELEMENT_SIZE; }
 	KOR_FORCEINLINE virtual SizeType GetBytesOffset() const override { return _offset * ELEMENT_SIZE; }
 	virtual bool SetBytesOffset(SizeType offset) override
@@ -67,7 +67,7 @@ struct TArrayArchive : public SArchive
 
 		if (elementsToRead > 0)
 		{
-			SMemoryOps::Copy(ptr, _data.GetData() + (_offset * ELEMENT_SIZE), elementsToRead * ELEMENT_SIZE);
+			SMemoryOps::Copy(ptr, _data.GetData() + _offset, elementsToRead * ELEMENT_SIZE);
 			_offset += elementsToRead;
 		}
 
@@ -82,10 +82,10 @@ struct TArrayArchive : public SArchive
 		const SizeType elementsToWrite = SMathOps::Floor(size / ELEMENT_SIZE);
 		if (elementsToWrite + _offset > _data.GetNum())
 		{
-			_data.Resize(elementsToWrite + _offset);
+			_data.SetNumUninitialized(elementsToWrite + _offset);
 		}
 
-		SMemoryOps::Copy(_data.GetData() + (_offset * ELEMENT_SIZE), ptr, size);
+		SMemoryOps::Copy(_data.GetData() + _offset, ptr, elementsToWrite * ELEMENT_SIZE);
 		_offset += elementsToWrite;
 
 		return elementsToWrite * ELEMENT_SIZE;

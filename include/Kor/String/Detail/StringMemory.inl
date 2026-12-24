@@ -12,7 +12,7 @@ KOR_FORCEINLINE TString<CharT> TString<CharT>::Copy() const noexcept
 template<typename CharT>
 KOR_INLINE void TString<CharT>::Fill(SizeType length, CharType val) noexcept
 {
-	_data.ResizeUnitialized(length + 1);
+	_data.SetNumUninitialized(length + 1);
 	SMemoryOps::FillConstruct(*_data, val, length);
 	_data[length] = CharConstant::Null;
 }

@@ -99,7 +99,7 @@ struct SArchive
 			const SizeType offsetBytes = GetBytesOffset();
 			const SizeType offsetElements = offsetBytes >= sizeof(T) ? offsetBytes / sizeof(T) : 0;
 
-			return GetOffset<T>() - offsetElements;
+			return GetTotal<T>() - offsetElements;
 		}
 	}
 
@@ -307,7 +307,7 @@ template<typename ContainerT>
 inline static typename TEnableIf<TIsContainer<ContainerT>::Value, SArchive&>::Type operator>>(SArchive& ar, ContainerT& container)
 {
 	using ContainerTT = TContainerTraits<ContainerT>;
-	container.Resize(ar.GetRemainingOffset<typename ContainerTT::ElementType>());
+	container.SetNum(ar.GetRemainingOffset<typename ContainerTT::ElementType>());
 
 	if constexpr (ContainerTT::InlineMemory)
 	{
@@ -446,13 +446,13 @@ static SArchive& operator>>(SArchive& ar, double& val)
 
 KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, tchar val)
 {
-	ar.Read(&val, 1);
+	ar.Write(&val, 1);
 	return ar;
 }
 
 KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, tchar& val)
 {
-	ar.Write(&val, 1);
+	ar.Read(&val, 1);
 	return ar;
 }
 

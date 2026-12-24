@@ -3,19 +3,22 @@
 
 #pragma once
 
+#include "Kor/TypeTrait/Category.h"
 #include "Kor/TypeTrait/Composite.h"
 #include "Kor/TypeTrait/Property.h"
 #include "Kor/TypeTrait/Qualifier.h"
 
 KOR_NAMESPACE_BEGIN
+
 // [Limits]
-// Tells value limit of specific integral type
+// Tells value limit of specific integer or character type
+// * Characters are limited by their underlying representation, not by valid code points
 // Similar to std::numeric_limits<T>
 
 template<typename T>
 struct TLimits
 {
-	static_assert(TIsInteger<T>::Value, "TLimits accepts only integral types");
+	static_assert(TIsInteger<T>::Value || TIsCharacter<T>::Value, "TLimits accepts only integer and character types");
 	static_assert(TIsSame<T, typename TClean<T>::Type>::Value, "TLimits accepts only clean types");
 
 	static constexpr bool IsSigned = TIsSigned<T>::Value;
