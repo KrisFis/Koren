@@ -23,13 +23,33 @@ class TBitReference
 public:
 	using WordType = WordT;
 
-	explicit constexpr TBitReference(WordType& data, WordType mask) noexcept;
+	// Constructors
+	// -------------------------------------------------------------------------
+
+	constexpr TBitReference(WordType& data, WordType mask) noexcept;
+	constexpr TBitReference(const TBitReference&) noexcept = default;
+
+	// Conversion Operators
+	// -------------------------------------------------------------------------
 
 	constexpr operator bool() const noexcept;
 
+	// Assignment operators
+	// -------------------------------------------------------------------------
+
+	// Like a real reference, assignment never rebinds: it writes through to the referenced bit.
+	// `a = b` copies the value of b's bit into a's bit.
+	constexpr TBitReference& operator=(const TBitReference& other) noexcept;
 	constexpr TBitReference& operator=(bool value) noexcept;
+
+	// Bit operators
+	// -------------------------------------------------------------------------
+
 	constexpr TBitReference& operator|=(bool value) noexcept;
 	constexpr TBitReference& operator&=(bool value) noexcept;
+
+	// Get/Set
+	// -------------------------------------------------------------------------
 
 	constexpr bool Get() const noexcept;
 	constexpr void Set(bool value) noexcept;
@@ -53,9 +73,19 @@ class TConstBitReference
 public:
 	using WordType = WordT;
 
-	explicit constexpr TConstBitReference(const WordType& data, WordType mask) noexcept;
+	// Constructors
+	// -------------------------------------------------------------------------
+
+	constexpr TConstBitReference(const WordType& data, WordType mask) noexcept;
+	constexpr TConstBitReference(const TConstBitReference&) noexcept = default;
+
+	// Conversion Operators
+	// -------------------------------------------------------------------------
 
 	constexpr operator bool() const noexcept;
+
+	// Get
+	// -------------------------------------------------------------------------
 
 	constexpr bool Get() const noexcept;
 

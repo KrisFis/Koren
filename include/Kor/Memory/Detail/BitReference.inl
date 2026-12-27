@@ -16,6 +16,13 @@ KOR_NODISCARD KOR_FORCEINLINE constexpr TBitReference<WordT>::operator bool() co
 }
 
 template<typename WordT>
+KOR_FORCEINLINE constexpr TBitReference<WordT>& TBitReference<WordT>::operator=(const TBitReference& other) noexcept
+{
+	Set(other.Get());
+	return *this;
+}
+
+template<typename WordT>
 KOR_FORCEINLINE constexpr TBitReference<WordT>& TBitReference<WordT>::operator=(bool value) noexcept
 {
 	Set(value);
