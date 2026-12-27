@@ -9,6 +9,14 @@
 
 KOR_NAMESPACE_BEGIN
 
+// [Is Bit Safe Type]
+// Checks whether specific `WordT` is a `safe` type for holding bit array
+// * Safe word type is a type that can safely and predictably hold bits in expected format
+// * In practice must be unsigned integer (uint8, uint16, uint32, uint64)
+
+template<typename WordT>
+struct TIsBitSafeWord : TBoolValue<TIsInteger<WordT>::Value && TIsUnsigned<WordT>::Value> {};
+
 // [ Bit Reference ]
 // Mutable proxy reference to a single bit stored inside an unsigned integer word.
 // * `mask` identifies the addressed bit and must be non-zero for meaningful access.
@@ -16,9 +24,7 @@ KOR_NAMESPACE_BEGIN
 template<typename WordT>
 class TBitReference
 {
-	static_assert(TIsInteger<WordT>::Value && TIsUnsigned<WordT>::Value,
-		"WordT must be an unsigned integer type"
-	);
+	static_assert(TIsBitSafeWord<WordT>::Value, "WordT must be an unsigned integer type");
 
 public:
 	using WordType = WordT;
@@ -66,9 +72,7 @@ private:
 template<typename WordT>
 class TConstBitReference
 {
-	static_assert(TIsInteger<WordT>::Value && TIsUnsigned<WordT>::Value,
-		"WordT must be an unsigned integer type"
-	);
+	static_assert(TIsBitSafeWord<WordT>::Value, "WordT must be an unsigned integer type");
 
 public:
 	using WordType = WordT;

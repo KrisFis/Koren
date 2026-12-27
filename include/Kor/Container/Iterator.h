@@ -8,6 +8,8 @@
 
 KOR_NAMESPACE_BEGIN
 
+// TODO: Move to "Memory" and reimplement Iterators::TIndexed to general TArrayIterator<ElementT>
+
 namespace Iterators::Container
 {
 	// Iterator over indexed container
