@@ -35,21 +35,15 @@ public:
 	constexpr TBitReference(WordType& data, WordType mask) noexcept;
 	constexpr TBitReference(const TBitReference&) noexcept = default;
 
-	// Conversion Operators
+	// Operators
 	// -------------------------------------------------------------------------
 
 	constexpr operator bool() const noexcept;
-
-	// Assignment operators
-	// -------------------------------------------------------------------------
 
 	// Like a real reference, assignment never rebinds: it writes through to the referenced bit.
 	// `a = b` copies the value of b's bit into a's bit.
 	constexpr TBitReference& operator=(const TBitReference& other) noexcept;
 	constexpr TBitReference& operator=(bool value) noexcept;
-
-	// Bit operators
-	// -------------------------------------------------------------------------
 
 	constexpr TBitReference& operator|=(bool value) noexcept;
 	constexpr TBitReference& operator&=(bool value) noexcept;
@@ -83,7 +77,7 @@ public:
 	constexpr TConstBitReference(const WordType& data, WordType mask) noexcept;
 	constexpr TConstBitReference(const TConstBitReference&) noexcept = default;
 
-	// Conversion Operators
+	// Operators
 	// -------------------------------------------------------------------------
 
 	constexpr operator bool() const noexcept;
