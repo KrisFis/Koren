@@ -19,10 +19,6 @@
 
 #include "Kor/Utility/Swap.h"
 
-// Required std include for std::countr_zero
-// TODO: Remove include and implement CountTrailingZeros (r/l)
-#include <bit>
-
 KOR_NAMESPACE_BEGIN
 
 // [ TBitArray ]

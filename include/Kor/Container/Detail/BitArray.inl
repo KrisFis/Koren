@@ -426,7 +426,7 @@ KOR_INLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT
 		const WordType word = (WordType)(_storage.Data[i] ^ invert);
 		if (word == 0) continue;
 
-		const SizeType idx = (SizeType)(StorageType::ToBitNum(i) + (USizeType)std::countr_zero(word));
+		const SizeType idx = (SizeType)(StorageType::ToBitNum(i) + (USizeType)SMathOps::CountTrailingZeros(word));
 
 		// Unused bits of the last word are zero, so they match when searching for false
 		return idx < _storage.Num ? idx : KOR_INDEX_NONE;
