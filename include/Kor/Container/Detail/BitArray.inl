@@ -441,25 +441,25 @@ KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::Contains(bool val) cons
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::begin() noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::begin() noexcept
 {
 	return IteratorType(_storage.Data, 0);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::begin() const noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::begin() const noexcept
+{
+	return ConstIteratorType(_storage.Data, _storage.Num - 1);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::end() noexcept
 {
 	return IteratorType(_storage.Data, _storage.Num - 1);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::end() noexcept
-{
-	return ConstIteratorType(_storage.Data, 0);
-}
-
-template<typename WordT, typename AllocatorFamilyT>
-typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::end() const noexcept
+KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::end() const noexcept
 {
 	return ConstIteratorType(_storage.Data, _storage.Num - 1);
 }
