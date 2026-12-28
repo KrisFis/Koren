@@ -6,9 +6,9 @@
 template<typename CharT>
 KOR_INLINE TString<CharT> TString<CharT>::FromInt(int64 value, int32 base) noexcept
 {
-	TString result(SStringConstant::BufferSize_Int64, Init::NoInit);
+	TString result(KOR_CHAR_BUFFER_SIZE_Int64, Init::NoInit);
 
-	const int32 convLen = StringOps::FromInt(*result._data, value, SStringConstant::BufferSize_Int64, base);
+	const int32 convLen = StringOps::FromInt(*result._data, value, KOR_CHAR_BUFFER_SIZE_Int64, base);
 	KOR_ASSERT(convLen > 0);
 
 	result._data.SetNum(convLen + 1);
@@ -20,9 +20,9 @@ KOR_INLINE TString<CharT> TString<CharT>::FromInt(int64 value, int32 base) noexc
 template<typename CharT>
 KOR_INLINE TString<CharT> TString<CharT>::FromUInt(uint64 value, int32 base) noexcept
 {
-	TString result(SStringConstant::BufferSize_UInt64, Init::NoInit);
+	TString result(KOR_CHAR_BUFFER_SIZE_UInt64, Init::NoInit);
 
-	const int32 convLen = StringOps::FromUInt(*result._data, value, SStringConstant::BufferSize_UInt64, base);
+	const int32 convLen = StringOps::FromUInt(*result._data, value, KOR_CHAR_BUFFER_SIZE_UInt64, base);
 	KOR_ASSERT(convLen > 0);
 
 	result._data.SetNum(convLen + 1);
@@ -59,9 +59,9 @@ template<typename CharT>
 template<EFloatFormat Format>
 KOR_INLINE TString<CharT> TString<CharT>::FromFloat(double value, uint8 precision) noexcept
 {
-	TString result(SStringConstant::BufferSize_Double, Init::NoInit);
+	TString result(KOR_CHAR_BUFFER_SIZE_Double, Init::NoInit);
 
-	const int32 convLen = StringOps::template FromFloat<Format>(*result._data, value, SStringConstant::BufferSize_Double, precision);
+	const int32 convLen = StringOps::template FromFloat<Format>(*result._data, value, KOR_CHAR_BUFFER_SIZE_Double, precision);
 	KOR_ASSERT(convLen > 0);
 
 	result._data.SetNum(convLen + 1);

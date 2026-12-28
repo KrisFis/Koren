@@ -52,17 +52,6 @@ enum class EFloatFormat : uint8
 	Compact,
 };
 
-struct SStringConstant
-{
-	static constexpr uint16 BufferSize_Int32 = 10+1+1; // 2147483648 + sign + null
-	static constexpr uint16 BufferSize_UInt32 = 10+1; // 4294967295 + null
-
-	static constexpr uint16 BufferSize_Int64 = 19+1+1; // 9223372036854775808 + sign + null
-	static constexpr uint16 BufferSize_UInt64 = 20+1; // 18446744073709551615 + null
-
-	static constexpr uint16 BufferSize_Double = 309+40; // _CVTBUFSIZE
-};
-
 // [ String Ops ]
 // String operations for a given character type.
 // * CharType must satisfy TIsCharacter

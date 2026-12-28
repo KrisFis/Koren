@@ -158,9 +158,6 @@ typedef wchar tchar;
 typedef char tchar;
 #endif
 
-#define KOR_BUFFER_SIZE_SMALL (1024)
-#define KOR_BUFFER_SIZE_LARGE (4096)
-
 #if KOR_ALLOW_STATIC_TESTS
 namespace Detail
 {
