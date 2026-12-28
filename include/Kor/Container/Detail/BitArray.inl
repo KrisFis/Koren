@@ -440,6 +440,30 @@ KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::Contains(bool val) cons
 	return FindIndex(val) != KOR_INDEX_NONE;
 }
 
+template<typename WordT, typename AllocatorFamilyT>
+typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::begin() noexcept
+{
+	return IteratorType(_storage.Data, 0);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::begin() const noexcept
+{
+	return IteratorType(_storage.Data, _storage.Num - 1);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::end() noexcept
+{
+	return ConstIteratorType(_storage.Data, 0);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::end() const noexcept
+{
+	return ConstIteratorType(_storage.Data, _storage.Num - 1);
+}
+
 // Container traits
 // -------------------------------------------------------------------------
 

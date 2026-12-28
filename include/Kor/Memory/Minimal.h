@@ -43,6 +43,8 @@ template<typename ElementT> class TQueueAllocator;
 template<typename WordT> class TBitReference;
 template<typename WordT> class TConstBitReference;
 
+template<typename WordT, typename SizeT = int32> class TBitIterator;
+
 template<typename T> class TSharedClass;
 template<typename T> class TSharedPtr;
 template<typename T> class TWeakPtr;

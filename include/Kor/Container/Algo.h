@@ -74,7 +74,7 @@ namespace Algo
 	template<typename ContainerT, typename PredT>
 	KOR_FORCEINLINE bool ContainsBy(const ContainerT& container, PredT&& pred)
 	{
-		return !!FindBy(container, Forward<PredT>(pred));
+		return FindIndexBy(container, Forward<PredT>(pred)) != KOR_INDEX_NONE;
 	}
 }
 

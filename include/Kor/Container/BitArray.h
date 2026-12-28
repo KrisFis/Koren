@@ -13,6 +13,7 @@
 #include "Kor/Memory/AllocatorTraits.h"
 #include "Kor/Memory/BitReference.h"
 #include "Kor/Memory/MemoryOps.h"
+#include "Kor/Memory/BitIterator.h"
 
 #include "Kor/TypeTrait/Integer.h"
 
@@ -52,6 +53,9 @@ public:
 
 	using ReferenceType = TBitReference<WordType>;
 	using ConstReferenceType = TConstBitReference<WordType>;
+
+	using IteratorType = TBitIterator<WordType, SizeType>;
+	using ConstIteratorType = TConstBitIterator<WordType, SizeType>;
 
 	// Constructors
 	// -------------------------------------------------------------------------
@@ -245,10 +249,10 @@ public:
 	// Iterators
 	// -------------------------------------------------------------------------
 
-	// IteratorType begin() noexcept;
-	// ConstIteratorType begin() const noexcept;
-	// IteratorType end() noexcept;
-	// ConstIteratorType end() const noexcept;
+	IteratorType begin() noexcept;
+	ConstIteratorType begin() const noexcept;
+	IteratorType end() noexcept;
+	ConstIteratorType end() const noexcept;
 
 private:
 	using StorageType = Detail::TBitArrayStorage<WordType, AllocatorType>;
