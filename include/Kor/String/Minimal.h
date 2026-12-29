@@ -7,6 +7,14 @@
 
 KOR_NAMESPACE_BEGIN
 
+enum class ESearchDir : uint8;
+enum class ESearchCase : uint8;
+enum class EFloatFormat : uint8;
+
+template<typename CharType> struct TCharConstant;
+template<typename T> struct TCharOps;
+template<typename T> struct TStringOps;
+
 template<typename CharT> class TString;
 template<typename CharT> class TStringView;
 

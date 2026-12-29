@@ -17,6 +17,7 @@
 
 #include "Kor/Archive/Minimal.h"
 #include "Kor/Container/Minimal.h"
+#include "Kor/IO/Minimal.h"
 #include "Kor/Math/Minimal.h"
 #include "Kor/Memory/Minimal.h"
 #include "Kor/String/Minimal.h"
