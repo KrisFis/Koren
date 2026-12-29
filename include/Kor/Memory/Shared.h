@@ -7,6 +7,7 @@
 
 #include "Kor/Memory/Detail/SharedReferencer.h"
 #include "Kor/Memory/Detail/SharedTypeTraits.h"
+#include "Kor/TypeTrait/Relationship.h"
 
 KOR_NAMESPACE_BEGIN
 
@@ -27,70 +28,70 @@ public:
 	// Constructor
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TSharedPtr(Detail::SNullType* = nullptr) {}
-	KOR_FORCEINLINE TSharedPtr(Detail::CReferencerBase& ref) : _referencerProxy(&ref) { _referencerProxy.AddShared(); }
+	KOR_FORCEINLINE TSharedPtr(Detail::SNullType* = nullptr) noexcept {}
+	KOR_FORCEINLINE TSharedPtr(Detail::CReferencerBase& ref) noexcept : _referencerProxy(&ref) { _referencerProxy.AddShared(); }
 
 	// Copy/Move constructors [SharedPtr]
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TSharedPtr(const TSharedPtr& other) { ReplaceBy(other); }
-	KOR_FORCEINLINE TSharedPtr(TSharedPtr&& other) { ReplaceBy(Forward<TSharedPtr>(other)); }
+	KOR_FORCEINLINE TSharedPtr(const TSharedPtr& other) noexcept { ReplaceBy(other); }
+	KOR_FORCEINLINE TSharedPtr(TSharedPtr&& other) noexcept { ReplaceBy(Forward<TSharedPtr>(other)); }
 
 	// Destructor
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE ~TSharedPtr() { Reset(); }
+	KOR_FORCEINLINE ~TSharedPtr() noexcept { Reset(); }
 
 	// Conversion operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE operator bool() const { return IsValid(); }
+	KOR_FORCEINLINE operator bool() const noexcept { return IsValid(); }
 
 	template<typename OtherT, typename TEnableIf<IsBaseOf_V<OtherT, T>>::Type* = nullptr>
-	KOR_FORCEINLINE explicit operator TSharedPtr<OtherT>() const { return _referencerProxy.IsValid() ? TSharedPtr<OtherT>(*_referencerProxy) : nullptr; }
+	KOR_FORCEINLINE explicit operator TSharedPtr<OtherT>() const noexcept { return _referencerProxy.IsValid() ? TSharedPtr<OtherT>(*_referencerProxy) : nullptr; }
 
 	// Comparison operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool operator==(const TSharedPtr& other) const { return _referencerProxy == other._referencerProxy; }
-	KOR_FORCEINLINE bool operator!=(const TSharedPtr& other) const { return !operator==(other); }
+	KOR_FORCEINLINE bool operator==(const TSharedPtr& other) const noexcept { return _referencerProxy == other._referencerProxy; }
+	KOR_FORCEINLINE bool operator!=(const TSharedPtr& other) const noexcept { return !operator==(other); }
 
 	// Assignment operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TSharedPtr& operator=(Detail::SNullType*) { Reset(); return *this; }
+	KOR_FORCEINLINE TSharedPtr& operator=(Detail::SNullType*) noexcept { Reset(); return *this; }
 
-	KOR_FORCEINLINE TSharedPtr& operator=(const TSharedPtr& Other) { if(&Other != this) ReplaceBy(Other); return *this; }
-	KOR_FORCEINLINE TSharedPtr& operator=(TSharedPtr&& Other) { if(&Other != this) ReplaceBy(Forward<TSharedPtr>(Other)); return *this; }
+	KOR_FORCEINLINE TSharedPtr& operator=(const TSharedPtr& Other) noexcept { if(&Other != this) ReplaceBy(Other); return *this; }
+	KOR_FORCEINLINE TSharedPtr& operator=(TSharedPtr&& Other) noexcept { if(&Other != this) ReplaceBy(Forward<TSharedPtr>(Other)); return *this; }
 
 	// Pointer operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE ObjectType* operator->() const { return Get(); }
-	KOR_FORCEINLINE ObjectType& operator*() const { return *Get(); }
+	KOR_FORCEINLINE ObjectType* operator->() const noexcept { return Get(); }
+	KOR_FORCEINLINE ObjectType& operator*() const noexcept { return *Get(); }
 
 	// Validation
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool IsValid() const { return _referencerProxy.IsSafeToDereference(); }
-	KOR_FORCEINLINE bool IsUnique() const { return _referencerProxy.IsUnique(); }
+	KOR_FORCEINLINE bool IsValid() const noexcept { return _referencerProxy.IsSafeToDereference(); }
+	KOR_FORCEINLINE bool IsUnique() const noexcept { return _referencerProxy.IsUnique(); }
 
 	// Getters
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE ObjectType* Get() const { return _referencerProxy.IsValid() ? _referencerProxy->GetObject<ObjectType>() : nullptr; }
-	KOR_FORCEINLINE ObjectType& GetRef() { return *Get(); }
+	KOR_FORCEINLINE ObjectType* Get() const noexcept { return _referencerProxy.IsValid() ? _referencerProxy->GetObject<ObjectType>() : nullptr; }
+	KOR_FORCEINLINE ObjectType& GetRef() noexcept { return *Get(); }
 
 	// Other
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE void Reset() { _referencerProxy.RemoveShared(); _referencerProxy.Set(nullptr); }
+	KOR_FORCEINLINE void Reset() noexcept { _referencerProxy.RemoveShared(); _referencerProxy.Set(nullptr); }
 
 private:
 
 	// const PtrType&
 	// * Copy
-	KOR_FORCEINLINE_DEBUG void ReplaceBy(const TSharedPtr& other)
+	KOR_FORCEINLINE_DEBUG void ReplaceBy(const TSharedPtr& other) noexcept
 	{
 		// How it should work ? (Copy implementation)
 
@@ -106,7 +107,7 @@ private:
 
 	// PtrType&&
 	// * Move
-	KOR_FORCEINLINE_DEBUG void ReplaceBy(TSharedPtr&& other)
+	KOR_FORCEINLINE_DEBUG void ReplaceBy(TSharedPtr&& other) noexcept
 	{
 		// How it should work ? (move implementation)
 
@@ -166,94 +167,94 @@ public:
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TWeakPtr(Detail::SNullType* = nullptr) {}
-	KOR_FORCEINLINE TWeakPtr(Detail::CReferencerBase& ref) : _referencerProxy(&ref) { _referencerProxy.AddWeak();}
+	KOR_FORCEINLINE TWeakPtr(Detail::SNullType* = nullptr) noexcept {}
+	KOR_FORCEINLINE TWeakPtr(Detail::CReferencerBase& ref) noexcept : _referencerProxy(&ref) { _referencerProxy.AddWeak();}
 
 	// Copy/Move constructors
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TWeakPtr(const TWeakPtr& other) { ReplaceBy(other); }
+	KOR_FORCEINLINE TWeakPtr(const TWeakPtr& other) noexcept { ReplaceBy(other); }
 	KOR_FORCEINLINE TWeakPtr(TWeakPtr&& other) noexcept { ReplaceBy(Forward<TWeakPtr>(other)); }
 
-	KOR_FORCEINLINE explicit TWeakPtr(const TSharedPtr<T>& other) { ReplaceBy(other); }
+	KOR_FORCEINLINE explicit TWeakPtr(const TSharedPtr<T>& other) noexcept { ReplaceBy(other); }
 	KOR_FORCEINLINE explicit TWeakPtr(TSharedPtr<T>&& other) noexcept { ReplaceBy(Forward<TSharedPtr<T>>(other)); }
 
 	// Destructor
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE ~TWeakPtr() { Reset(); }
+	KOR_FORCEINLINE ~TWeakPtr() noexcept { Reset(); }
 
 	// Conversion operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE operator bool() const { return IsValid(); }
+	KOR_FORCEINLINE operator bool() const noexcept { return IsValid(); }
 
 	template<typename OtherT, typename TEnableIf<IsDerivedFrom_V<OtherT, T>>::Type* = nullptr>
-	KOR_FORCEINLINE operator TWeakPtr<OtherT>() const { return _referencerProxy.IsValid() ? TWeakPtr<OtherT>(*_referencerProxy) : nullptr; }
+	KOR_FORCEINLINE operator TWeakPtr<OtherT>() const noexcept { return _referencerProxy.IsValid() ? TWeakPtr<OtherT>(*_referencerProxy) : nullptr; }
 
 	template<typename OtherT, typename TEnableIf<IsBaseOf_V<OtherT, T>>::Type* = nullptr>
-	KOR_FORCEINLINE explicit operator TWeakPtr<OtherT>() const { return _referencerProxy.IsValid() ? TWeakPtr<OtherT>(*_referencerProxy) : nullptr; }
+	KOR_FORCEINLINE explicit operator TWeakPtr<OtherT>() const noexcept { return _referencerProxy.IsValid() ? TWeakPtr<OtherT>(*_referencerProxy) : nullptr; }
 
 	// Comparison operators [WeakPtr]
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool operator==(const TWeakPtr& other) const	{ return _referencerProxy == other._referencerProxy; }
-	KOR_FORCEINLINE bool operator!=(const TWeakPtr& other) const	{ return !operator==(other); }
+	KOR_FORCEINLINE bool operator==(const TWeakPtr& other) const noexcept	{ return _referencerProxy == other._referencerProxy; }
+	KOR_FORCEINLINE bool operator!=(const TWeakPtr& other) const noexcept	{ return !operator==(other); }
 
 	// Comparison operators [SharedPtr]
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool operator==(const TSharedPtr<T>& other) const	{ return _referencerProxy == other._referencerProxy; }
-	KOR_FORCEINLINE bool operator!=(const TSharedPtr<T>& other) const	{ return !operator==(other); }
+	KOR_FORCEINLINE bool operator==(const TSharedPtr<T>& other) const noexcept	{ return _referencerProxy == other._referencerProxy; }
+	KOR_FORCEINLINE bool operator!=(const TSharedPtr<T>& other) const noexcept	{ return !operator==(other); }
 
 	// Assignment operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TWeakPtr& operator=(const Detail::SNullType*) { Reset(); return *this; }
+	KOR_FORCEINLINE TWeakPtr& operator=(const Detail::SNullType*) noexcept { Reset(); return *this; }
 
 	// Assignment operators [WeakPtr]
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TWeakPtr& operator=(const TWeakPtr& other) { if (&other != this) ReplaceBy(other); return *this; }
-	KOR_FORCEINLINE TWeakPtr& operator=(TWeakPtr&& other) { if (&other != this) ReplaceBy(Forward<TWeakPtr>(other)); return *this; }
+	KOR_FORCEINLINE TWeakPtr& operator=(const TWeakPtr& other) noexcept { if (&other != this) ReplaceBy(other); return *this; }
+	KOR_FORCEINLINE TWeakPtr& operator=(TWeakPtr&& other) noexcept { if (&other != this) ReplaceBy(Forward<TWeakPtr>(other)); return *this; }
 
 	// Assignment operators [SharedPtr]
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TWeakPtr& operator=(const TSharedPtr<T>& other) { ReplaceBy(other); return *this; }
-	KOR_FORCEINLINE TWeakPtr& operator=(TSharedPtr<T>&& other) { ReplaceBy(Forward<TSharedPtr<T>>(other)); return *this; }
+	KOR_FORCEINLINE TWeakPtr& operator=(const TSharedPtr<T>& other) noexcept { ReplaceBy(other); return *this; }
+	KOR_FORCEINLINE TWeakPtr& operator=(TSharedPtr<T>&& other) noexcept { ReplaceBy(Forward<TSharedPtr<T>>(other)); return *this; }
 
 	// Pointer operators
 	// -------------------------------------------------------------------------
 	// * Our weak pointer supports dereferencing without shared_ptr
 
-	KOR_FORCEINLINE ObjectType* operator->() const { return Get(); }
-	KOR_FORCEINLINE ObjectType& operator*() const { return *Get(); }
+	KOR_FORCEINLINE ObjectType* operator->() const noexcept { return Get(); }
+	KOR_FORCEINLINE ObjectType& operator*() const noexcept { return *Get(); }
 
 	// Validity
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool IsValid() const { return _referencerProxy.IsSafeToDereference(); }
+	KOR_FORCEINLINE bool IsValid() const noexcept { return _referencerProxy.IsSafeToDereference(); }
 
 	// Getters
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE ObjectType* Get() const { return _referencerProxy.IsValid() ? _referencerProxy->GetObject<ObjectType>() : nullptr; }
-	KOR_FORCEINLINE ObjectType& GetRef() const { return *Get(); }
+	KOR_FORCEINLINE ObjectType* Get() const noexcept { return _referencerProxy.IsValid() ? _referencerProxy->GetObject<ObjectType>() : nullptr; }
+	KOR_FORCEINLINE ObjectType& GetRef() const noexcept { return *Get(); }
 
 	// Other
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE void Reset() { _referencerProxy.RemoveWeak(); _referencerProxy.Set(nullptr); }
+	KOR_FORCEINLINE void Reset() noexcept { _referencerProxy.RemoveWeak(); _referencerProxy.Set(nullptr); }
 
-	KOR_FORCEINLINE TSharedPtr<T> Pin() const { return IsValid() ? TSharedPtr<T>(_referencerProxy) : TSharedPtr<T>(); }
+	KOR_FORCEINLINE TSharedPtr<T> Pin() const noexcept { return IsValid() ? TSharedPtr<T>(*_referencerProxy) : TSharedPtr<T>(); }
 
 private:
 
 	// const PtrType&
 	// * Copy
 	template<typename PtrType>
-	KOR_FORCEINLINE_DEBUG void ReplaceBy(const PtrType& other)
+	KOR_FORCEINLINE_DEBUG void ReplaceBy(const PtrType& other) noexcept
 	{
 		// How it should work ? (Copy implementation)
 
@@ -275,7 +276,7 @@ private:
 	// PtrType&&
 	// * Move
 	template<typename PtrType>
-	KOR_FORCEINLINE_DEBUG void ReplaceBy(PtrType&& other)
+	KOR_FORCEINLINE_DEBUG void ReplaceBy(PtrType&& other) noexcept
 	{
 		// How it should work ? (move implementation)
 
@@ -345,18 +346,18 @@ public:
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TSharedClass() : _isSharedInitialized(false) {}
+	KOR_FORCEINLINE TSharedClass() noexcept : _isSharedInitialized(false) {}
 
 	// Getters
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool IsSharedInitialized() const { return _isSharedInitialized; }
+	KOR_FORCEINLINE bool IsSharedInitialized() const noexcept { return _isSharedInitialized; }
 
 	// External method
 	// -------------------------------------------------------------------------
 
 	// Gets pointer as shared_ptr
-	KOR_FORCEINLINE TSharedPtr<ClassType> AsShared()
+	KOR_FORCEINLINE TSharedPtr<ClassType> AsShared() noexcept
 	{
 		KOR_ASSERT(_weakThis.IsValid());
 		return _weakThis.Pin();
@@ -364,7 +365,7 @@ public:
 
 	// Gets pointer as shared_ptr with provided type
 	template<typename ChildType>
-	KOR_FORCEINLINE TSharedPtr<ChildType> AsShared()
+	KOR_FORCEINLINE TSharedPtr<ChildType> AsShared() noexcept
 	{
 		KOR_ASSERT(_weakThis.IsValid());
 		return _weakThis.Pin();
@@ -372,7 +373,7 @@ public:
 
 private:
 	// Do not call this method DIRECTLY!
-	KOR_FORCEINLINE void Init_Private(const TSharedPtr<ClassType>& ptr)
+	KOR_FORCEINLINE void Init_Private(const TSharedPtr<ClassType>& ptr) noexcept
 	{
 		KOR_ASSERT(!_isSharedInitialized);
 

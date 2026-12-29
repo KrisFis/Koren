@@ -5,6 +5,9 @@
 
 #include "Kor/Core/Minimal.h"
 
+#include "Kor/Utility/Assert.h"
+#include "Kor/Utility/Invoke.h"
+
 KOR_NAMESPACE_BEGIN
 
 namespace Detail
@@ -14,30 +17,30 @@ namespace Detail
 	class CReferencerBase
 	{
 	public:
-		virtual ~CReferencerBase() = default;
+		virtual ~CReferencerBase() noexcept = default;
 
 		// Getters
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE bool HasAnyReference() const { return _sharedNum + _weakCount > 0; }
-		KOR_FORCEINLINE uint16 GetSharedNum() const { return _sharedNum; }
-		KOR_FORCEINLINE uint16 GetWeakCount() const { return _weakCount; }
+		KOR_FORCEINLINE bool HasAnyReference() const noexcept { return _sharedNum + _weakCount > 0; }
+		KOR_FORCEINLINE uint16 GetSharedNum() const noexcept { return _sharedNum; }
+		KOR_FORCEINLINE uint16 GetWeakCount() const noexcept { return _weakCount; }
 
 		template<typename T>
-		KOR_FORCEINLINE T* GetObject() const { return static_cast<T*>(GetObjectImpl()); }
+		KOR_FORCEINLINE T* GetObject() const noexcept { return static_cast<T*>(GetObjectImpl()); }
 
-		KOR_FORCEINLINE bool HasObject() const { return GetObjectImpl() != nullptr; }
+		KOR_FORCEINLINE bool HasObject() const noexcept { return GetObjectImpl() != nullptr; }
 
 		// Setters [Add]
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE void AddShared()
+		KOR_FORCEINLINE void AddShared() noexcept
 		{
 			KOR_ASSERT(_sharedNum < UINT16_MAX);
 			++_sharedNum;
 		}
 
-		KOR_FORCEINLINE void AddWeak()
+		KOR_FORCEINLINE void AddWeak() noexcept
 		{
 			KOR_ASSERT(_weakCount < UINT16_MAX); // overflow
 			++_weakCount;
@@ -46,14 +49,14 @@ namespace Detail
 		// Setters [REMOVE]
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE void RemoveShared()
+		KOR_FORCEINLINE void RemoveShared() noexcept
 		{
 			KOR_ASSERT(_sharedNum > 0); // underflow
 			if(_sharedNum == 1) DeconstructObjectImpl();
 			--_sharedNum;
 		}
 
-		KOR_FORCEINLINE void RemoveWeak()
+		KOR_FORCEINLINE void RemoveWeak() noexcept
 		{
 			KOR_ASSERT(_weakCount > 0); // underflow
 			--_weakCount;
@@ -61,8 +64,8 @@ namespace Detail
 
 	protected:
 
-		virtual void* GetObjectImpl() const = 0;
-		virtual void DeconstructObjectImpl() = 0;
+		virtual void* GetObjectImpl() const noexcept = 0;
+		virtual void DeconstructObjectImpl() noexcept = 0;
 
 		uint16 _sharedNum = 0;
 		uint16 _weakCount = 0;
@@ -84,23 +87,23 @@ namespace Detail
 		TCustomReferencer() = delete;
 
 		template<typename OtherDeleterT>
-		KOR_FORCEINLINE TCustomReferencer(ObjectType* object, OtherDeleterT&& deleter)
+		KOR_FORCEINLINE TCustomReferencer(ObjectType* object, OtherDeleterT&& deleter) KOR_NOEXCEPT_EXPR(DeleterType(MoveIfPossible(deleter)))
 			: CReferencerBase()
 			, _object(object)
 			, _deleter(MoveIfPossible(deleter))
 		{}
 
-		virtual ~TCustomReferencer() override {	DestructObjectImpl(); }
+		virtual ~TCustomReferencer() noexcept override {	DestructObjectImpl(); }
 
 	protected:
 
 		// ~BEGIN CReferencerBase interface
-		KOR_FORCEINLINE virtual void* GetObjectImpl() const override { return _object; }
-		KOR_FORCEINLINE virtual void DeconstructObjectImpl() override { DestructObjectImpl(); }
+		KOR_FORCEINLINE virtual void* GetObjectImpl() const noexcept override { return _object; }
+		KOR_FORCEINLINE virtual void DeconstructObjectImpl() noexcept override { DestructObjectImpl(); }
 		// ~END CReferencerBase interface
 
 	private: // Fields
-		void DestructObjectImpl()
+		void DestructObjectImpl() noexcept
 		{
 			if(_object)
 			{
@@ -114,7 +117,7 @@ namespace Detail
 	};
 
 	template<typename ObjectT>
-	void DefaultDeleteObjectFunc(ObjectT* obj)
+	void DefaultDeleteObjectFunc(ObjectT* obj) noexcept
 	{
 		delete obj;
 	}
@@ -131,7 +134,7 @@ namespace Detail
 		return NewCustomReferencerWithDeleter(obj, &DefaultDeleteObjectFunc<ObjectType>);
 	}
 
-	KOR_FORCEINLINE static void DeleteReferencer(CReferencerBase* referencer)
+	KOR_FORCEINLINE static void DeleteReferencer(CReferencerBase* referencer) noexcept
 	{
 		delete referencer;
 	}
@@ -144,53 +147,53 @@ namespace Detail
 		// Constructors
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE SReferencerProxy(CReferencerBase* InReferencer)
+		KOR_FORCEINLINE SReferencerProxy(CReferencerBase* InReferencer) noexcept
 			: _inner(InReferencer)
 		{}
 
 		// Compare operators
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE bool operator==(const SReferencerProxy& other) const { return _inner == other._inner; }
-		KOR_FORCEINLINE bool operator!=(const SReferencerProxy& other) const { return !operator==(other); }
+		KOR_FORCEINLINE bool operator==(const SReferencerProxy& other) const noexcept { return _inner == other._inner; }
+		KOR_FORCEINLINE bool operator!=(const SReferencerProxy& other) const noexcept { return !operator==(other); }
 
 		// Pointer operators
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE CReferencerBase* operator->() { return Get(); }
-		KOR_FORCEINLINE const CReferencerBase* operator->() const { return Get(); }
+		KOR_FORCEINLINE CReferencerBase* operator->() noexcept { return Get(); }
+		KOR_FORCEINLINE const CReferencerBase* operator->() const noexcept { return Get(); }
 
-		KOR_FORCEINLINE CReferencerBase& operator*() { return *Get(); }
-		KOR_FORCEINLINE const CReferencerBase& operator*() const { return *Get(); }
+		KOR_FORCEINLINE CReferencerBase& operator*() noexcept { return *Get(); }
+		KOR_FORCEINLINE const CReferencerBase& operator*() const noexcept { return *Get(); }
 
 		// Checkers
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE bool IsValid() const { return _inner != nullptr; }
-		KOR_FORCEINLINE bool IsUnique() const { return _inner != nullptr && _inner->GetSharedNum() == 1; }
-		KOR_FORCEINLINE bool IsSafeToDereference() const { return _inner != nullptr && _inner->GetSharedNum() > 0; }
+		KOR_FORCEINLINE bool IsValid() const noexcept { return _inner != nullptr; }
+		KOR_FORCEINLINE bool IsUnique() const noexcept { return _inner != nullptr && _inner->GetSharedNum() == 1; }
+		KOR_FORCEINLINE bool IsSafeToDereference() const noexcept { return _inner != nullptr && _inner->GetSharedNum() > 0; }
 
 		// Getters
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE CReferencerBase* Get() const { return _inner; }
+		KOR_FORCEINLINE CReferencerBase* Get() const noexcept { return _inner; }
 
 		// Setters
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE void Set(CReferencerBase* referencer) { _inner = referencer; }
+		KOR_FORCEINLINE void Set(CReferencerBase* referencer) noexcept { _inner = referencer; }
 
 		// Helper methods [Add]
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE void AddShared()
+		KOR_FORCEINLINE void AddShared() noexcept
 		{
 			if(!IsValid()) return;
 
 			_inner->AddShared();
 		}
 
-		KOR_FORCEINLINE void AddWeak()
+		KOR_FORCEINLINE void AddWeak() noexcept
 		{
 			if(!IsValid()) return;
 
@@ -200,7 +203,7 @@ namespace Detail
 		// Helper methods [Remove]
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE void RemoveShared()
+		KOR_FORCEINLINE void RemoveShared() noexcept
 		{
 			if(!IsValid()) return;
 
@@ -212,7 +215,7 @@ namespace Detail
 			}
 		}
 
-		KOR_FORCEINLINE void RemoveWeak()
+		KOR_FORCEINLINE void RemoveWeak() noexcept
 		{
 			if(!IsValid()) return;
 
