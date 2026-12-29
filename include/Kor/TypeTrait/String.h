@@ -38,7 +38,7 @@ template<> struct TIsCharacterFixedWidth<char32> : TTrueValue {};
 template<typename T>
 struct TIsCharacterVariableWidth
 {
-	static constexpr bool Value = TIsCharacter<T>::Value && !TIsCharacterFixedWidth<T>::Value;
+	static constexpr bool Value = IsCharacter_V<T> && !TIsCharacterFixedWidth<T>::Value;
 };
 
 // [Is Character Compatible]

@@ -10,14 +10,14 @@ KOR_NAMESPACE_BEGIN
 template<typename T, TSize Fallback = 0>
 KOR_NODISCARD KOR_FORCEINLINE constexpr TSize SizeOf() noexcept
 {
-	if constexpr (TIsVoid<typename TClean<T>::Type>::Value) return Fallback;
+	if constexpr (IsVoid_V<typename TClean<T>::Type>) return Fallback;
 	else return sizeof(T);
 }
 
 template<typename T, TSize Fallback = 0>
 KOR_NODISCARD KOR_FORCEINLINE constexpr TSize AlignOf() noexcept
 {
-	if constexpr (TIsVoid<typename TClean<T>::Type>::Value) return Fallback;
+	if constexpr (IsVoid_V<typename TClean<T>::Type>) return Fallback;
 	else return alignof(T);
 }
 

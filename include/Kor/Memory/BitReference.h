@@ -15,7 +15,7 @@ KOR_NAMESPACE_BEGIN
 // * In practice must be unsigned integer (uint8, uint16, uint32, uint64)
 
 template<typename WordT>
-struct TIsBitSafeWord : TBoolValue<TIsInteger<WordT>::Value && TIsUnsigned<WordT>::Value> {};
+struct TIsBitSafeWord : TBoolValue<IsInteger_V<WordT> && IsUnsigned_V<WordT>> {};
 
 // [ Bit Reference ]
 // Mutable proxy reference to a single bit stored inside an unsigned integer word.

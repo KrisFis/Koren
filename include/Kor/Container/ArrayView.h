@@ -36,8 +36,8 @@ template<typename ElementT, typename SizeT>
 class TArrayView
 {
 public:
-	static_assert(!TIsVoid<ElementT>::Value, "ElementType must be non-void type");
-	static_assert(!TIsReference<ElementT>::Value, "ElementType must not be a reference type");
+	static_assert(!IsVoid_V<ElementT>, "ElementType must be non-void type");
+	static_assert(!IsReference_V<ElementT>, "ElementType must not be a reference type");
 
 	using ElementType = ElementT;
 	using SizeType = SizeT;
@@ -55,7 +55,7 @@ public:
 	// Default construction from nullptr
 	constexpr TArrayView(TNullptr) noexcept;
 
-	template<typename T = ElementType, typename = typename TEnableIf<TIsSame<T, const T>::Value>::Type>
+	template<typename T = ElementType, typename = typename TEnableIf<IsSame_V<T, const T>>::Type>
 	constexpr TArrayView(const ILType& list) noexcept;
 	TArrayView(const ILType&&) = delete;
 

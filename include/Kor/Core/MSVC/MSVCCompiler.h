@@ -20,7 +20,6 @@
 #define KOR_NODISCARD [[nodiscard]]
 #define KOR_NORETURN __declspec(noreturn)
 
-#define KOR_INLINE __inline
 #define KOR_FORCEINLINE __forceinline
 #define KOR_FORCENOINLINE __declspec(noinline)
 

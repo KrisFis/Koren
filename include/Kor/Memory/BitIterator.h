@@ -35,7 +35,7 @@ public:
 	using USizeType = typename TMakeUnsigned<SizeT>::Type;
 
 	using ReferenceType = TChoose<
-		TIsConst<WordT>::Value,
+		IsConst_V<WordT>,
 		TConstBitReference<CleanWordType>,
 		TBitReference<CleanWordType>
 	>::Type;
@@ -57,8 +57,8 @@ public:
 
 	// Implicit conversion from mutable to const iterator
 	template<typename OtherWordT, typename = typename TEnableIf<
-		TIsConst<WordT>::Value &&
-		TIsSame<OtherWordT, typename TRemoveConst<WordT>::Type>::Value>::Type>
+		IsConst_V<WordT> &&
+		IsSame_V<OtherWordT, typename TRemoveConst<WordT>::Type>>::Type>
 	constexpr TBitIterator(const TBitIterator<OtherWordT, SizeT>& other) noexcept;
 
 	// Access Operators

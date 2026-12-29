@@ -74,7 +74,7 @@ KOR_NAMESPACE_BEGIN
 // * The only trait below that is safe to use with any type, others require a member function pointer
 
 template<typename Fn> struct TIsMemberFunctionPointer : TFalseValue {};
-template<typename T, typename C> struct TIsMemberFunctionPointer<T C::*> : TIsFunction<T> {};
+template<typename T, typename C> struct TIsMemberFunctionPointer<T C::*> : TBoolValue<IsFunction_V<T>> {};
 
 // [Is Member Function Qualified]
 // * Checks qualifiers of the member function itself (not of the pointer to it)
@@ -164,10 +164,10 @@ namespace Detail::MemberFnTraitsTest
 	static_assert(!TIsMemberFunctionPointer<int32(*)(int32)>::Value);
 
 	// Signature
-	static_assert(TIsSame<A::ReturnType, int32*>::Value);
-	static_assert(TIsSame<A::ClassType, Probe>::Value);
-	static_assert(TIsSame<A::ArgType<0>, int32>::Value);
-	static_assert(TIsSame<A::ArgType<1>, uint8>::Value);
+	static_assert(IsSame_V<A::ReturnType, int32*>);
+	static_assert(IsSame_V<A::ClassType, Probe>);
+	static_assert(IsSame_V<A::ArgType<0>, int32>);
+	static_assert(IsSame_V<A::ArgType<1>, uint8>);
 	static_assert(A::Arity == 2);
 
 	// Queries
@@ -176,24 +176,24 @@ namespace Detail::MemberFnTraitsTest
 	static_assert(F::IsLValue && !F::IsRValue && F::IsNoexcept);
 
 	// Strip
-	static_assert(TIsSame<F::RemoveConst::Type,    int32 (Probe::*)(char) volatile & noexcept>::Value);
-	static_assert(TIsSame<F::RemoveVolatile::Type, int32 (Probe::*)(char) const & noexcept>::Value);
-	static_assert(TIsSame<F::RemoveCV::Type,       int32 (Probe::*)(char) & noexcept>::Value);
-	static_assert(TIsSame<F::RemoveRef::Type,      int32 (Probe::*)(char) const volatile noexcept>::Value);
-	static_assert(TIsSame<F::RemoveNoexcept::Type, int32 (Probe::*)(char) const volatile &>::Value);
-	static_assert(TIsSame<F::Clean::Type,          int32 (Probe::*)(char) noexcept>::Value);
-	static_assert(TIsSame<F::Plain::Type,          int32 (Probe::*)(char)>::Value);
+	static_assert(IsSame_V<F::RemoveConst::Type,    int32 (Probe::*)(char) volatile & noexcept>);
+	static_assert(IsSame_V<F::RemoveVolatile::Type, int32 (Probe::*)(char) const & noexcept>);
+	static_assert(IsSame_V<F::RemoveCV::Type,       int32 (Probe::*)(char) & noexcept>);
+	static_assert(IsSame_V<F::RemoveRef::Type,      int32 (Probe::*)(char) const volatile noexcept>);
+	static_assert(IsSame_V<F::RemoveNoexcept::Type, int32 (Probe::*)(char) const volatile &>);
+	static_assert(IsSame_V<F::Clean::Type,          int32 (Probe::*)(char) noexcept>);
+	static_assert(IsSame_V<F::Plain::Type,          int32 (Probe::*)(char)>);
 
 	// Add
-	static_assert(TIsSame<P::AddConst::Type,    void (Probe::*)() const>::Value);
-	static_assert(TIsSame<P::AddNoexcept::Type, void (Probe::*)() noexcept>::Value);
-	static_assert(TIsSame<F::AddConst::Type,    int32 (Probe::*)(char) const volatile & noexcept>::Value); // no-op
-	static_assert(TIsSame<F::AddRValue::Type, int32 (Probe::*)(char) const volatile && noexcept>::Value);
+	static_assert(IsSame_V<P::AddConst::Type,    void (Probe::*)() const>);
+	static_assert(IsSame_V<P::AddNoexcept::Type, void (Probe::*)() noexcept>);
+	static_assert(IsSame_V<F::AddConst::Type,    int32 (Probe::*)(char) const volatile & noexcept>); // no-op
+	static_assert(IsSame_V<F::AddRValue::Type, int32 (Probe::*)(char) const volatile && noexcept>);
 
 	// Wrappers
-	static_assert(TIsSame<TRemoveMemberCV<decltype(&Probe::Full)>::Type, int32 (Probe::*)(char) & noexcept>::Value);
+	static_assert(IsSame_V<TRemoveMemberCV<decltype(&Probe::Full)>::Type, int32 (Probe::*)(char) & noexcept>);
 	static_assert(TIsNoexceptMemberFunction<decltype(&Probe::Allocate)>::Value);
-	static_assert(TIsSame<TMemberFunctionArg<decltype(&Probe::Allocate), 0>::Type, int32>::Value);
+	static_assert(IsSame_V<TMemberFunctionArg<decltype(&Probe::Allocate), 0>::Type, int32>);
 }
 #endif
 

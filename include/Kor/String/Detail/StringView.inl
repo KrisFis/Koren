@@ -44,7 +44,7 @@ KOR_FORCEINLINE constexpr TStringView<CharT>::TStringView(Init::SNoInit) noexcep
 {}
 
 template<typename CharT>
-KOR_INLINE TStringView<CharT>::TStringView(const CharType* text) noexcept
+inline TStringView<CharT>::TStringView(const CharType* text) noexcept
 {
 	if (text)
 	{
@@ -57,7 +57,7 @@ KOR_INLINE TStringView<CharT>::TStringView(const CharType* text) noexcept
 }
 
 template<typename CharT>
-KOR_INLINE TStringView<CharT>::TStringView(const CharType* text, SizeType length) noexcept
+inline TStringView<CharT>::TStringView(const CharType* text, SizeType length) noexcept
 {
 	if (text && length > 0)
 	{
@@ -280,7 +280,7 @@ KOR_FORCEINLINE_DEBUG TStringView<CharT> TStringView<CharT>::Right(SizeType coun
 
 template<typename CharT>
 template<ESearchCase Case, ESearchDir Dir>
-KOR_INLINE bool TStringView<CharT>::Split(const TStringView& delim, TStringView* outLeft, TStringView* outRight) const noexcept
+inline bool TStringView<CharT>::Split(const TStringView& delim, TStringView* outLeft, TStringView* outRight) const noexcept
 {
 	const SizeType thisLen = _data.GetNum() - 1;
 	const SizeType delimLen = delim._data.GetNum() - 1;
@@ -318,7 +318,7 @@ KOR_FORCEINLINE bool TStringView<CharT>::Split(const TStringView& delim, TString
 
 template<typename CharT>
 template<ESearchCase Case>
-KOR_INLINE TArray<TStringView<CharT>> TStringView<CharT>::SplitToArray(const TStringView& delim, bool discardEmpty) const noexcept
+inline TArray<TStringView<CharT>> TStringView<CharT>::SplitToArray(const TStringView& delim, bool discardEmpty) const noexcept
 {
 	TArray<TStringView> result;
 

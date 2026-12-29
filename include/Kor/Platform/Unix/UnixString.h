@@ -13,13 +13,13 @@ KOR_NAMESPACE_BEGIN
 template<typename CharType>
 struct TUnixStringOps
 {
-	static_assert(TIsSame<CharType, achar>::Value || TIsSame<CharType, wchar>::Value,
+	static_assert(IsSame_V<CharType, achar> || IsSame_V<CharType, wchar>,
 		"Unix string operations only work on ANSI and WCHAR types.");
 
 	template<typename... ArgT>
 	KOR_FORCEINLINE static int32 Snprintf(CharType* str, const CharType* fmt, TSize len, const ArgT&... args) noexcept
 	{
-		if constexpr (TIsSame<CharType, achar>::Value)
+		if constexpr (IsSame_V<CharType, achar>)
 		{
 			return snprintf(str, len, fmt, args...);
 		}
@@ -31,7 +31,7 @@ struct TUnixStringOps
 
 	KOR_FORCEINLINE static double Strtod(const CharType* str, const CharType** end) noexcept
 	{
-		if constexpr (TIsSame<CharType, achar>::Value)
+		if constexpr (IsSame_V<CharType, achar>)
 		{
 			return strtod(str, const_cast<CharType**>(end)); // Weird quirk of C++
 		}

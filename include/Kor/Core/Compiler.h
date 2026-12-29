@@ -36,8 +36,14 @@
 // Other macros
 // -------------------------------------------------------------------------
 
+#ifdef __has_builtin
+#define KOR_HAS_BUILTIN(name) __has_builtin(name)
+#else
+#define KOR_HAS_BUILTIN(name) 0
+#endif
+
 #if KOR_BUILD_DEBUG
-#define KOR_FORCEINLINE_DEBUG KOR_INLINE
+#define KOR_FORCEINLINE_DEBUG inline
 #else
 #define KOR_FORCEINLINE_DEBUG KOR_FORCEINLINE
 #endif

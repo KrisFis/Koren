@@ -78,7 +78,7 @@ KOR_FORCEINLINE TBitArray<WordT, AllocatorFamilyT>& TBitArray<WordT, AllocatorFa
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-KOR_INLINE bool TBitArray<WordT, AllocatorFamilyT>::operator==(const TBitArray& other) const noexcept
+inline bool TBitArray<WordT, AllocatorFamilyT>::operator==(const TBitArray& other) const noexcept
 {
 	if (_storage.Num != other._storage.Num) return false;
 	if (_storage.Num == 0) return true;
@@ -219,7 +219,7 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::ReserveExact(SizeType n
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::SetNum(SizeType num, bool val) noexcept
+inline void TBitArray<WordT, AllocatorFamilyT>::SetNum(SizeType num, bool val) noexcept
 {
 	const SizeType oldNum = _storage.Num;
 	if (num > oldNum)
@@ -253,7 +253,7 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Reset() noexcept
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::Empty(SizeType num) noexcept
+inline void TBitArray<WordT, AllocatorFamilyT>::Empty(SizeType num) noexcept
 {
 	if (num > 0)
 	{
@@ -374,7 +374,7 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Swap(TBitArray& other) 
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-KOR_INLINE void TBitArray<WordT, AllocatorFamilyT>::SwapRange(SizeType firstIdx, SizeType secondIdx, SizeType num) noexcept
+inline void TBitArray<WordT, AllocatorFamilyT>::SwapRange(SizeType firstIdx, SizeType secondIdx, SizeType num) noexcept
 {
 	if (firstIdx == secondIdx) return;
 
@@ -414,7 +414,7 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Assign(TBitArray&& othe
 }
 
 template<typename WordT, typename AllocatorFamilyT>
-KOR_INLINE typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::FindIndex(bool val) const noexcept
+inline typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::FindIndex(bool val) const noexcept
 {
 	const USizeType wordNum = StorageType::ToWordNum((USizeType)_storage.Num);
 

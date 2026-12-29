@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Kor/TypeTrait/Minimal.h"
+#include "Kor/TypeTrait/Qualifier.h"
 
 KOR_NAMESPACE_BEGIN
 
@@ -23,7 +23,15 @@ template<typename T, typename C> struct TMemberPointerBase<T C::*> : TType<C> {}
 // * Checks whether provided type is a member pointer
 // * Member pointers are pointers to members in format 'member_type member_parent_class::*'
 
-template<typename T> struct TIsMemberPointer : TFalseValue {};
-template<typename T, typename C> struct TIsMemberPointer<T C::*> : TTrueValue {};
+#if KOR_HAS_BUILTIN(__is_member_pointer)
+template<typename T>
+inline constexpr bool IsMemberPointer_V = __is_member_pointer(T) && !IsConst_V<T>;
+#else
+template<typename T> inline constexpr bool IsMemberPointer_V = false;
+template<typename T, typename C> inline constexpr bool IsMemberPointer_V<T C::*> = true;
+#endif
+
+template<typename T>
+struct TIsMemberPointer : TBoolValue<IsMemberPointer_V<T>> {};
 
 KOR_NAMESPACE_END

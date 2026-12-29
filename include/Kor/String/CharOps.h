@@ -25,7 +25,7 @@ KOR_NAMESPACE_BEGIN
 template <typename T>
 struct TCharOps
 {
-	static_assert(TIsCharacter<T>::Value, "T must be a character type");
+	static_assert(IsCharacter_V<T>, "T must be a character type");
 
 	using CharType = T;
 	using UCharType = typename TMakeUnsigned<CharType>::Type;

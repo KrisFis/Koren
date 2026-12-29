@@ -63,7 +63,7 @@ enum class EFloatFormat : uint8
 template<typename T>
 struct TStringOps
 {
-	static_assert(TIsCharacter<T>::Value, "CharType must be a character");
+	static_assert(IsCharacter_V<T>, "CharType must be a character");
 
 	using CharType = T;
 	using UCharType = typename TMakeUnsigned<CharType>::Type;

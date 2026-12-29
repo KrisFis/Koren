@@ -99,7 +99,7 @@ namespace Detail
 
 		void Swap(TArrayStorage& other)
 		{
-			if constexpr (!TIsEmpty<AllocatorT>::Value)
+			if constexpr (!IsEmpty_V<AllocatorT>)
 			{
 				KOR_NAMESPACE::Swap(Allocator, other.Allocator);
 			}
@@ -333,7 +333,7 @@ namespace Detail
 		template<bool HasItems = true>
 		void CopyFromOther(const TArrayStorage& other) noexcept
 		{
-			if constexpr (!TIsEmpty<AllocatorType>::Value) // EBO optimization
+			if constexpr (!IsEmpty_V<AllocatorType>) // EBO optimization
 			{
 				if constexpr (HasItems)
 				{
@@ -377,7 +377,7 @@ namespace Detail
 				}
 			}
 
-			if constexpr (!TIsEmpty<AllocatorType>::Value) // EBO optimization
+			if constexpr (!IsEmpty_V<AllocatorType>) // EBO optimization
 			{
 				Allocator = Move(other.Allocator);
 			}

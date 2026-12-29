@@ -41,7 +41,7 @@ struct TFixedAllocator
 			return _data[0].Get();
 		}
 
-		using BytesType = TChoose<TIsVoid<T>::Value,
+		using BytesType = TChoose<IsVoid_V<T>,
 			TTypedBytes<uint8, KOR_DEFAULT_HEAP_ALIGNMENT>,
 			TTypedBytes<T>
 		>::Type;

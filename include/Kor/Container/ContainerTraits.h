@@ -43,6 +43,6 @@ struct TContainerTraits;
 // [Is Container]
 // * Checks whether specific type is a container (defines TContainerTraits)
 template<typename T>
-struct TIsContainer : TBoolValue<TIsComplete<TContainerTraits<T>>::Value> {};
+struct TIsContainer : TBoolValue<IsComplete_V<TContainerTraits<T>>> {};
 
 KOR_NAMESPACE_END

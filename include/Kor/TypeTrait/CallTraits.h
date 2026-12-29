@@ -58,7 +58,7 @@ struct TCallTraits : TTypeVariants<T>
 {
 private:
 	using Type = typename TTypeVariants<T>::Type;
-	enum { IsSmallType = ((sizeof(Type) <= sizeof(void*)) && TIsPOD<Type>::Value) || TIsArithmetic<Type>::Value };
+	enum { IsSmallType = ((sizeof(Type) <= sizeof(void*)) && IsPOD_V<Type>) || IsArithmetic_V<Type> };
 
 public:
 	using Param = typename Detail::TCallTraitsHelper<Type, IsSmallType>::Type;

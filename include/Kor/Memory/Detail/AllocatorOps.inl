@@ -74,7 +74,7 @@ typename TAllocatorOps<AllocatorT>::PointerType TAllocatorOps<AllocatorT>::Reall
 	}
 	else // Traits::IsTyped
 	{
-		if constexpr (TIsTriviallyRelocatable<ElementType>::Value)
+		if constexpr (IsTriviallyRelocatable_V<ElementType>)
 		{
 			if (newCapacity < oldConstructed)
 			{

@@ -13,7 +13,7 @@ KOR_NAMESPACE_BEGIN
 	struct FuncName																				\
 	{																							\
 		static_assert(																			\
-			TIsConvertible<decltype(DeclVal<const T&>() Op DeclVal<const T&>()), bool>::Value,	\
+			IsConvertible_V<decltype(DeclVal<const T&>() Op DeclVal<const T&>()), bool>,	\
 			#FuncName " requires T::operator" #Op " to return something convertible to bool"	\
 		);																						\
 																								\

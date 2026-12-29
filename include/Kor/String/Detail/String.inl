@@ -66,7 +66,7 @@ KOR_FORCEINLINE TString<CharT>::TString(SizeType length, Init::SZero) noexcept
 {}
 
 template<typename CharT>
-KOR_INLINE TString<CharT>::TString(const CharType* text) noexcept
+inline TString<CharT>::TString(const CharType* text) noexcept
 {
 	if (text)
 	{
@@ -79,7 +79,7 @@ KOR_INLINE TString<CharT>::TString(const CharType* text) noexcept
 }
 
 template<typename CharT>
-KOR_INLINE TString<CharT>::TString(const CharType* text, SizeType length) noexcept
+inline TString<CharT>::TString(const CharType* text, SizeType length) noexcept
 {
 	if (text && length > 0)
 	{
@@ -99,7 +99,7 @@ KOR_FORCEINLINE TString<CharT>::TString(const CharType(& text)[N]) noexcept
 {}
 
 template<typename CharT>
-KOR_INLINE TString<CharT>::TString(SizeType length, CharType val) noexcept
+inline TString<CharT>::TString(SizeType length, CharType val) noexcept
 {
 	if (length > 0)
 	{
@@ -130,7 +130,7 @@ KOR_FORCEINLINE TString<CharT> TString<CharT>::Copy() const noexcept
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Fill(SizeType length, CharType val) noexcept
+inline void TString<CharT>::Fill(SizeType length, CharType val) noexcept
 {
 	_data.SetNumUninitialized(length + 1);
 	SMemoryOps::FillConstruct(*_data, val, length);
@@ -138,14 +138,14 @@ KOR_INLINE void TString<CharT>::Fill(SizeType length, CharType val) noexcept
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Reset() noexcept
+inline void TString<CharT>::Reset() noexcept
 {
 	_data.Reset();
 	_data.Add(CharConstant::Null);
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Empty() noexcept
+inline void TString<CharT>::Empty() noexcept
 {
 	_data.Empty();
 	_data.Add(CharConstant::Null);
@@ -224,7 +224,7 @@ KOR_FORCEINLINE TString<CharT>& TString<CharT>::operator=(TString&& other) noexc
 }
 
 template<typename CharT>
-KOR_INLINE TString<CharT> TString<CharT>::operator+(const TString& other) const noexcept
+inline TString<CharT> TString<CharT>::operator+(const TString& other) const noexcept
 {
 	const int32 thisLen = _data.GetNum() - 1;
 	const int32 otherLen = other._data.GetNum() - 1;
@@ -245,7 +245,7 @@ KOR_FORCEINLINE TString<CharT> TString<CharT>::operator+(TString&& other) const 
 }
 
 template<typename CharT>
-KOR_INLINE TString<CharT>& TString<CharT>::operator+=(const TString& other) noexcept
+inline TString<CharT>& TString<CharT>::operator+=(const TString& other) noexcept
 {
 	const int32 thisLen = _data.GetNum() - 1;
 	const int32 otherLen = other._data.GetNum() - 1;
@@ -264,7 +264,7 @@ KOR_FORCEINLINE TString<CharT>& TString<CharT>::operator+=(TString&& other) noex
 }
 
 template<typename CharT>
-KOR_INLINE TString<CharT> TString<CharT>::operator/(const TString& other) const noexcept
+inline TString<CharT> TString<CharT>::operator/(const TString& other) const noexcept
 {
 	const int32 thisLen = _data.GetNum() - 1;
 	const int32 otherLen = other._data.GetNum() - 1;
@@ -281,7 +281,7 @@ KOR_INLINE TString<CharT> TString<CharT>::operator/(const TString& other) const 
 }
 
 template<typename CharT>
-KOR_INLINE TString<CharT>& TString<CharT>::operator/=(const TString& other) noexcept
+inline TString<CharT>& TString<CharT>::operator/=(const TString& other) noexcept
 {
 	const int32 thisLen = _data.GetNum() - 1;
 	const int32 otherLen = other._data.GetNum() - 1;
@@ -299,21 +299,21 @@ KOR_INLINE TString<CharT>& TString<CharT>::operator/=(const TString& other) noex
 // -------------------------------------------------------------------------
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Add(CharType other) noexcept
+inline void TString<CharT>::Add(CharType other) noexcept
 {
 	_data.Pop(); // remove null terminator
 	_data.Append({other, CharConstant::Null});
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Append(const TString& other) noexcept
+inline void TString<CharT>::Append(const TString& other) noexcept
 {
 	_data.Pop(); // remove null terminator
 	_data.Append(other._data); // includes other's null terminator
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Append(TString&& other) noexcept
+inline void TString<CharT>::Append(TString&& other) noexcept
 {
 	_data.Pop(); // remove null terminator
 	_data.Append(Move(other._data)); // includes other's null terminator
@@ -326,7 +326,7 @@ KOR_FORCEINLINE void TString<CharT>::Append(const CharType* text) noexcept
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Append(const CharType* text, SizeType len) noexcept
+inline void TString<CharT>::Append(const CharType* text, SizeType len) noexcept
 {
 	_data.Pop(); // remove null terminator
 	_data.Append(text, len);
@@ -341,7 +341,7 @@ KOR_FORCEINLINE void TString<CharT>::Append(const CharType (&text)[N]) noexcept
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::RemoveAt(SizeType idx, SizeType count) noexcept
+inline void TString<CharT>::RemoveAt(SizeType idx, SizeType count) noexcept
 {
 	KOR_ASSERT(idx >= 0 && idx + count <= _data.GetNum() - 1);
 	_data.RemoveAt(idx, count);
@@ -382,7 +382,7 @@ KOR_FORCEINLINE void TString<CharT>::Trim() noexcept
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::ChopRight(SizeType idx) noexcept
+inline void TString<CharT>::ChopRight(SizeType idx) noexcept
 {
 	// Remove everything from idx to end (excluding null terminator)
 	KOR_ASSERT(idx >= 0 && idx < _data.GetNum() - 1);
@@ -392,7 +392,7 @@ KOR_INLINE void TString<CharT>::ChopRight(SizeType idx) noexcept
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::ChopLeft(SizeType idx) noexcept
+inline void TString<CharT>::ChopLeft(SizeType idx) noexcept
 {
 	// Remove everything before idx
 	KOR_ASSERT(idx >= 0 && idx < _data.GetNum() - 1);
@@ -401,7 +401,7 @@ KOR_INLINE void TString<CharT>::ChopLeft(SizeType idx) noexcept
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::ChopRange(SizeType firstIdx, SizeType secondIdx) noexcept
+inline void TString<CharT>::ChopRange(SizeType firstIdx, SizeType secondIdx) noexcept
 {
 	KOR_ASSERT(firstIdx >= 0 && secondIdx >= firstIdx && secondIdx < _data.GetNum() - 1);
 	_data.RemoveAt(firstIdx, secondIdx - firstIdx + 1);
@@ -409,7 +409,7 @@ KOR_INLINE void TString<CharT>::ChopRange(SizeType firstIdx, SizeType secondIdx)
 }
 
 template<typename CharT>
-KOR_INLINE void TString<CharT>::Insert(SizeType idx, const TString& other) noexcept
+inline void TString<CharT>::Insert(SizeType idx, const TString& other) noexcept
 {
 	KOR_ASSERT(idx >= 0 && idx < _data.GetNum() - 1);
 	// Insert without the other's null terminator
@@ -674,7 +674,7 @@ KOR_FORCEINLINE TStringView<CharT> TString<CharT>::View() const noexcept
 
 template<typename CharT>
 template<ESearchCase Case, ESearchDir Dir>
-KOR_INLINE bool TString<CharT>::Split(const TString& delim, TString* outLeft, TString* outRight) const noexcept
+inline bool TString<CharT>::Split(const TString& delim, TString* outLeft, TString* outRight) const noexcept
 {
 	const SizeType thisLen = _data.GetNum() - 1;
 	const SizeType delimLen = delim._data.GetNum() - 1;
@@ -712,7 +712,7 @@ KOR_FORCEINLINE bool TString<CharT>::Split(const TString& delim, TString* outLef
 
 template<typename CharT>
 template<ESearchCase Case>
-KOR_INLINE TArray<TString<CharT>> TString<CharT>::SplitToArray(const TString& delim, bool discardEmpty) const noexcept
+inline TArray<TString<CharT>> TString<CharT>::SplitToArray(const TString& delim, bool discardEmpty) const noexcept
 {
 	TArray<TString> result;
 
@@ -761,7 +761,7 @@ namespace Detail
 	template<typename CharT, typename FmtT>
 	struct TTStringFormatTraits
 	{
-		static_assert(TIsCharacter<CharT>::Value, "CharT must be character type");
+		static_assert(IsCharacter_V<CharT>, "CharT must be character type");
 
 	private:
 		using RawFmtT = typename TClean<FmtT>::Type;
@@ -770,10 +770,10 @@ namespace Detail
 	public:
 		enum
 		{
-			IsCString = (TIsPointer<RawFmtT>::Value && TIsSame<PureFmt, CharT>::Value),
-			IsCArray = (TIsArray<RawFmtT>::Value && TIsSame<PureFmt, CharT>::Value),
+			IsCString = (IsPointer_V<RawFmtT> && IsSame_V<PureFmt, CharT>),
+			IsCArray = (IsArray_V<RawFmtT> && IsSame_V<PureFmt, CharT>),
 
-			IsTString = TIsSame<RawFmtT, TString<CharT>>::Value,
+			IsTString = IsSame_V<RawFmtT, TString<CharT>>,
 
 			IsValid = IsCArray || IsCString || IsTString
 		};
@@ -782,7 +782,7 @@ namespace Detail
 
 template<typename CharT>
 template<typename FmtT, typename ... VarTypes>
-KOR_INLINE TString<CharT> TString<CharT>::Format(const FmtT& fmt, const VarTypes&... args) noexcept
+inline TString<CharT> TString<CharT>::Format(const FmtT& fmt, const VarTypes&... args) noexcept
 {
 	using StringTraits = Detail::TTStringFormatTraits<CharT, FmtT>;
 	static_assert(sizeof...(VarTypes) > 0, "No arguments provided. Use construction from fmt directly instead");
@@ -843,7 +843,7 @@ KOR_FORCEINLINE void TString<CharT>::AppendFormat(const StringT& fmt, const ArgT
 // -------------------------------------------------------------------------
 
 template<typename CharT>
-KOR_INLINE TString<CharT> TString<CharT>::FromInt(int64 value, int32 base) noexcept
+inline TString<CharT> TString<CharT>::FromInt(int64 value, int32 base) noexcept
 {
 	TString result(KOR_CHAR_BUFFER_SIZE_Int64, Init::NoInit);
 
@@ -857,7 +857,7 @@ KOR_INLINE TString<CharT> TString<CharT>::FromInt(int64 value, int32 base) noexc
 }
 
 template<typename CharT>
-KOR_INLINE TString<CharT> TString<CharT>::FromUInt(uint64 value, int32 base) noexcept
+inline TString<CharT> TString<CharT>::FromUInt(uint64 value, int32 base) noexcept
 {
 	TString result(KOR_CHAR_BUFFER_SIZE_UInt64, Init::NoInit);
 
@@ -884,7 +884,7 @@ KOR_FORCEINLINE uint64 TString<CharT>::ToUInt(int32 base) const noexcept
 
 template<typename CharT>
 template<EFloatFormat Format>
-KOR_INLINE TString<CharT> TString<CharT>::FromFloat(double value, uint8 precision) noexcept
+inline TString<CharT> TString<CharT>::FromFloat(double value, uint8 precision) noexcept
 {
 	TString result(KOR_CHAR_BUFFER_SIZE_Double, Init::NoInit);
 
@@ -919,7 +919,7 @@ KOR_FORCEINLINE double TString<CharT>::ToFloat() const noexcept
 
 template<typename CharT>
 template<typename OtherCharType>
-KOR_INLINE TString<CharT> TString<CharT>::ConvertFrom(const OtherCharType* str, SizeType length) noexcept
+inline TString<CharT> TString<CharT>::ConvertFrom(const OtherCharType* str, SizeType length) noexcept
 {
 	const SizeType convLen = TStringOps<OtherCharType>::template ConvertedLength<CharT>(str, length);
 	KOR_ASSERT(convLen > 0);

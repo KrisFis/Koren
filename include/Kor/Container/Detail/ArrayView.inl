@@ -77,7 +77,7 @@ KOR_FORCEINLINE TArrayView<ElementT, SizeT>::TArrayView(ElementType(& data)[N]) 
 {}
 
 template<typename ElementT, typename SizeT>
-KOR_INLINE bool TArrayView<ElementT, SizeT>::operator==(const TArrayView& other) const noexcept
+inline bool TArrayView<ElementT, SizeT>::operator==(const TArrayView& other) const noexcept
 {
 	return
 		_num == other._num &&
@@ -121,13 +121,13 @@ KOR_FORCEINLINE constexpr bool TArrayView<ElementT, SizeT>::IsEmpty() const noex
 }
 
 template<typename ElementT, typename SizeT>
-KOR_INLINE constexpr bool TArrayView<ElementT, SizeT>::IsValidIndex(SizeType idx) const noexcept
+inline constexpr bool TArrayView<ElementT, SizeT>::IsValidIndex(SizeType idx) const noexcept
 {
 	return SMathOps::IsWithin(idx, (SizeType)0, _num - 1);
 }
 
 template<typename ElementT, typename SizeT>
-KOR_INLINE constexpr typename TArrayView<ElementT, SizeT>::ElementType* TArrayView<ElementT, SizeT>::GetAt(SizeType idx) const noexcept
+inline constexpr typename TArrayView<ElementT, SizeT>::ElementType* TArrayView<ElementT, SizeT>::GetAt(SizeType idx) const noexcept
 {
 	KOR_ASSERT(IsValidIndex(idx));
 	return _data + idx;

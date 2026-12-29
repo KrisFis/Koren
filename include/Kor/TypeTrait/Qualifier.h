@@ -10,21 +10,45 @@ KOR_NAMESPACE_BEGIN
 // [Is Reference]
 // * Checks whether provided type is reference
 
-template<typename T> struct TIsReference : TFalseValue {};
-template<typename T> struct TIsReference<T&> : TTrueValue {};
-template<typename T> struct TIsReference<T&&> : TTrueValue {};
+#if KOR_HAS_BUILTIN(__is_reference)
+template<typename T>
+inline constexpr bool IsReference_V = __is_reference(T);
+#else
+template<typename T> inline constexpr bool IsReference_V = false;
+template<typename T> inline constexpr bool IsReference_V<T&> = true;
+template<typename T> inline constexpr bool IsReference_V<T&&> = true;
+#endif
+
+template<typename T>
+struct TIsReference : TBoolValue<IsReference_V<T>> {};
 
 // [Is LValue]
 // * Checks whether provided type is lvalue reference
 
-template<typename T> struct TIsLValue : TFalseValue {};
-template<typename T> struct TIsLValue<T&> : TTrueValue {};
+#if KOR_HAS_BUILTIN(__is_lvalue_reference)
+template<typename T>
+inline constexpr bool IsLValue_V = __is_lvalue_reference(T);
+#else
+template<typename T> inline constexpr bool IsLValue_V = false;
+template<typename T> inline constexpr bool IsLValue_V<T&> = true;
+#endif
+
+template<typename T>
+struct TIsLValue : TBoolValue<IsLValue_V<T>> {};
 
 // [Is RValue]
 // * Checks whether provided type is rvalue reference
 
-template<typename T> struct TIsRValue : TFalseValue {};
-template<typename T> struct TIsRValue<T&&> : TTrueValue {};
+#if KOR_HAS_BUILTIN(__is_rvalue_reference)
+template<typename T>
+inline constexpr bool IsRValue_V = __is_rvalue_reference(T);
+#else
+template<typename T> inline constexpr bool IsRValue_V = false;
+template<typename T> inline constexpr bool IsRValue_V<T&&> = true;
+#endif
+
+template<typename T>
+struct TIsRValue : TBoolValue<IsRValue_V<T>> {};
 
 // [Remove reference]
 // * Removes reference from type
@@ -36,10 +60,18 @@ template<typename T> struct TRemoveReference<T&&> : TType<T> {};
 // [Is Const]
 // * Checks whether provided type is const, volatile or both
 
-template<typename T> struct TIsConst : TFalseValue {};
-template<typename T> struct TIsConst<const T> : TTrueValue {};
-template<typename T> struct TIsConst<volatile T> : TTrueValue {};
-template<typename T> struct TIsConst<const volatile T> : TTrueValue {};
+#if KOR_HAS_BUILTIN(__is_const) && KOR_HAS_BUILTIN(__is_volatile)
+template<typename T>
+inline constexpr bool IsConst_V = __is_const(T) || __is_volatile(T);
+#else
+template<typename T> inline constexpr bool IsConst_V = false;
+template<typename T> inline constexpr bool IsConst_V<const T> = true;
+template<typename T> inline constexpr bool IsConst_V<volatile T> = true;
+template<typename T> inline constexpr bool IsConst_V<const volatile T> = true;
+#endif
+
+template<typename T>
+struct TIsConst : TBoolValue<IsConst_V<T>> {};
 
 // [Remove Const]
 // * Removes "const" and "volatile" from type
@@ -61,8 +93,10 @@ template<typename T> struct TClean
 // [Is Clean]
 // * Checks if type is clean type (no qualifiers)
 
-template<typename T> struct TIsClean
-	: TBoolValue<TIsSame<typename TClean<T>::Type, T>::Value>
-{};
+template<typename T>
+inline constexpr bool IsClean_V = !IsConst_V<T> && !IsReference_V<T>;
+
+template<typename T>
+struct TIsClean : TBoolValue<IsClean_V<T>> {};
 
 KOR_NAMESPACE_END

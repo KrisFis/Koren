@@ -22,7 +22,7 @@ public:
 	// Asserts
 	// -------------------------------------------------------------------------
 
-	static_assert(!TIsSame<ElementType, void>::Value && !TIsReference<ElementType>::Value, "Element type is not valid");
+	static_assert(!IsSame_V<ElementType, void> && !IsReference_V<ElementType>, "Element type is not valid");
 
 	// Constructors
 	// -------------------------------------------------------------------------
@@ -125,7 +125,7 @@ private:
 
 	ElementType GetDefaultedImpl()
 	{
-		if constexpr(TIsConstructible<ElementType>::Value)
+		if constexpr(IsConstructible_V<ElementType>)
 		{
 			return IsSet() ? *_data : ElementType();
 		}
