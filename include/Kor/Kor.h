@@ -42,7 +42,9 @@
 #include "Kor/Memory/FixedAllocator.h"
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/Memory/QueueAllocator.h"
-#include "Kor/Memory/Shared.h"
+#include "Kor/Memory/SharedPtr.h"
+#include "Kor/Memory/WeakPtr.h"
+#include "Kor/Memory/SharedClass.h"
 
 // String
 #include "Kor/String/CharOps.h"
