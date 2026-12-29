@@ -45,7 +45,11 @@ namespace Init
 	inline constexpr SConstEval ConstEval {};
 }
 
+struct SMemoryConstant;
+struct SMemoryOps;
+
 struct CAllocator;
+template<typename AllocatorT> struct TAllocatorOps;
 template<uint32 NumLimit> struct TFixedAllocator;
 
 template<int32 Size, uint32 Alignment> struct TBytes;

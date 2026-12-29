@@ -28,6 +28,27 @@
 #define KOR_COMPILER_HEADER(name) KOR_PP_STRINGIFY_EXPAND(KOR_COMPILER_NAME/KOR_PP_CONCAT_EXPAND(KOR_COMPILER_NAME, name.h))
 #define KOR_COMPILER_HEADER_FROM(root, name) KOR_PP_STRINGIFY_EXPAND(root/KOR_COMPILER_NAME/KOR_PP_CONCAT_EXPAND(KOR_COMPILER_NAME, name.h))
 
+// Has checks
+// -------------------------------------------------------------------------
+
+#ifdef __has_builtin
+	#define KOR_HAS_BUILTIN(name) __has_builtin(name)
+#else
+	#define KOR_HAS_BUILTIN(name) 0
+#endif
+
+#ifdef __has_cpp_attribute
+	#define KOR_HAS_CPP_ATTRIBUTE(name) __has_cpp_attribute(name)
+#else
+	#define KOR_HAS_CPP_ATTRIBUTE(name) 0
+#endif
+
+#ifdef __has_include
+	#define KOR_HAS_INCLUDE(file) __has_include(file)
+#else
+	#define KOR_HAS_INCLUDE(file) 0
+#endif
+
 // Main compiler include
 // -------------------------------------------------------------------------
 
@@ -36,16 +57,10 @@
 // Other macros
 // -------------------------------------------------------------------------
 
-#ifdef __has_builtin
-#define KOR_HAS_BUILTIN(name) __has_builtin(name)
-#else
-#define KOR_HAS_BUILTIN(name) 0
-#endif
-
 #if KOR_BUILD_DEBUG
-#define KOR_FORCEINLINE_DEBUG inline
+	#define KOR_FORCEINLINE_DEBUG inline
 #else
-#define KOR_FORCEINLINE_DEBUG KOR_FORCEINLINE
+	#define KOR_FORCEINLINE_DEBUG KOR_FORCEINLINE
 #endif
 
 // Conditionally noexcept if expr is noexcept.

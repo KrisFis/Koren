@@ -19,6 +19,7 @@
 #include "Kor/Archive/StdoutArchive.h"
 
 // Container
+#include "Kor/Container/Algo.h"
 #include "Kor/Container/Array.h"
 #include "Kor/Container/ArrayView.h"
 #include "Kor/Container/BitArray.h"
@@ -42,12 +43,16 @@
 #include "Kor/Memory/FixedAllocator.h"
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/Memory/QueueAllocator.h"
-#include "Kor/Memory/Shared.h"
+#include "Kor/Memory/SharedPtr.h"
+#include "Kor/Memory/WeakPtr.h"
+#include "Kor/Memory/SharedClass.h"
 
 // String
+#include "Kor/String/CharConstant.h"
 #include "Kor/String/CharOps.h"
 #include "Kor/String/String.h"
 #include "Kor/String/StringOps.h"
+#include "Kor/String/StringView.h"
 
 // Type Traits
 #include "Kor/TypeTrait/CallTraits.h"

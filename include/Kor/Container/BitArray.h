@@ -264,7 +264,8 @@ using SBitArray = TBitArray<>;
 // [ Is TBitArray ]
 // Checks if type is TBitArray type
 
-template<typename T> struct TIsTBitArray : TFalseValue {};
-template<typename WordT, typename AllocatorFamilyT> struct TIsTBitArray<TBitArray<WordT, AllocatorFamilyT>> : TTrueValue {};
+template<typename T> inline constexpr bool IsTBitArray_V = false;
+template<typename ElementT, typename AllocatorT> inline constexpr bool IsTBitArray_V<TBitArray<ElementT, AllocatorT>> = true;
+template<typename T> struct TIsTBitArray : TBoolValue<IsTBitArray_V<T>> {};
 
 KOR_NAMESPACE_END

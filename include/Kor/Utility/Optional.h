@@ -5,19 +5,27 @@
 
 #include "Kor/KorMinimal.h"
 
-#include "Kor/Memory/MemoryOps.h"
+#include "Kor/Memory/Bytes.h"
 
 KOR_NAMESPACE_BEGIN
 
+// [ TOptional ]
+// Stores zero or one value inline. An empty optional has no live element.
+// * ElementType must be a complete object type. It need not be default-constructible.
+// * Reset, replacement, moving the value to another optional, and destruction
+//   end the element's lifetime. Reacquire pointers and references after these operations.
+//
+// Example:
+//   TOptional<int32> count;
+//   int32 initial = count.Get(0); // Returns 0 and leaves count empty.
+//   count.Set(3);
+//   if (count.IsSet()) ++count.GetRef();
+//
 template<typename ElementT>
 class TOptional
 {
 public:
-
-	// Typedefs
-	// -------------------------------------------------------------------------
-
-	typedef ElementT ElementType;
+	using ElementType = ElementT;
 
 	// Asserts
 	// -------------------------------------------------------------------------
@@ -27,151 +35,97 @@ public:
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TOptional() = default;
-	KOR_FORCEINLINE TOptional(const TOptional& other) { FillToEmpty(other); }
-	KOR_FORCEINLINE TOptional(TOptional&& other) { FillToEmpty(Move(other)); }
-	KOR_FORCEINLINE TOptional(const ElementType& InValue) { FillToEmpty(InValue); }
-	KOR_FORCEINLINE TOptional(ElementType&& InValue) { FillToEmpty(Move(InValue)); }
+	// Creates an empty optional without constructing an element.
+	TOptional() noexcept = default;
+
+	// Copies the value if set, otherwise creates an empty optional.
+	TOptional(const TOptional& other) noexcept;
+
+	// Moves the value if set and leaves `other` empty.
+	TOptional(TOptional&& other) noexcept;
+
+	// Constructs the stored element by copying or moving `value`.
+	TOptional(const ElementType& value) noexcept;
+	TOptional(ElementType&& value) noexcept;
 
 	// Destructor
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE ~TOptional() { Reset(); }
+	// Destroys the stored element if set.
+	~TOptional() noexcept;
 
 	// Comparison operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool operator==(const TOptional& other) const { return ComparePrivate(*this, other); }
-	KOR_FORCEINLINE bool operator!=(const TOptional& other) const { return !ComparePrivate(*this, other); }
+	// Two optionals are equal if both are empty or both hold equal values.
+	bool operator==(const TOptional& other) const noexcept;
+	bool operator!=(const TOptional& other) const noexcept;
 
 	// Assign operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TOptional& operator=(const TOptional& other) { Reset(); FillToEmpty(other); return *this; }
-	KOR_FORCEINLINE TOptional& operator=(TOptional&& other) noexcept { Reset(); FillToEmpty(Move(other)); return *this; }
+	// Copies or moves the value from `other`. An empty source clears this optional.
+	// * Moving leaves `other` empty. Copy and move self-assignment have no effect.
+	TOptional& operator=(const TOptional& other) noexcept;
+	TOptional& operator=(TOptional&& other) noexcept;
 
-	KOR_FORCEINLINE TOptional& operator=(const ElementType& InValue) { Reset(); FillToEmpty(InValue); return *this; }
-	KOR_FORCEINLINE TOptional& operator=(ElementType&& InValue) { Reset(); FillToEmpty(Move(InValue)); return *this; }
+	// Equivalent to Set() with the same argument.
+	TOptional& operator=(const ElementType& value) noexcept;
+	TOptional& operator=(ElementType&& value) noexcept;
 
 	// Dereference operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE const ElementType* operator->() const { return _data; }
-	KOR_FORCEINLINE ElementType* operator->() { return _data; }
+	// Returns a pointer to the stored element or nullptr if empty.
+	const ElementType* operator->() const noexcept;
+	ElementType* operator->() noexcept;
 
 	// Checks
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool IsValid() const { return !!_data; }
-	KOR_FORCEINLINE bool IsSet() const { return IsValid(); }
+	// Both return true exactly when this optional holds a value.
+	bool IsValid() const noexcept;
+	bool IsSet() const noexcept;
 
 	// Getters
 	// -------------------------------------------------------------------------
 
-	// Gets copy
-	KOR_FORCEINLINE ElementType Get(const ElementType& defaultValue) const { return IsSet() ? *_data : defaultValue; }
-	KOR_FORCEINLINE ElementType Get() const { return GetDefaultedImpl(); }
+	// Returns a copy of the stored value or of `defaultValue` if empty.
+	// Neither Get() overload changes the optional.
+	ElementType Get(const ElementType& defaultValue) const KOR_NOEXCEPT_EXPR(ElementType(defaultValue));
 
-	// Gets reference, but can crash
-	KOR_FORCEINLINE const ElementType& GetRef() const { return *_data; }
-	KOR_FORCEINLINE ElementType& GetRef() { return *_data; }
+	// Returns a copy of the stored value or ElementType() if empty.
+	// * Requires a default-constructible ElementType even when a value is set.
+	ElementType Get() const KOR_NOEXCEPT_EXPR(IsSet() ? *_data : ElementType());
+
+	// Returns a reference to the stored element without checking IsSet().
+	// * Calling GetRef() on an empty optional is undefined behavior.
+	const ElementType& GetRef() const noexcept;
+	ElementType& GetRef() noexcept;
 
 	// Manipulation
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE void Set(const ElementType& InValue) { Reset(); FillToEmpty(InValue); }
-	KOR_FORCEINLINE void Set(ElementType&& InValue) { Reset(); FillToEmpty(Move(InValue)); }
+	// Destroys any existing element, then copy- or move-constructs its replacement.
+	// * Passing the stored element itself has no effect.
+	void Set(const ElementType& value) noexcept;
+	void Set(ElementType&& value) noexcept;
 
-	void Reset()
-	{
-		if(_data)
-		{
-			SMemoryOps::Destruct(_data);
-			SMemoryOps::Free(_data);
-			_data = nullptr;
-		}
-	}
+	// Destroys the stored element and leaves this optional empty. Safe to call when empty.
+	void Reset() noexcept;
 
 private:
-
-	void FillToEmpty(const ElementType& InValue)
-	{
-		_data = SMemoryOps::Malloc<ElementType>();
-		SMemoryOps::CopyConstruct(_data, &InValue);
-	}
-
-	void FillToEmpty(ElementType&& InValue)
-	{
-		_data = SMemoryOps::Malloc<ElementType>();
-		SMemoryOps::MoveConstruct(_data, &InValue);
-	}
-
-	KOR_FORCEINLINE void FillToEmpty(const TOptional& other)
-	{
-		if(other.IsSet())
-		{
-			FillToEmpty(*other._data);
-		}
-	}
-
-	KOR_FORCEINLINE void FillToEmpty(TOptional&& other)
-	{
-		if(other.IsSet())
-		{
-			_data = other._data;
-			other._data = nullptr;
-		}
-	}
-
-	ElementType GetDefaultedImpl()
-	{
-		if constexpr(IsConstructible_V<ElementType>)
-		{
-			return IsSet() ? *_data : ElementType();
-		}
-		else
-		{
-			static_assert(sizeof(ElementType) < 0, "Unsuppported type for default construction");
-			return DeclVal<ElementType>();
-		}
-	}
-
-	static bool ComparePrivate(const TOptional& Lhs, const TOptional& Rhs)
-	{
-		if(Lhs.IsSet() == Rhs.IsSet())
-		{
-			return Lhs.IsSet() && SMemoryOps::IsEqual(Lhs._data, Rhs._data) == 0;
-		}
-
-		return false;
-	}
-
-	ElementType* _data = nullptr;
+	TTypedBytes<ElementType> _data;
+	bool _isSet = false;
 };
 
-// Archive operator<< && operator>>
-// -------------------------------------------------------------------------
+#include "Kor/Utility/Detail/Optional.inl"
 
-template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TOptional<T>& optional)
-{
-	if (optional.IsSet())
-	{
-		ar << optional.GetRef();
-	}
+// [ Is TOptional ]
+// Checks if type is TOptional type
 
-	return ar;
-}
-
-template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, TOptional<T>& optional)
-{
-	if (optional.IsSet())
-	{
-		ar >> optional.GetRef();
-	}
-
-	return ar;
-}
+template<typename T> inline constexpr bool IsTOptional_V = false;
+template<typename ElementT> inline constexpr bool IsTOptional_V<TOptional<ElementT>> = true;
+template<typename T> struct TIsTOptional : TBoolValue<IsTOptional_V<T>> {};
 
 KOR_NAMESPACE_END

@@ -451,7 +451,8 @@ private:
 // [ Is TArray ]
 // Checks if type is TArray type
 
-template<typename T> struct TIsTArray : TFalseValue {};
-template<typename ElementT, typename AllocatorT> struct TIsTArray<TArray<ElementT, AllocatorT>> : TTrueValue {};
+template<typename T> inline constexpr bool IsTArray_V = false;
+template<typename ElementT, typename AllocatorT> inline constexpr bool IsTArray_V<TArray<ElementT, AllocatorT>> = true;
+template<typename T> struct TIsTArray : TBoolValue<IsTArray_V<T>> {};
 
 KOR_NAMESPACE_END
