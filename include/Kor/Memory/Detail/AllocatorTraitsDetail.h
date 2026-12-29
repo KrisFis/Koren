@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <ranges>
-
 #include "Kor/Memory/Minimal.h"
 
 #include "Kor/TypeTrait/Composite.h"
