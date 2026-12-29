@@ -12,8 +12,6 @@
 
 #define KOR_ASSEMBLY(code) __asm__(code)
 
-#define KOR_HAS_INCLUDE(file) __has_include(file)
-
 #define KOR_DEPRECATED __attribute__ ((__deprecated__))
 #define KOR_DEPRECATED_MSG(msg) __attribute__ ((__deprecated__(msg)))
 
@@ -31,6 +29,12 @@
 #define KOR_VARARGS
 #define KOR_CDECL
 #define KOR_STDCALL
+
+#if KOR_HAS_CPP_ATTRIBUTE(no_unique_address)
+	#define KOR_NO_UNIQUE_ADDRESS [[no_unique_address]]
+#else
+	#define KOR_NO_UNIQUE_ADDRESS
+#endif
 
 // DIAGNOSTICS
 // -------------------------------------------------------------------------
