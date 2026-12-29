@@ -6,7 +6,7 @@
 #include "Kor/KorMinimal.h"
 #include "Kor/String/StringOps.h"
 
-#include KOR_PLATFORM_HEADER_FROM(Kor/Core, Misc)
+#include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Misc)
 
 KOR_NAMESPACE_BEGIN
 

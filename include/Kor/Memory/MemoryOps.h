@@ -6,7 +6,7 @@
 #include "Kor/KorMinimal.h"
 
 #include "Kor/Math/MathOps.h"
-#include KOR_PLATFORM_HEADER_FROM(Kor/Core, Memory)
+#include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Memory)
 
 #include "Kor/TypeTrait/Category.h"
 #include "Kor/TypeTrait/Composite.h"

@@ -8,7 +8,7 @@
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/String/CharOps.h"
 
-#include KOR_PLATFORM_HEADER_FROM(Kor/Core, String)
+#include KOR_PLATFORM_HEADER_FROM(Kor/Platform, String)
 
 KOR_NAMESPACE_BEGIN
 

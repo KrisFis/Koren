@@ -50,7 +50,7 @@
 // Main platform include
 // -------------------------------------------------------------------------
 
-#include KOR_PLATFORM_HEADER_FROM(Kor/Core, Platform)
+#include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Platform)
 
 // Other macros
 // -------------------------------------------------------------------------

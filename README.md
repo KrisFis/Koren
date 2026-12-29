@@ -165,9 +165,9 @@ Full PCH-like include - all features, declarations, and implementations.
 
 ## Platform Code
 
-Each platform has its own folder, accessible via platform macros defined in `KorMinimal.h`. This keeps platform-specific code isolated without scattering `#ifdef` everywhere.
+Each platform has its own folder under `Kor/Platform`. The macros in `Kor/Core/Platform.h` select the active platform. This keeps platform-specific code isolated without scattering `#ifdef` everywhere.
 
-**Example -** on Linux, `KOR_PLATFORM_HEADER_FROM(Kor/Core, Memory)` resolves to `Kor/Core/Linux/LinuxMemory.h`.
+**Example -** on Linux, `KOR_PLATFORM_HEADER_FROM(Kor/Platform, Memory)` resolves to `Kor/Platform/Linux/LinuxMemory.h`.
 
 ```cpp
 #include "Kor/KorMinimal.h"
@@ -176,7 +176,7 @@ Each platform has its own folder, accessible via platform macros defined in `Kor
 #include KOR_PLATFORM_HEADER(MyHeader)
  
 // Relative to explicit root (use when including from a different module)
-#include KOR_PLATFORM_HEADER_FROM(Kor/Core, MyHeader)
+#include KOR_PLATFORM_HEADER_FROM(MyModule, MyHeader)
 ```
 
 ### Header Resolution

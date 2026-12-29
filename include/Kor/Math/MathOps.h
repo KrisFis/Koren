@@ -6,7 +6,7 @@
 #include "Kor/KorMinimal.h"
 #include "Kor/TypeTrait/Integer.h"
 
-#include KOR_PLATFORM_HEADER_FROM(Kor/Core, Math)
+#include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Math)
 
 #include <cmath>
 
