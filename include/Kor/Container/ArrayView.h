@@ -23,8 +23,7 @@ namespace Detail::ArrayView { template<typename T> struct TFriend; }
 // * The view never allocates, copies, or frees elements; the viewed memory must outlive the view
 // * Copying a view copies only the pointer and size (shallow); both views alias the same data
 // * Use TConstArrayView<T> for a read-only view (alias for TArrayView<const T>)
-// * Constructing from an initializer list does not extend its lifetime; don't keep such a view
-//   beyond the full expression that created the initializer list
+// * Only const element views can borrow initializer list lvalues. The backing array must outlive the view.
 //
 // Example:
 //   TArray<int32> values = { 1, 2, 3 };
@@ -56,8 +55,9 @@ public:
 	// Default construction from nullptr
 	constexpr TArrayView(TNullptr) noexcept;
 
-	// Makes view to initializer list
+	template<typename T = ElementType, typename = typename TEnableIf<TIsSame<T, const T>::Value>::Type>
 	constexpr TArrayView(const ILType& list) noexcept;
+	TArrayView(const ILType&&) = delete;
 
 	// Makes view to array `data` of specific size
 	explicit constexpr TArrayView(ElementType* data, SizeType num) noexcept;
@@ -67,7 +67,8 @@ public:
 	// Assignment Operators
 	// -------------------------------------------------------------------------
 
-	TArrayView& operator=(const ILType& list) noexcept;
+	// Reject temporary lists directly during assignment overload resolution.
+	TArrayView& operator=(const ILType&&) = delete;
 
 	// Comparison Operators
 	// Element-wise equality; both size and content must match.

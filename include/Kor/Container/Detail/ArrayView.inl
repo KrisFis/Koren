@@ -58,9 +58,9 @@ KOR_FORCEINLINE constexpr TArrayView<ElementT, SizeT>::TArrayView(TNullptr) noex
 {}
 
 template<typename ElementT, typename SizeT>
+template<typename T, typename>
 KOR_FORCEINLINE constexpr TArrayView<ElementT, SizeT>::TArrayView(const ILType& list) noexcept
-	: _data(list.begin())
-	, _num(list.size())
+	: TArrayView(list.begin(), static_cast<SizeType>(list.size()))
 {}
 
 template<typename ElementT, typename SizeT>
@@ -75,14 +75,6 @@ KOR_FORCEINLINE TArrayView<ElementT, SizeT>::TArrayView(ElementType(& data)[N]) 
 	: _data(static_cast<ElementType*>(data))
 	, _num(N)
 {}
-
-template<typename ElementT, typename SizeT>
-KOR_FORCEINLINE TArrayView<ElementT, SizeT>& TArrayView<ElementT, SizeT>::operator=(const ILType& list) noexcept
-{
-	_data = list.begin();
-	_num = list.size();
-	return *this;
-}
 
 template<typename ElementT, typename SizeT>
 KOR_INLINE bool TArrayView<ElementT, SizeT>::operator==(const TArrayView& other) const noexcept
