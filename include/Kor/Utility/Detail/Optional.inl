@@ -3,46 +3,29 @@
 
 #pragma once // silence tooling
 
-namespace Detail
+template<typename ElementT>
+KOR_FORCEINLINE TOptional<ElementT>::TOptional(const TOptional& other) noexcept
 {
-	template<typename T>
-	KOR_FORCEINLINE T* MakeOptionalValue(const T& value) noexcept
-	{
-		T* data = SMemoryOps::Malloc<T>();
-		SMemoryOps::CopyConstruct(data, &value);
-		return data;
-	}
-
-	template<typename T>
-	KOR_FORCEINLINE T* MakeOptionalValue(T&& value) noexcept
-	{
-		T* data = SMemoryOps::Malloc<T>();
-		SMemoryOps::MoveConstruct(data, &value);
-		return data;
-	}
+	if (other.IsSet()) Set(other.GetRef());
 }
 
 template<typename ElementT>
-KOR_FORCEINLINE TOptional<ElementT>::TOptional(const TOptional& other) noexcept
-	: _data(other._data ? Detail::MakeOptionalValue<ElementType>(*other._data) : nullptr)
-{}
-
-template<typename ElementT>
 KOR_FORCEINLINE TOptional<ElementT>::TOptional(TOptional&& other) noexcept
-	: _data(other._data)
 {
-	other._data = nullptr;
+	*this = Move(other);
 }
 
 template<typename ElementT>
 KOR_FORCEINLINE TOptional<ElementT>::TOptional(const ElementType& value) noexcept
-	: _data(Detail::MakeOptionalValue<ElementType>(value))
-{}
+{
+	Set(value);
+}
 
 template<typename ElementT>
 KOR_FORCEINLINE TOptional<ElementT>::TOptional(ElementType&& value) noexcept
-	: _data(Detail::MakeOptionalValue<ElementType>(Move(value)))
-{}
+{
+	Set(Move(value));
+}
 
 template<typename ElementT>
 KOR_FORCEINLINE TOptional<ElementT>::~TOptional() noexcept
@@ -53,8 +36,8 @@ KOR_FORCEINLINE TOptional<ElementT>::~TOptional() noexcept
 template<typename ElementT>
 KOR_FORCEINLINE bool TOptional<ElementT>::operator==(const TOptional& other) const noexcept
 {
-	if (!_data || !other._data) return _data == other._data;
-	return *_data == *other._data;
+	if (_isSet != other._isSet) return false;
+	return !_isSet || *_data == *other._data;
 }
 
 template<typename ElementT>
@@ -66,7 +49,10 @@ KOR_FORCEINLINE bool TOptional<ElementT>::operator!=(const TOptional& other) con
 template<typename ElementT>
 KOR_FORCEINLINE TOptional<ElementT>& TOptional<ElementT>::operator=(const TOptional& other) noexcept
 {
-	if (this != &other) *this = TOptional(other);
+	if (this == &other) return *this;
+
+	if (other.IsSet()) Set(other.GetRef());
+	else Reset();
 	return *this;
 }
 
@@ -75,9 +61,15 @@ KOR_FORCEINLINE TOptional<ElementT>& TOptional<ElementT>::operator=(TOptional&& 
 {
 	if (this == &other) return *this;
 
-	Reset();
-	_data = other._data;
-	other._data = nullptr;
+	if (other.IsSet())
+	{
+		Set(Move(other.GetRef()));
+		other.Reset();
+	}
+	else
+	{
+		Reset();
+	}
 	return *this;
 }
 
@@ -98,25 +90,25 @@ KOR_FORCEINLINE TOptional<ElementT>& TOptional<ElementT>::operator=(ElementType&
 template<typename ElementT>
 KOR_FORCEINLINE const ElementT* TOptional<ElementT>::operator->() const noexcept
 {
-	return _data;
+	return _isSet ? _data.Get() : nullptr;
 }
 
 template<typename ElementT>
 KOR_FORCEINLINE ElementT* TOptional<ElementT>::operator->() noexcept
 {
-	return _data;
+	return _isSet ? _data.Get() : nullptr;
 }
 
 template<typename ElementT>
 KOR_FORCEINLINE bool TOptional<ElementT>::IsValid() const noexcept
 {
-	return _data != nullptr;
+	return _isSet;
 }
 
 template<typename ElementT>
 KOR_FORCEINLINE bool TOptional<ElementT>::IsSet() const noexcept
 {
-	return IsValid();
+	return _isSet;
 }
 
 template<typename ElementT>
@@ -146,24 +138,30 @@ KOR_FORCEINLINE ElementT& TOptional<ElementT>::GetRef() noexcept
 template<typename ElementT>
 KOR_FORCEINLINE void TOptional<ElementT>::Set(const ElementType& value) noexcept
 {
-	// Construct first because value may refer to the current element.
-	*this = TOptional(value);
+	if (_isSet && _data.Get() == &value) return;
+
+	Reset();
+	_data.Construct(value);
+	_isSet = true;
 }
 
 template<typename ElementT>
 KOR_FORCEINLINE void TOptional<ElementT>::Set(ElementType&& value) noexcept
 {
-	*this = TOptional(Move(value));
+	if (_isSet && _data.Get() == &value) return;
+
+	Reset();
+	_data.Construct(Move(value));
+	_isSet = true;
 }
 
 template<typename ElementT>
 KOR_FORCEINLINE void TOptional<ElementT>::Reset() noexcept
 {
-	if (_data)
+	if (_isSet)
 	{
-		SMemoryOps::Destruct(_data);
-		SMemoryOps::Free(_data, alignof(ElementType));
-		_data = nullptr;
+		_data.Destruct();
+		_isSet = false;
 	}
 }
 
