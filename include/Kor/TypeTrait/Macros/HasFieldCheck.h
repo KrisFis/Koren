@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Kor/TypeTrait/Minimal.h"
+
 #include "Kor/Utility/Forward.h"
 
 // HAS-MEMBER CHECK TRAITS (METHOD / MEMBER / TYPE / TEMPLATE)

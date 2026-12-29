@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "Kor/Utility/Minimal.h"
+
 #include "Kor/TypeTrait/Minimal.h"
 
 KOR_NAMESPACE_BEGIN

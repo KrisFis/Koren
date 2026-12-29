@@ -3,8 +3,10 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/Container/Minimal.h"
 
+#include "Kor/Container/ContainerTraits.h"
+#include "Kor/Memory/AllocatorTraits.h"
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/Memory/QueueAllocator.h"
 

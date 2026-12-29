@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Kor/Container/Minimal.h"
+
 #include "Kor/Container/ContainerTraits.h"
 
 KOR_NAMESPACE_BEGIN

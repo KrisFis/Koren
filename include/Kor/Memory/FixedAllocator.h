@@ -5,9 +5,8 @@
 
 #include "Kor/Memory/Minimal.h"
 
-#include "Kor/Memory/Bytes.h"
-
 #include "Kor/Math/MathOps.h"
+#include "Kor/Memory/Bytes.h"
 
 KOR_NAMESPACE_BEGIN
 

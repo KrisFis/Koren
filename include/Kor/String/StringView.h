@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/String/Minimal.h"
 
 #include "Kor/Archive/Archive.h"
 #include "Kor/Container/Array.h"

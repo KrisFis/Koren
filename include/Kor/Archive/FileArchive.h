@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/Archive/Minimal.h"
 
 #include "Kor/Archive/Archive.h"
 

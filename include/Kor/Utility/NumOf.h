@@ -3,7 +3,9 @@
 
 #pragma once
 
-#include "Kor/TypeTrait/Minimal.h"
+#include "Kor/Utility/Minimal.h"
+
+#include "Kor/TypeTrait/Qualifier.h"
 #include "Kor/Utility/Detail/NumOfHelper.h"
 
 KOR_NAMESPACE_BEGIN

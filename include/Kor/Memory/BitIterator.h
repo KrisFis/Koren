@@ -4,11 +4,10 @@
 #pragma once
 
 #include "Kor/Memory/Minimal.h"
-#include "Kor/Memory/BitReference.h"
 
+#include "Kor/Memory/BitReference.h"
 #include "Kor/TypeTrait/Integer.h"
 #include "Kor/TypeTrait/Qualifier.h"
-
 #include "Kor/Utility/Assert.h"
 
 KOR_NAMESPACE_BEGIN

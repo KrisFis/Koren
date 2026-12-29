@@ -3,10 +3,11 @@
 
 #pragma once
 
-#include "Kor/TypeTrait/Category.h"
-#include "Kor/Utility/Forward.h"
+#include "Kor/TypeTrait/Minimal.h"
 
+#include "Kor/TypeTrait/Category.h"
 #include "Kor/TypeTrait/Detail/RelationshipHelper.h"
+#include "Kor/Utility/Forward.h"
 
 KOR_NAMESPACE_BEGIN
 

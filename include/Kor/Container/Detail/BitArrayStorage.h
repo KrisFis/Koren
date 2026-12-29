@@ -6,14 +6,11 @@
 #include "Kor/Container/Minimal.h"
 
 #include "Kor/Math/MathOps.h"
-
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
 #include "Kor/Memory/BitReference.h"
 #include "Kor/Memory/MemoryOps.h"
-
 #include "Kor/TypeTrait/Integer.h"
-
 #include "Kor/Utility/Swap.h"
 
 KOR_NAMESPACE_BEGIN

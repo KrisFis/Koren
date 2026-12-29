@@ -3,7 +3,10 @@
 
 #pragma once
 
+#include "Kor/Utility/Minimal.h"
+
 #include "Kor/TypeTrait/CallTraits.h"
+#include "Kor/TypeTrait/Macros/HasFieldCheck.h"
 
 KOR_NAMESPACE_BEGIN
 

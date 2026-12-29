@@ -7,8 +7,8 @@
 
 #include "Kor/TypeTrait/Composite.h"
 #include "Kor/TypeTrait/Decay.h"
-#include "Kor/TypeTrait/MemberFunction.h"
 #include "Kor/TypeTrait/Macros/HasFieldCheck.h"
+#include "Kor/TypeTrait/MemberFunction.h"
 
 KOR_NAMESPACE_BEGIN
 

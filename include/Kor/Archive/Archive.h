@@ -3,13 +3,13 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/Archive/Minimal.h"
 
 #include "Kor/Container/ContainerTraits.h"
 #include "Kor/Math/MathOps.h"
 #include "Kor/Memory/MemoryOps.h"
-#include "Kor/String/StringOps.h"
 #include "Kor/String/CharOps.h"
+#include "Kor/String/StringOps.h"
 
 KOR_NAMESPACE_BEGIN
 enum class EArchiveType : uint8

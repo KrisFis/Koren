@@ -4,10 +4,10 @@
 #pragma once
 
 #include "Kor/Container/Minimal.h"
-#include "Kor/Container/ContainerTraits.h"
 
-#include "Kor/TypeTrait/Category.h"
+#include "Kor/Container/ContainerTraits.h"
 #include "Kor/Memory/MemoryOps.h"
+#include "Kor/TypeTrait/Category.h"
 #include "Kor/Utility/Invoke.h"
 #include "Kor/Utility/Swap.h"
 

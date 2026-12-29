@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Kor/Memory/Minimal.h"
+
 #include "Kor/TypeTrait/Category.h"
 #include "Kor/TypeTrait/Property.h"
 

@@ -4,7 +4,6 @@
 #pragma once
 
 #include "Kor/Core/Minimal.h"
-
 #include "Kor/Memory/Minimal.h"
 
 // Required std include

@@ -3,7 +3,8 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/IO/Minimal.h"
+
 #include "Kor/String/StringOps.h"
 
 #include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Misc)

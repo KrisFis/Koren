@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "Kor/Memory/Minimal.h"
+
 #include "Kor/Memory/SharedPtr.h"
 
 KOR_NAMESPACE_BEGIN

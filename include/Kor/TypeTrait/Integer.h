@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "Kor/TypeTrait/Minimal.h"
+
 #include "Kor/TypeTrait/Category.h"
 #include "Kor/TypeTrait/Composite.h"
 #include "Kor/TypeTrait/Property.h"

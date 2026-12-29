@@ -3,10 +3,9 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/String/Minimal.h"
 
 #include "Kor/String/CharConstant.h"
-
 #include "Kor/TypeTrait/Integer.h"
 #include "Kor/TypeTrait/String.h"
 

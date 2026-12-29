@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Kor/Core/Minimal.h"
+#include "Kor/Math/Minimal.h"
 
 KOR_NAMESPACE_BEGIN
 

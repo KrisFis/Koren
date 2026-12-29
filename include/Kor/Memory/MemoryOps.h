@@ -3,17 +3,17 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/Memory/Minimal.h"
 
 #include "Kor/Math/MathOps.h"
-#include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Memory)
-
 #include "Kor/TypeTrait/Category.h"
 #include "Kor/TypeTrait/Composite.h"
 #include "Kor/TypeTrait/Construct.h"
 #include "Kor/TypeTrait/Pack.h"
-
+#include "Kor/Utility/Assert.h"
 #include "Kor/Utility/Forward.h"
+
+#include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Memory)
 
 KOR_NAMESPACE_BEGIN
 
@@ -186,6 +186,6 @@ struct SMemoryOps
 	static void Destruct(T* ptr, uint64 num = 1) noexcept;
 };
 
-#include "Detail/MemoryOps.inl"
+#include "Kor/Memory/Detail/MemoryOps.inl"
 
 	KOR_NAMESPACE_END

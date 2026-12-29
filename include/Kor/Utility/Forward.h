@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "Kor/Utility/Minimal.h"
+
 #include "Kor/TypeTrait/Qualifier.h"
 
 KOR_NAMESPACE_BEGIN
