@@ -25,7 +25,7 @@ namespace Detail
 // -------------------------------------------------------------------------
 
 template<typename CharType>
-KOR_INLINE int32 TStringOps<CharType>::Length(const CharType* str) noexcept
+inline int32 TStringOps<CharType>::Length(const CharType* str) noexcept
 {
 	int32 len = 0; while (*str++) ++len; return len;
 }
@@ -39,7 +39,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::Length(const CharType(&)[N]) noexcep
 
 template<typename CharType>
 template<ESearchDir Dir>
-KOR_INLINE int32 TStringOps<CharType>::CountWhitespaces(const CharType* str) noexcept
+inline int32 TStringOps<CharType>::CountWhitespaces(const CharType* str) noexcept
 {
 	int32 result = 0;
 
@@ -79,7 +79,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::CountWhitespaces(const CharType* str
 
 template<typename CharType>
 template<ESearchDir Dir>
-KOR_INLINE int32 TStringOps<CharType>::CountWhitespaces(const CharType* str, int32 strLen) noexcept
+inline int32 TStringOps<CharType>::CountWhitespaces(const CharType* str, int32 strLen) noexcept
 {
 	int32 result = 0;
 
@@ -113,7 +113,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::CountWhitespaces(const CharType* str
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsAscii(const CharType* str) noexcept
+inline bool TStringOps<CharType>::IsAscii(const CharType* str) noexcept
 {
 	if constexpr (!IsSame_V<CharType, achar>)
 	{
@@ -127,7 +127,7 @@ KOR_INLINE bool TStringOps<CharType>::IsAscii(const CharType* str) noexcept
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsAscii(const CharType* str, int32 strLen) noexcept
+inline bool TStringOps<CharType>::IsAscii(const CharType* str, int32 strLen) noexcept
 {
 	if constexpr (!IsSame_V<CharType, achar>)
 	{
@@ -141,7 +141,7 @@ KOR_INLINE bool TStringOps<CharType>::IsAscii(const CharType* str, int32 strLen)
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsNumeric(const CharType* str) noexcept
+inline bool TStringOps<CharType>::IsNumeric(const CharType* str) noexcept
 {
 	while(*str)
 	{
@@ -152,7 +152,7 @@ KOR_INLINE bool TStringOps<CharType>::IsNumeric(const CharType* str) noexcept
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsNumeric(const CharType* str, int32 strLen) noexcept
+inline bool TStringOps<CharType>::IsNumeric(const CharType* str, int32 strLen) noexcept
 {
 	while(strLen-- > 0)
 	{
@@ -163,7 +163,7 @@ KOR_INLINE bool TStringOps<CharType>::IsNumeric(const CharType* str, int32 strLe
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsWhitespace(const CharType* str) noexcept
+inline bool TStringOps<CharType>::IsWhitespace(const CharType* str) noexcept
 {
 	while(*str)
 	{
@@ -174,7 +174,7 @@ KOR_INLINE bool TStringOps<CharType>::IsWhitespace(const CharType* str) noexcept
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsWhitespace(const CharType* str, int32 strLen) noexcept
+inline bool TStringOps<CharType>::IsWhitespace(const CharType* str, int32 strLen) noexcept
 {
 	while(strLen-- > 0)
 	{
@@ -185,7 +185,7 @@ KOR_INLINE bool TStringOps<CharType>::IsWhitespace(const CharType* str, int32 st
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsUpper(const CharType* str) noexcept
+inline bool TStringOps<CharType>::IsUpper(const CharType* str) noexcept
 {
 	while(*str)
 	{
@@ -196,7 +196,7 @@ KOR_INLINE bool TStringOps<CharType>::IsUpper(const CharType* str) noexcept
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsUpper(const CharType* str, int32 strLen) noexcept
+inline bool TStringOps<CharType>::IsUpper(const CharType* str, int32 strLen) noexcept
 {
 	while(strLen-- > 0)
 	{
@@ -207,7 +207,7 @@ KOR_INLINE bool TStringOps<CharType>::IsUpper(const CharType* str, int32 strLen)
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsLower(const CharType* str) noexcept
+inline bool TStringOps<CharType>::IsLower(const CharType* str) noexcept
 {
 	while(*str)
 	{
@@ -218,7 +218,7 @@ KOR_INLINE bool TStringOps<CharType>::IsLower(const CharType* str) noexcept
 }
 
 template<typename CharType>
-KOR_INLINE bool TStringOps<CharType>::IsLower(const CharType* str, int32 strLen) noexcept
+inline bool TStringOps<CharType>::IsLower(const CharType* str, int32 strLen) noexcept
 {
 	while(strLen-- > 0)
 	{
@@ -233,7 +233,7 @@ KOR_INLINE bool TStringOps<CharType>::IsLower(const CharType* str, int32 strLen)
 
 template<typename CharType>
 template<ESearchCase Case>
-KOR_INLINE int32 TStringOps<CharType>::Compare(const CharType* lhs, const CharType* rhs) noexcept
+inline int32 TStringOps<CharType>::Compare(const CharType* lhs, const CharType* rhs) noexcept
 {
 	using namespace Detail;
 
@@ -251,7 +251,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::Compare(const CharType* lhs, const C
 
 template<typename CharType>
 template<ESearchCase Case>
-KOR_INLINE int32 TStringOps<CharType>::Compare(const CharType* lhs, const CharType* rhs, int32 len) noexcept
+inline int32 TStringOps<CharType>::Compare(const CharType* lhs, const CharType* rhs, int32 len) noexcept
 {
 	using namespace Detail;
 
@@ -272,7 +272,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::Compare(const CharType* lhs, const C
 
 template<typename CharType>
 template<ESearchCase Case, ESearchDir Dir>
-KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr) noexcept
+inline int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr) noexcept
 {
 	using namespace Detail;
 
@@ -312,7 +312,7 @@ KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType*
 }
 
 template<typename CharType>
-KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr, ESearchCase searchCase, ESearchDir searchDir) noexcept
+inline int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr, ESearchCase searchCase, ESearchDir searchDir) noexcept
 {
 	if (searchCase == ESearchCase::Sensitive)
 	{
@@ -330,7 +330,7 @@ KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType*
 
 template<typename CharType>
 template<ESearchCase Case, ESearchDir Dir>
-KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr, int32 strLen, int32 subLen) noexcept
+inline int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr, int32 strLen, int32 subLen) noexcept
 {
 	using namespace Detail;
 
@@ -367,7 +367,7 @@ KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType*
 }
 
 template<typename CharType>
-KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr, int32 strLen, int32 subLen, ESearchCase searchCase, ESearchDir searchDir) noexcept
+inline int32 TStringOps<CharType>::Find(const CharType* str, const CharType* substr, int32 strLen, int32 subLen, ESearchCase searchCase, ESearchDir searchDir) noexcept
 {
 	if (searchCase == ESearchCase::Sensitive)
 	{
@@ -385,7 +385,7 @@ KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, const CharType*
 
 template<typename CharType>
 template<ESearchCase Case, ESearchDir Dir>
-KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, CharType c) noexcept
+inline int32 TStringOps<CharType>::Find(const CharType* str, CharType c) noexcept
 {
 	using namespace Detail;
 
@@ -429,7 +429,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::Find(const CharType* str, CharType c
 
 template<typename CharType>
 template<ESearchCase Case, ESearchDir Dir>
-KOR_INLINE int32 TStringOps<CharType>::Find(const CharType* str, CharType c, int32 strLen) noexcept
+inline int32 TStringOps<CharType>::Find(const CharType* str, CharType c, int32 strLen) noexcept
 {
 	using namespace Detail;
 
@@ -562,7 +562,7 @@ void TStringOps<CharType>::Concatenate(CharType* dest, const CharType* src, int3
 
 template<typename CharType>
 template<ESearchCase Case>
-KOR_INLINE int32 TStringOps<CharType>::Replace(CharType* str, const CharType* from, const CharType* to) noexcept
+inline int32 TStringOps<CharType>::Replace(CharType* str, const CharType* from, const CharType* to) noexcept
 {
 	CharType* buffer = Detail::GetScratchBuffer<CharType>();
 
@@ -604,7 +604,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::Replace(CharType* str, const CharTyp
 
 template<typename CharType>
 template<ESearchCase Case>
-KOR_INLINE int32 TStringOps<CharType>::Replace(CharType* str, const CharType* from, const CharType* to, int32 maxLen) noexcept
+inline int32 TStringOps<CharType>::Replace(CharType* str, const CharType* from, const CharType* to, int32 maxLen) noexcept
 {
 	CharType* buffer = Detail::GetScratchBuffer<CharType>();
 
@@ -647,7 +647,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::Replace(CharType* str, const CharTyp
 
 template<typename CharType>
 template<ESearchCase Case>
-KOR_INLINE int32 TStringOps<CharType>::Replace(CharType* str, CharType from, CharType to) noexcept
+inline int32 TStringOps<CharType>::Replace(CharType* str, CharType from, CharType to) noexcept
 {
 	int32 result = 0;
 
@@ -676,7 +676,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::Replace(CharType* str, CharType from
 
 template<typename CharType>
 template<ESearchCase Case>
-KOR_INLINE int32 TStringOps<CharType>::Replace(CharType* str, CharType from, CharType to, int32 maxLen) noexcept
+inline int32 TStringOps<CharType>::Replace(CharType* str, CharType from, CharType to, int32 maxLen) noexcept
 {
 	int32 result = 0;
 
@@ -820,7 +820,7 @@ namespace Detail
 
 template<typename CharType>
 template<typename ToCharType>
-KOR_INLINE int32 TStringOps<CharType>::ConvertedLength(const CharType* str, int32 strLen) noexcept
+inline int32 TStringOps<CharType>::ConvertedLength(const CharType* str, int32 strLen) noexcept
 {
 	static_assert(IsCharacter_V<ToCharType>, "Destination Character Type is not a character type");
 
@@ -887,7 +887,7 @@ KOR_INLINE int32 TStringOps<CharType>::ConvertedLength(const CharType* str, int3
 
 template<typename CharType>
 template<typename ToCharType>
-KOR_INLINE int32 TStringOps<CharType>::Convert(ToCharType* dest, const CharType* src, int32 srcLen) noexcept
+inline int32 TStringOps<CharType>::Convert(ToCharType* dest, const CharType* src, int32 srcLen) noexcept
 {
 	static_assert(IsCharacter_V<ToCharType>, "Destination Character Type is not a character type");
 

@@ -111,46 +111,46 @@ KOR_FORCEINLINE constexpr T SMathOps::Map(T value, T lowA, T highA, T lowB, T hi
 }
 
 template<typename T>
-KOR_INLINE constexpr T SMathOps::Floor(T value) noexcept
+inline constexpr T SMathOps::Floor(T value) noexcept
 {
 	if constexpr (IsInteger_V<T>) return value;
 	else return SPlatformMathOps::Floor(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
-KOR_INLINE constexpr T SMathOps::Ceil(T value) noexcept
+inline constexpr T SMathOps::Ceil(T value) noexcept
 {
 	if constexpr (IsInteger_V<T>) return value;
 	else return SPlatformMathOps::Ceil(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
-KOR_INLINE T SMathOps::Pow(T value, T exp) noexcept
+inline T SMathOps::Pow(T value, T exp) noexcept
 {
 	using ArgumentT = Detail::TMathArgument<T>;
 	return SPlatformMathOps::Pow(static_cast<ArgumentT>(value), static_cast<ArgumentT>(exp));
 }
 
 template<typename T>
-KOR_INLINE T SMathOps::Sqrt(T value) noexcept
+inline T SMathOps::Sqrt(T value) noexcept
 {
 	return SPlatformMathOps::Sqrt(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
-KOR_INLINE T SMathOps::LogE(T value) noexcept
+inline T SMathOps::LogE(T value) noexcept
 {
 	return SPlatformMathOps::LogE(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
-KOR_INLINE T SMathOps::Log2(T value) noexcept
+inline T SMathOps::Log2(T value) noexcept
 {
 	return SPlatformMathOps::Log2(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
-KOR_INLINE T SMathOps::LogX(T base, T value) noexcept
+inline T SMathOps::LogX(T base, T value) noexcept
 {
 	// Change of base
 	return LogE(value) / LogE(base);
@@ -169,28 +169,28 @@ KOR_FORCEINLINE constexpr uint32 SMathOps::CountTrailingZeros(T value) noexcept
 }
 
 template<typename T>
-KOR_INLINE constexpr uint32 SMathOps::FloorLog2(T value) noexcept
+inline constexpr uint32 SMathOps::FloorLog2(T value) noexcept
 {
 	// Index of the highest set bit
 	return value == 0 ? 0u : TLimits<T>::Bits - 1 - CountLeadingZeros(value);
 }
 
 template<typename T>
-KOR_INLINE constexpr uint32 SMathOps::CeilLog2(T value) noexcept
+inline constexpr uint32 SMathOps::CeilLog2(T value) noexcept
 {
 	// value - 1 keeps exact powers of two from rounding up
 	return value <= 1 ? 0u : FloorLog2(T(value - 1)) + 1;
 }
 
 template<typename T>
-KOR_INLINE constexpr T SMathOps::CeilToPowerOfTwo(T value) noexcept
+inline constexpr T SMathOps::CeilToPowerOfTwo(T value) noexcept
 {
 	// Shift in T's width so 64-bit values are not truncated
 	return static_cast<T>(T(1) << CeilLog2(value));
 }
 
 template<typename T>
-KOR_INLINE constexpr T SMathOps::FloorToPowerOfTwo(T value) noexcept
+inline constexpr T SMathOps::FloorToPowerOfTwo(T value) noexcept
 {
 	return value == 0 ? T(0) : static_cast<T>(T(1) << FloorLog2(value));
 }

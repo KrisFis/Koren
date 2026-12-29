@@ -42,7 +42,7 @@ KOR_FORCEINLINE void SMemoryOps::Free(void* ptr) noexcept
 	return SPlatformMemoryOps::Free(ptr);
 }
 
-KOR_INLINE void SMemoryOps::Free(void* ptr, uint32 alignment) noexcept
+inline void SMemoryOps::Free(void* ptr, uint32 alignment) noexcept
 {
 	using namespace Detail::Memory;
 
@@ -64,7 +64,7 @@ KOR_FORCEINLINE void* SMemoryOps::Malloc(uint64 size) noexcept
 	return SPlatformMemoryOps::Malloc(size);
 }
 
-KOR_INLINE void* SMemoryOps::Malloc(uint64 size, uint32 alignment) noexcept
+inline void* SMemoryOps::Malloc(uint64 size, uint32 alignment) noexcept
 {
 	using namespace Detail::Memory;
 
@@ -102,7 +102,7 @@ KOR_FORCEINLINE void* SMemoryOps::Calloc(uint64 size) noexcept
 	return SPlatformMemoryOps::Calloc(size);
 }
 
-KOR_INLINE void* SMemoryOps::Calloc(uint64 size, uint32 alignment) noexcept
+inline void* SMemoryOps::Calloc(uint64 size, uint32 alignment) noexcept
 {
 	using namespace Detail::Memory;
 
@@ -140,7 +140,7 @@ KOR_FORCEINLINE void* SMemoryOps::Realloc(void* ptr, uint64 size) noexcept
 	return SPlatformMemoryOps::Realloc(ptr, size);
 }
 
-KOR_INLINE void* SMemoryOps::Realloc(void* ptr, uint64 size, uint32 alignment) noexcept
+inline void* SMemoryOps::Realloc(void* ptr, uint64 size, uint32 alignment) noexcept
 {
 	using namespace Detail::Memory;
 
@@ -396,7 +396,7 @@ KOR_FORCEINLINE void SMemoryOps::ZeroAssign(T* ptr, uint64 num) noexcept
 	}
 }
 
-KOR_INLINE void SMemoryOps::Swap(void* lhs, void* rhs, uint64 size) noexcept
+inline void SMemoryOps::Swap(void* lhs, void* rhs, uint64 size) noexcept
 {
 	thread_local uint8 temp[KOR_BUFFER_SIZE_SMALL];
 

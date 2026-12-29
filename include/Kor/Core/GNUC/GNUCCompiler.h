@@ -20,7 +20,6 @@
 #define KOR_NODISCARD [[nodiscard]]
 #define KOR_NORETURN __attribute__((noreturn))
 
-#define KOR_INLINE inline
 #define KOR_FORCEINLINE inline __attribute__((always_inline))
 #define KOR_FORCENOINLINE __attribute__((noinline))
 

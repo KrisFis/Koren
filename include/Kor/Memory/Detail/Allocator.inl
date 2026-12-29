@@ -24,7 +24,7 @@ KOR_FORCEINLINE void CAllocator::Typed<T>::Deallocate(T* ptr, uint32 alignment) 
 }
 
 template<typename SizeType>
-KOR_INLINE SizeType SDefaultAllocationPolicy::CalculateGrow(SizeType newNum, SizeType oldNum, uint32 bytesPerElement, uint32 alignment) noexcept
+inline SizeType SDefaultAllocationPolicy::CalculateGrow(SizeType newNum, SizeType oldNum, uint32 bytesPerElement, uint32 alignment) noexcept
 {
 	static constexpr SizeType INIT = 4;
 	static constexpr SizeType PADDING = KOR_DEFAULT_HEAP_ALIGNMENT; // in elements
@@ -45,7 +45,7 @@ KOR_INLINE SizeType SDefaultAllocationPolicy::CalculateGrow(SizeType newNum, Siz
 }
 
 template<typename SizeType>
-KOR_INLINE SizeType SDefaultAllocationPolicy::CalculateShrink(SizeType newNum, SizeType oldNum, uint32 bytesPerElement, uint32 alignment) noexcept
+inline SizeType SDefaultAllocationPolicy::CalculateShrink(SizeType newNum, SizeType oldNum, uint32 bytesPerElement, uint32 alignment) noexcept
 {
 	// num <= oldNum, so slack is oldNum - num
 	const uint64 slack = (uint64)oldNum - (uint64)newNum;

@@ -155,7 +155,7 @@ namespace Detail
 
 		// Reads 'num' bits starting at 'idx' into the low bits of the result.
 		// * num must be in [1, BitsPerWord]; range may straddle two words
-		KOR_INLINE static WordType ReadBits(const WordType* data, USizeType idx, USizeType num) noexcept
+		inline static WordType ReadBits(const WordType* data, USizeType idx, USizeType num) noexcept
 		{
 			const USizeType wordIdx = ToWordIndex(idx);
 			const USizeType bitIdx = ToWordBitIndex(idx);
@@ -171,7 +171,7 @@ namespace Detail
 		// Writes the low 'num' bits of 'val' at 'idx', preserving all other bits.
 		// * num must be > 0 and the range must lie within a single word
 		// * bits of 'val' above 'num' must be zero
-		KOR_INLINE static void WriteBits(WordType* data, USizeType idx, USizeType num, WordType val) noexcept
+		inline static void WriteBits(WordType* data, USizeType idx, USizeType num, WordType val) noexcept
 		{
 			const USizeType bitIdx = ToWordBitIndex(idx);
 			const WordType mask = (WordType)(ToLowMask(num) << bitIdx);

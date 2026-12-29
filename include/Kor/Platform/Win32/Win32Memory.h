@@ -11,7 +11,7 @@ struct SWin32MemoryOps
 {
 	// Gets cached handle to process heap
 	// * Avoids PEB field read on subsequence calls
-	KOR_INLINE static HANDLE GetHeap() noexcept { static HANDLE procHeap = ::GetProcessHeap(); return procHeap; }
+	inline static HANDLE GetHeap() noexcept { static HANDLE procHeap = ::GetProcessHeap(); return procHeap; }
 
 	// Allocates new memory
 	KOR_FORCEINLINE static void* Malloc(uint64 size) noexcept { return HeapAlloc(GetHeap(), 0, size); }
