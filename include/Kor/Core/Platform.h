@@ -46,8 +46,6 @@
 #define KOR_PLATFORM_CLASS(name) KOR_PLATFORM_TYPE_CUSTOM(C, name)
 #define KOR_PLATFORM_ENUM(name) KOR_PLATFORM_TYPE_CUSTOM(E, name)
 #define KOR_PLATFORM_TEMPLATE(name) KOR_PLATFORM_TYPE_CUSTOM(T, name)
-#define KOR_PLATFORM_NAMESPACE(name) KOR_PLATFORM_TYPE_CUSTOM(N, name)
-#define KOR_PLATFORM_FUNC(name) KOR_PLATFORM_TYPE_CUSTOM(F, name)
 
 // Main platform include
 // -------------------------------------------------------------------------
