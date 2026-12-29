@@ -187,7 +187,8 @@ using TConstArrayView = TArrayView<const ElementT, SizeT>;
 // [ Is TArrayView ]
 // Checks if type is TArrayView type
 
-template<typename T> struct TIsTArrayView : TFalseValue {};
-template<typename ElementT, typename SizeT> struct TIsTArrayView<TArrayView<ElementT, SizeT>> : TTrueValue {};
+template<typename T> inline constexpr bool IsTArrayView_V = false;
+template<typename ElementT, typename SizeT> inline constexpr bool IsTArrayView_V<TArrayView<ElementT, SizeT>> = true;
+template<typename T> struct TIsTArrayView : TBoolValue<IsTArrayView_V<T>> {};
 
 KOR_NAMESPACE_END

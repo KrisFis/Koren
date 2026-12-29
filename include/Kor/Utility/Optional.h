@@ -124,7 +124,8 @@ private:
 // [ Is TOptional ]
 // Checks if type is TOptional type
 
-template<typename T> struct TIsTOptional : TFalseValue {};
-template<typename ElementT> struct TIsTOptional<TOptional<ElementT>> : TTrueValue {};
+template<typename T> inline constexpr bool IsTOptional_V = false;
+template<typename ElementT> inline constexpr bool IsTOptional_V<TOptional<ElementT>> = true;
+template<typename T> struct TIsTOptional : TBoolValue<IsTOptional_V<T>> {};
 
 KOR_NAMESPACE_END
