@@ -8,6 +8,14 @@ Started as a learning exercise in implementing STL-like containers and types. It
 
 ---
 
+## Requirements
+
+Koren requires **C++20 or later**. Use `-std=c++20` with GCC or Clang, or `/std:c++20` with MSVC.
+
+Add `include/` to your project's include path and define exactly one build mode, either `KOR_BUILD_DEBUG=1` or `KOR_BUILD_RELEASE=1`.
+
+---
+
 ## Namespace
 
 All library types live under the `Kor::` namespace. The name comes from *Koren* - Czech for *root*.
@@ -15,7 +23,7 @@ All library types live under the `Kor::` namespace. The name comes from *Koren* 
 ```cpp
 #include "Kor/Kor.h"
 
-Kor::TArray<int32> myArray;
+Kor::TArray<Kor::int32> myArray;
 Kor::SString myStr = KOR_TEXT("Hello World!");
 ```
 
@@ -35,11 +43,11 @@ Kor::SString myStr = KOR_TEXT("Hello World!");
 | 64-bit           |    YES     | `KOR_ARCHITECTURE_64` |
 | 32-bit           |     NO     | `KOR_ARCHITECTURE_32` |
 
-| **Compiler** | **Tested** | **Macro**                                 |
-|:-------------|:----------:|:------------------------------------------|
-| MSVC         |    YES     | `KOR_COMPILER_MSVC`                       |
-| Clang        |    YES     | `KOR_COMPILER_GNUC && KOR_COMPILER_CLANG` |
-| GCC          |    YES     | `KOR_COMPILER_GNUC && KOR_COMPILER_GCC`   |
+| **Compiler** | **Tested** | **Macro**            |
+|:-------------|:----------:|:--------------------|
+| MSVC         |    YES     | `KOR_COMPILER_MSVC`  |
+| Clang        |    YES     | `KOR_COMPILER_CLANG` |
+| GCC          |    YES     | `KOR_COMPILER_GCC`   |
 
 ---
 
@@ -53,10 +61,8 @@ Kor::SString myStr = KOR_TEXT("Hello World!");
 | **Math**       | Scalar and vector math operations (`SMathOps`, etc.).                                                                                                                                  |
 | **Memory**     | Memory management primitives, smart pointers (`TSharedPtr`, `TSharedClass`), typed memory operations (`SMemoryOps`), and platform allocation.                                          |
 | **String**     | Unicode-aware string types and operations (`TString`, `TStringView`, `SStringOps`, `SCharOps`).                                                                                        |
-| **TypeTraits** | Compile-time type introspection and metaprogramming traits.                                                                                                                            |
+| **TypeTrait**  | Compile-time type introspection and metaprogramming traits.                                                                                                                            |
 | **Utility**    | General-purpose helpers, forwarding (`Forward`/`Move`), invocation (`Kor::Invoke`), assertions, and dispatch utilities like `IsValid`.                                                 |
-
----
 
 ---
 
@@ -77,21 +83,18 @@ Kor::SString myStr = KOR_TEXT("Hello World!");
 
 ## Text Literals
 
-Wide character string literals are wrapped via `KOR_TEXT`. A shorter alias `KTEXT` is provided for convenience - both are identical.
+`KOR_TEXT` and its alias `KTEXT` produce wide string literals when `KOR_USE_UNICODE` is enabled and narrow string literals otherwise. By default, Koren enables this setting on Windows only.
 
 ```cpp
-Kor::tchar* a = KOR_TEXT("Hello");   // canonical
-Kor::tchar* b = KTEXT("Hello");      // shorthand alias - same thing
-```
-
-`KTEXT` is just:
-```cpp
-#define KTEXT(x) KOR_TEXT(x)
+const Kor::tchar* a = KOR_TEXT("Hello");
+const Kor::tchar* b = KTEXT("Hello");
 ```
  
 ---
 
 ## Assertions
+
+By default, Koren enables assertions in Debug builds and disables them in Release builds. You can override this with `KOR_USE_ASSERT`. When assertions are disabled, `KOR_ASSERT` skips its expression entirely and `KOR_EXPECT` still evaluates its expression and returns a Boolean result.
 
 | **Macro**      | **Fatal** | **Returns bool** | **Use when...**                               |
 |:---------------|:---------:|:----------------:|:----------------------------------------------|
@@ -114,25 +117,27 @@ if (KOR_EXPECT(index < size))       // non-fatal - recoverable expectation
 Allocators are plain structs detected structurally (no base class, no virtuals). A family bundles a `SizeType` with typed and untyped allocators, and containers use them through `TAllocatorOps`, which handles alignment, growth policy, reallocation fallbacks, and element lifetime.
 
 ```cpp
+#include "Kor/Kor.h"
+
 struct MyFamily
 {
-    using SizeType = int32;
+    using SizeType = Kor::int32;
  
     template<typename T>
     struct Typed
     {
-        T*   Allocate(SizeType num, uint32 alignment) noexcept;    // required, nullptr on failure
-        void Deallocate(T* ptr, uint32 alignment) noexcept;        // required
+        T*   Allocate(SizeType num, Kor::uint32 alignment) noexcept;    // required, nullptr on failure
+        void Deallocate(T* ptr, Kor::uint32 alignment) noexcept;        // required
  
-        T*       Reallocate(T* ptr, SizeType newNum, uint32 alignment) noexcept;                // optional
-        SizeType CalculateGrow(SizeType newNum, SizeType oldNum, uint32 alignment) const noexcept;   // optional
-        SizeType CalculateShrink(SizeType newNum, SizeType oldNum, uint32 alignment) const noexcept; // optional
+        T*       Reallocate(T* ptr, SizeType newNum, Kor::uint32 alignment) noexcept;                // optional
+        SizeType CalculateGrow(SizeType newNum, SizeType oldNum, Kor::uint32 alignment) const noexcept;   // optional
+        SizeType CalculateShrink(SizeType newNum, SizeType oldNum, Kor::uint32 alignment) const noexcept; // optional
     };
  
     using Untyped = Typed<void>;
 };
  
-static_assert(TIsAllocatorFamily<MyFamily>::Value);
+static_assert(Kor::TIsAllocatorFamily<MyFamily>::Value);
 ```
 
 Optional methods and the `alignment` parameter can be omitted; `TAllocatorOps` fills in the gaps. See `Kor/Memory/Allocator.h` for the full contract.
@@ -145,7 +150,7 @@ Optional methods and the `alignment` parameter can be omitted; `TAllocatorOps` f
 |:----------------|:----------------------------------------:|:-----------------------------:|
 | Smart pointers  |          `TSharedPtr, TWeakPtr`          |    `shared_ptr, weak_ptr`     |
 | Dynamic array   |                 `TArray`                 |           `vector`            |
-| Dynamic string  |     `TString<wchar>, TString<char8>`     |     `wstring, u8string, `     |
+| Dynamic string  |     `TString<wchar>, TString<char8>`     |     `wstring, u8string`       |
 | Dynamic bitset   |                 `TBitArray`                 |           `vector<bool>`            |
 | FIFO container  |                 `TQueue`                 |            `queue`            |
 | Optional value  |               `TOptional`                |          `optional`           |
