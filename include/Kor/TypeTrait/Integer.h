@@ -18,8 +18,8 @@ KOR_NAMESPACE_BEGIN
 template<typename T>
 struct TLimits
 {
-	static_assert(TIsInteger<T>::Value || TIsCharacter<T>::Value, "TLimits accepts only integer and character types");
-	static_assert(TIsSame<T, typename TClean<T>::Type>::Value, "TLimits accepts only clean types");
+	static_assert(IsInteger_V<T> || IsCharacter_V<T>, "TLimits accepts only integer and character types");
+	static_assert(IsSame_V<T, typename TClean<T>::Type>, "TLimits accepts only clean types");
 
 	static constexpr bool IsSigned = TIsSigned<T>::Value;
 	static constexpr uint32 Bits = sizeof(T) * 8 - (IsSigned ? 1 : 0);

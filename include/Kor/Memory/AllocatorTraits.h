@@ -89,7 +89,7 @@ struct TAllocatorTraits
 		SupportsShrinkPolicy = Detail::Allocator::HasCalculateShrink<T>,
 
 		// Whether allocator is typed allocator
-		IsTyped = !TIsVoid<ElementType>::Value,
+		IsTyped = !IsVoid_V<ElementType>,
 
 		// Whether allocator is untyped/raw allocator
 		IsUntyped = !IsTyped,

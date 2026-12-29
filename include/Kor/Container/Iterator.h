@@ -25,11 +25,11 @@ namespace Iterators::Container
 	template<typename ContainerT>
 	class TIndexed
 	{
-		static constexpr bool Const = TIsConst<ContainerT>::Value;
+		static constexpr bool Const = IsConst_V<ContainerT>;
 		using ContainerTraits = TContainerTraits<typename TRemoveConst<ContainerT>::Type>;
 
-		static_assert(!TIsVoid<typename ContainerTraits::ElementType>::Value, "ContainerT must define valid ElementType");
-		static_assert(!TIsVoid<typename ContainerTraits::SizeType>::Value, "ContainerT must define valid SizeType");
+		static_assert(!IsVoid_V<typename ContainerTraits::ElementType>, "ContainerT must define valid ElementType");
+		static_assert(!IsVoid_V<typename ContainerTraits::SizeType>, "ContainerT must define valid SizeType");
 		// Check ElementType& operator[](SizeType)
 		// Check IsValidIndex(SizeType)
 

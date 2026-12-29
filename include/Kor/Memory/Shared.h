@@ -293,7 +293,7 @@ private:
 		// ** 3) Clear other referencer
 
 		// * Only SharedPtr
-		if(TIsSame<typename TRemoveReference<PtrType>::Type, TSharedPtr<T>>::Value)
+		if(IsSame_V<typename TRemoveReference<PtrType>::Type, TSharedPtr<T>>)
 		{
 			other._referencerProxy.AddWeak(); // -2
 			other._referencerProxy.RemoveShared(); // -1

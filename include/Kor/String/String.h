@@ -25,7 +25,7 @@ KOR_NAMESPACE_BEGIN
 template<typename CharT>
 class TStringView
 {
-	static_assert(TIsCharacter<CharT>::Value, "CharType must be character type");
+	static_assert(IsCharacter_V<CharT>, "CharType must be character type");
 
 	using CharConstant = TCharConstant<CharT>;
 	using CharOps = TCharOps<CharT>;
@@ -219,7 +219,7 @@ private:
 template<typename CharT>
 class TString
 {
-	static_assert(TIsCharacter<CharT>::Value, "CharType must be character type");
+	static_assert(IsCharacter_V<CharT>, "CharType must be character type");
 
 	using CharConstant = TCharConstant<CharT>;
 	using CharOps = TCharOps<CharT>;

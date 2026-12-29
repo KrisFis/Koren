@@ -101,11 +101,11 @@ namespace Detail::Allocator
 		using TypedAllocatorT = typename TTypedOf<FamilyT, uint8>::Type; // probe with a dummy element
 
 		static constexpr bool SizeTypeDeclared =
-			!TIsVoid<SizeTypeT>::Value;
+			!IsVoid_V<SizeTypeT>;
 
 		static constexpr bool AllocatorsDeclared =
-			!TIsVoid<UntypedAllocatorT>::Value ||
-			!TIsVoid<TypedAllocatorT>::Value;
+			!IsVoid_V<UntypedAllocatorT> ||
+			!IsVoid_V<TypedAllocatorT>;
 
 	public:
 		static constexpr bool Value = SizeTypeDeclared && AllocatorsDeclared;
@@ -115,7 +115,7 @@ namespace Detail::Allocator
 	struct TSizeTypeOfValidated
 	{
 		using Type = TSizeTypeOf<FamilyT>::Type;
-		static_assert(!TIsVoid<Type>::Value, "Allocator Family SizeType is undefined");
+		static_assert(!IsVoid_V<Type>, "Allocator Family SizeType is undefined");
 	};
 
 	template<typename FamilyT>
@@ -124,7 +124,7 @@ namespace Detail::Allocator
 		using Type = TUntypedOf<FamilyT>::Type;
 
 	private:
-		static constexpr bool Supported = !TIsVoid<Type>::Value;
+		static constexpr bool Supported = !IsVoid_V<Type>;
 
 		static_assert(Supported,
 			"Allocator Family does not support untyped allocator (FamilyT::Untyped undefined)");
@@ -139,7 +139,7 @@ namespace Detail::Allocator
 		using Type = TTypedOf<FamilyT, ElementT>::Type;
 
 	private:
-		static constexpr bool Supported = !TIsVoid<Type>::Value;
+		static constexpr bool Supported = !IsVoid_V<Type>;
 
 		static_assert(Supported,
 			"Allocator Family does not support untyped allocator (FamilyT::Typed<T> undefined)");

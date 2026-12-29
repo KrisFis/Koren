@@ -33,8 +33,8 @@ using TIsCastable = Detail::TIsCastableImpl<From, To>;
 template<typename From, typename To>
 struct TIsConvertible : Detail::TIsConvertibleImpl<From, To> {};
 
-template<typename From> struct TIsConvertible<From, void> : TBoolValue<TIsVoid<From>::Value> {};
-template<typename To>   struct TIsConvertible<void, To>   : TBoolValue<TIsVoid<To>::Value> {};
+template<typename From> struct TIsConvertible<From, void> : TBoolValue<IsVoid_V<From>> {};
+template<typename To>   struct TIsConvertible<void, To>   : TBoolValue<IsVoid_V<To>> {};
 template<>              struct TIsConvertible<void, void> : TTrueValue {};
 
 KOR_NAMESPACE_END

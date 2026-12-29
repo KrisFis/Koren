@@ -761,7 +761,7 @@ namespace Detail
 	template<typename CharT, typename FmtT>
 	struct TTStringFormatTraits
 	{
-		static_assert(TIsCharacter<CharT>::Value, "CharT must be character type");
+		static_assert(IsCharacter_V<CharT>, "CharT must be character type");
 
 	private:
 		using RawFmtT = typename TClean<FmtT>::Type;
@@ -770,10 +770,10 @@ namespace Detail
 	public:
 		enum
 		{
-			IsCString = (TIsPointer<RawFmtT>::Value && TIsSame<PureFmt, CharT>::Value),
-			IsCArray = (TIsArray<RawFmtT>::Value && TIsSame<PureFmt, CharT>::Value),
+			IsCString = (IsPointer_V<RawFmtT> && IsSame_V<PureFmt, CharT>),
+			IsCArray = (IsArray_V<RawFmtT> && IsSame_V<PureFmt, CharT>),
 
-			IsTString = TIsSame<RawFmtT, TString<CharT>>::Value,
+			IsTString = IsSame_V<RawFmtT, TString<CharT>>,
 
 			IsValid = IsCArray || IsCString || IsTString
 		};

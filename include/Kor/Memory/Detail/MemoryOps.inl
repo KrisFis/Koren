@@ -447,7 +447,7 @@ KOR_FORCEINLINE int32 SMemoryOps::Compare(const void* lhs, const void* rhs, uint
 template<typename T, typename R>
 KOR_FORCEINLINE int32 SMemoryOps::Compare(const T* lhs, const R* rhs, uint64 num) noexcept
 {
-	if constexpr (!TIsFundamental<T>::Value && !TIsEnum<T>::Value)
+	if constexpr (!TIsFundamental<T>::Value && !IsEnum_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -472,7 +472,7 @@ KOR_FORCEINLINE bool SMemoryOps::IsEqual(const void* lhs, const void* rhs, uint6
 template<typename T, typename R>
 KOR_FORCEINLINE bool SMemoryOps::IsEqual(const T* lhs, const R* rhs, uint64 num) noexcept
 {
-	if constexpr (!TIsFundamental<T>::Value && !TIsEnum<T>::Value)
+	if constexpr (!TIsFundamental<T>::Value && !IsEnum_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -508,8 +508,8 @@ KOR_FORCEINLINE void SMemoryOps::Construct(T* ptr, ArgsT&&... Args) noexcept
 	{
 		using FirstArgType = typename TFirstArg<ArgsT...>::Type;
 		using CleanFirstArgType = typename TClean<FirstArgType>::Type;
-		constexpr bool IsSameAsT = TIsSame<CleanFirstArgType, T>::Value;
-		constexpr bool IsRValueArg = !TIsLValue<FirstArgType>::Value;
+		constexpr bool IsSameAsT = IsSame_V<CleanFirstArgType, T>;
+		constexpr bool IsRValueArg = !IsLValue_V<FirstArgType>;
 
 		if constexpr (sizeof...(ArgsT) == 1 &&
 			IsSameAsT &&

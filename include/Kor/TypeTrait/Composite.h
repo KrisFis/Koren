@@ -14,8 +14,8 @@ KOR_NAMESPACE_BEGIN
 
 template<typename T> struct TIsIntegral
 	: TBoolValue<
-		TIsInteger<T>::Value ||
-		TIsCharacter<T>::Value
+		IsInteger_V<T> ||
+		IsCharacter_V<T>
 	>
 {};
 
@@ -25,8 +25,8 @@ template<typename T> struct TIsIntegral
 template<typename T> struct TIsArithmetic
 	: TBoolValue<
 		TIsIntegral<T>::Value ||
-		TIsFloating<T>::Value ||
-		TIsBool<T>::Value
+		IsFloating_V<T> ||
+		IsBool_V<T>
 	>
 {};
 
@@ -36,8 +36,8 @@ template<typename T> struct TIsArithmetic
 
 template<typename T> struct TIsFundamental
 	: TBoolValue<
-		TIsVoid<T>::Value ||
-		TIsNullptr<T>::Value ||
+		IsVoid_V<T> ||
+		IsNullptr_V<T> ||
 		TIsArithmetic<T>::Value
 	>
 {};
@@ -57,10 +57,10 @@ template<typename T> struct TIsCompound
 template<typename T> struct TIsScalar
 	: TBoolValue<
 		TIsArithmetic<T>::Value ||
-		TIsEnum<T>::Value ||
-		TIsPointer<T>::Value ||
-		TIsMemberPointer<T>::Value ||
-		TIsNullptr<T>::Value
+		IsEnum_V<T> ||
+		IsPointer_V<T> ||
+		IsMemberPointer_V<T> ||
+		IsNullptr_V<T>
 	>
 {};
 

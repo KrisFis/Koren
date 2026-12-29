@@ -6,7 +6,7 @@
 template<typename CharType>
 constexpr CharType TCharOps<CharType>::MaxCodePoint() noexcept
 {
-	if constexpr (TIsSame<CharType, achar>::Value) return (CharType)0x7f;
+	if constexpr (IsSame_V<CharType, achar>) return (CharType)0x7f;
 	else
 	{
 		static_assert(TIsCharacterFixedWidth<CharType>::Value, "Unsupported character type");
@@ -18,7 +18,7 @@ constexpr CharType TCharOps<CharType>::MaxCodePoint() noexcept
 template<typename CharType>
 KOR_FORCEINLINE constexpr bool TCharOps<CharType>::IsAscii(CharType c) noexcept
 {
-	if constexpr (TIsSame<CharType, achar>::Value) return true;
+	if constexpr (IsSame_V<CharType, achar>) return true;
 	else return uint32(UCharType(c)) <= uint32((CharType)0x7f);
 }
 

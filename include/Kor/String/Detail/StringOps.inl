@@ -115,7 +115,7 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::CountWhitespaces(const CharType* str
 template<typename CharType>
 KOR_INLINE bool TStringOps<CharType>::IsAscii(const CharType* str) noexcept
 {
-	if constexpr (!TIsSame<CharType, achar>::Value)
+	if constexpr (!IsSame_V<CharType, achar>)
 	{
 		while(*str)
 		{
@@ -129,7 +129,7 @@ KOR_INLINE bool TStringOps<CharType>::IsAscii(const CharType* str) noexcept
 template<typename CharType>
 KOR_INLINE bool TStringOps<CharType>::IsAscii(const CharType* str, int32 strLen) noexcept
 {
-	if constexpr (!TIsSame<CharType, achar>::Value)
+	if constexpr (!IsSame_V<CharType, achar>)
 	{
 		while(strLen-- > 0)
 		{
@@ -710,11 +710,11 @@ template<typename CharType>
 template<typename... ArgT>
 KOR_FORCEINLINE int32 TStringOps<CharType>::Format(CharType* str, const CharType* fmt, int32 maxLen, const ArgT&... args) noexcept
 {
-	if constexpr (TIsSame<CharType, achar>::Value || TIsSame<CharType, char8>::Value)
+	if constexpr (IsSame_V<CharType, achar> || IsSame_V<CharType, char8>)
 	{
 		return SPlatformAnsiStringOps::Snprintf(reinterpret_cast<achar*>(str), reinterpret_cast<const achar*>(fmt), maxLen, args...);
 	}
-	else if constexpr (TIsSame<CharType, wchar>::Value)
+	else if constexpr (IsSame_V<CharType, wchar>)
 	{
 		return SPlatformWideStringOps::Snprintf(str, fmt, maxLen, args...);
 	}
@@ -822,7 +822,7 @@ template<typename CharType>
 template<typename ToCharType>
 KOR_INLINE int32 TStringOps<CharType>::ConvertedLength(const CharType* str, int32 strLen) noexcept
 {
-	static_assert(TIsCharacter<ToCharType>::Value, "Destination Character Type is not a character type");
+	static_assert(IsCharacter_V<ToCharType>, "Destination Character Type is not a character type");
 
 	if (strLen <= 0) [[ unlikely ]] return KOR_INDEX_NONE;
 
@@ -889,7 +889,7 @@ template<typename CharType>
 template<typename ToCharType>
 KOR_INLINE int32 TStringOps<CharType>::Convert(ToCharType* dest, const CharType* src, int32 srcLen) noexcept
 {
-	static_assert(TIsCharacter<ToCharType>::Value, "Destination Character Type is not a character type");
+	static_assert(IsCharacter_V<ToCharType>, "Destination Character Type is not a character type");
 
 	using ToCharConstant = TCharConstant<ToCharType>;
 	using ToCharOps = TCharOps<ToCharType>;
@@ -1105,12 +1105,12 @@ KOR_FORCEINLINE int32 TStringOps<CharType>::FromUInt(CharType* str, uint64 value
 template<typename CharType>
 KOR_FORCEINLINE double TStringOps<CharType>::ToFloat(const CharType* str) noexcept
 {
-	if constexpr (TIsSame<CharType, achar>::Value || TIsSame<CharType, char8>::Value)
+	if constexpr (IsSame_V<CharType, achar> || IsSame_V<CharType, char8>)
 	{
 		const achar* end = nullptr;
 		return SPlatformAnsiStringOps::Strtod(reinterpret_cast<const achar*>(str), &end);
 	}
-	else if constexpr (TIsSame<CharType, wchar>::Value)
+	else if constexpr (IsSame_V<CharType, wchar>)
 	{
 		const wchar* end = nullptr;
 		return SPlatformWideStringOps::Strtod(str, &end);
@@ -1127,14 +1127,14 @@ KOR_FORCEINLINE double TStringOps<CharType>::ToFloat(const CharType* str, int32&
 {
 	// IMPLEMENT PlatformStringOps
 
-	if constexpr (TIsSame<CharType, achar>::Value || TIsSame<CharType, char8>::Value)
+	if constexpr (IsSame_V<CharType, achar> || IsSame_V<CharType, char8>)
 	{
 		achar* end = nullptr;
 		const double result = SPlatformAnsiStringOps::Strtod(str, &end);
 		outLen = KOR_PTR_TYPED_DIFF(int32, end, str);
 		return result;
 	}
-	else if constexpr (TIsSame<CharType, wchar>::Value)
+	else if constexpr (IsSame_V<CharType, wchar>)
 	{
 		wchar* end = nullptr;
 		const double result = SPlatformWideStringOps::Strtod(str, &end);
@@ -1152,14 +1152,14 @@ template<typename CharType>
 template<EFloatFormat Format>
 KOR_FORCEINLINE int32 TStringOps<CharType>::FromFloat(CharType* str, double value, int32 maxLen, int32 precision) noexcept
 {
-	if constexpr (TIsSame<CharType, achar>::Value || TIsSame<CharType, char8>::Value)
+	if constexpr (IsSame_V<CharType, achar> || IsSame_V<CharType, char8>)
 	{
 		const achar* fmtStr =
 			Format == EFloatFormat::Fixed		? KOR_TEXT_ANSI("%.*f") :
 			Format == EFloatFormat::Scientific	? KOR_TEXT_ANSI("%.*e") : KOR_TEXT_ANSI("%.*g");
 		return SPlatformAnsiStringOps::Snprintf(reinterpret_cast<achar*>(str), fmtStr, maxLen, precision, value);
 	}
-	else if constexpr (TIsSame<CharType, wchar>::Value)
+	else if constexpr (IsSame_V<CharType, wchar>)
 	{
 		const wchar* fmtStr =
 			Format == EFloatFormat::Fixed		? KOR_TEXT_WIDE("%.*f") :

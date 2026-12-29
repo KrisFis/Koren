@@ -19,7 +19,7 @@ namespace Detail
 
 	// Pointer and HAS valid method
 	template<typename T>
-	struct TValidProvider<T, typename TEnableIf<TIsPointer<T>::Value && THasIsInstanceValidMethod<T>::Value>::Type>
+	struct TValidProvider<T, typename TEnableIf<IsPointer_V<T> && THasIsInstanceValidMethod<T>::Value>::Type>
 	{
 		KOR_FORCEINLINE static constexpr bool Validate(T Object)
 		{
@@ -29,7 +29,7 @@ namespace Detail
 
 	// Pointer, no member IsValid(), no global IsValid(obj) - falls back to null check
 	template<typename T>
-	struct TValidProvider<T, typename TEnableIf<TIsPointer<T>::Value && !THasIsInstanceValidMethod<T>::Value && !THasGlobalIsValid<T>::Value>::Type>
+	struct TValidProvider<T, typename TEnableIf<IsPointer_V<T> && !THasIsInstanceValidMethod<T>::Value && !THasGlobalIsValid<T>::Value>::Type>
 	{
 		KOR_FORCEINLINE static constexpr bool Validate(T Object)
 		{
@@ -39,7 +39,7 @@ namespace Detail
 
 	// Reference and HAS valid method
 	template<typename T>
-	struct TValidProvider<T, typename TEnableIf<TIsReference<T>::Value && THasIsInstanceValidMethod<T>::Value>::Type>
+	struct TValidProvider<T, typename TEnableIf<IsReference_V<T> && THasIsInstanceValidMethod<T>::Value>::Type>
 	{
 		KOR_FORCEINLINE static constexpr bool Validate(T Object)
 		{
@@ -49,7 +49,7 @@ namespace Detail
 
 	// Pointer, no member IsValid(), but has global IsValid(obj)
 	template<typename T>
-	struct TValidProvider<T, typename TEnableIf<TIsPointer<T>::Value && !THasIsInstanceValidMethod<T>::Value && THasGlobalIsValid<T>::Value>::Type>
+	struct TValidProvider<T, typename TEnableIf<IsPointer_V<T> && !THasIsInstanceValidMethod<T>::Value && THasGlobalIsValid<T>::Value>::Type>
 	{
 		KOR_FORCEINLINE static constexpr bool Validate(T Object)
 		{
@@ -59,7 +59,7 @@ namespace Detail
 
 	// Reference, no member IsValid(), but has global IsValid(obj)
 	template<typename T>
-	struct TValidProvider<T, typename TEnableIf<TIsReference<T>::Value && !THasIsInstanceValidMethod<T>::Value && THasGlobalIsValid<T>::Value>::Type>
+	struct TValidProvider<T, typename TEnableIf<IsReference_V<T> && !THasIsInstanceValidMethod<T>::Value && THasGlobalIsValid<T>::Value>::Type>
 	{
 		KOR_FORCEINLINE static constexpr bool Validate(T Object)
 		{
@@ -75,7 +75,7 @@ namespace Detail
 
 	public:
 		typedef typename TChoose<
-			TIsPointer<ClearType>::Value,
+			IsPointer_V<ClearType>,
 			typename TTypeVariants<ClearType>::ConstPointer,
 			typename TTypeVariants<ClearType>::ConstReference
 		>::Type DesiredType;

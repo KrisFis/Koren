@@ -85,8 +85,16 @@ template<typename R> struct TEnableIf<false, R> {};
 // [Is Same]
 // * Checks whether specified types are the same
 
-template<typename T, typename R> struct TIsSame : TFalseValue {};
-template<typename T> struct TIsSame<T, T> : TTrueValue {};
+#if KOR_HAS_BUILTIN(__is_same)
+template<typename T, typename R>
+inline constexpr bool IsSame_V = __is_same(T, R);
+#else
+template<typename T, typename R> inline constexpr bool IsSame_V = false;
+template<typename T> inline constexpr bool IsSame_V<T, T> = true;
+#endif
+
+template<typename T, typename R>
+struct TIsSame : TBoolValue<IsSame_V<T, R>> {};
 
 // [Conditional\Choose]
 // * Chooses between two different types based on a value

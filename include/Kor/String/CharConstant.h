@@ -17,7 +17,7 @@ KOR_NAMESPACE_BEGIN
 template <typename CharType>
 struct TCharConstant
 {
-	static_assert(TIsCharacter<CharType>::Value, "CharType must be a character");
+	static_assert(IsCharacter_V<CharType>, "CharType must be a character");
 
 	// Control
 	// -------------------------------------------------------------------------
@@ -35,7 +35,7 @@ struct TCharConstant
 	// -------------------------------------------------------------------------
 
 	// U+FFFD for wide types, '?' for narrow (ANSI cannot represent U+FFFD)
-	static constexpr CharType Bogus = TIsSame<CharType, achar>::Value
+	static constexpr CharType Bogus = IsSame_V<CharType, achar>
 		? (CharType)0x3F
 		: (CharType)0xFFFD;
 

@@ -7,7 +7,7 @@ namespace Detail
 {
 	// Floating-point inputs keep their precision. Other inputs use double.
 	template<typename T>
-	using TMathArgument = typename TChoose<TIsFloating<T>::Value, T, double>::Type;
+	using TMathArgument = typename TChoose<IsFloating_V<T>, T, double>::Type;
 
 	enum class EBitCountDir : uint8 { Leading = 0, Trailing };
 
@@ -113,14 +113,14 @@ KOR_FORCEINLINE constexpr T SMathOps::Map(T value, T lowA, T highA, T lowB, T hi
 template<typename T>
 KOR_INLINE constexpr T SMathOps::Floor(T value) noexcept
 {
-	if constexpr (TIsInteger<T>::Value) return value;
+	if constexpr (IsInteger_V<T>) return value;
 	else return SPlatformMathOps::Floor(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
 KOR_INLINE constexpr T SMathOps::Ceil(T value) noexcept
 {
-	if constexpr (TIsInteger<T>::Value) return value;
+	if constexpr (IsInteger_V<T>) return value;
 	else return SPlatformMathOps::Ceil(static_cast<Detail::TMathArgument<T>>(value));
 }
 
