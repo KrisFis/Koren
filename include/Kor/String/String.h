@@ -586,6 +586,7 @@ template<typename T> struct TIsTStringView : TFalseValue {};
 template<typename CharT> struct TIsTStringView<TStringView<CharT>> : TTrueValue {};
 
 #include "Kor/String/Detail/String.inl"
+#include "Kor/String/Detail/StringView.inl"
 
 // Convenience typedef for platform char
 using SStringView = TStringView<tchar>;
