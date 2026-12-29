@@ -21,7 +21,9 @@
 // Container
 #include "Kor/Container/Array.h"
 #include "Kor/Container/ArrayView.h"
+#include "Kor/Container/BitArray.h"
 #include "Kor/Container/ContainerTraits.h"
+#include "Kor/Container/Iterator.h"
 #include "Kor/Container/Queue.h"
 
 // IO
@@ -34,6 +36,8 @@
 #include "Kor/Memory/Allocator.h"
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
+#include "Kor/Memory/BitIterator.h"
+#include "Kor/Memory/BitReference.h"
 #include "Kor/Memory/Bytes.h"
 #include "Kor/Memory/FixedAllocator.h"
 #include "Kor/Memory/MemoryOps.h"

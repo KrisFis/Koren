@@ -63,3 +63,10 @@
 
 #define KOR_OPTIMIZATIONS_DISABLE() KOR_DO_PRAGMA( optimize("", off) )
 #define KOR_OPTIMIZATIONS_RESET() KOR_DO_PRAGMA( optimize("", on) )
+
+// Utility
+// -------------------------------------------------------------------------
+
+// Consteval helper check. Pre-cpp23 consteval
+// if (KOR_IS_CONSTANT_EVALUATED) { /* consteval only logic */ }
+#define KOR_IS_CONSTANT_EVALUATED() __builtin_is_constant_evaluated()

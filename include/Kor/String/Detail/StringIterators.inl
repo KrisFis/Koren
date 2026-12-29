@@ -4,7 +4,7 @@
 #pragma once // silence tooling
 
 template<typename CharT>
-KOR_FORCEINLINE typename TStringView<CharT>::IteratorType TStringView<CharT>::begin() const noexcept
+KOR_FORCEINLINE constexpr typename TStringView<CharT>::IteratorType TStringView<CharT>::begin() const noexcept
 {
 	return _data.begin();
 }
@@ -22,7 +22,7 @@ KOR_FORCEINLINE typename TString<CharT>::ConstIteratorType TString<CharT>::begin
 }
 
 template<typename CharT>
-KOR_FORCEINLINE typename TStringView<CharT>::IteratorType TStringView<CharT>::end() const noexcept
+KOR_FORCEINLINE constexpr typename TStringView<CharT>::IteratorType TStringView<CharT>::end() const noexcept
 {
 	return *_data + (_data.GetNum() - 1);
 }

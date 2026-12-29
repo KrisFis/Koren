@@ -47,7 +47,7 @@ struct TStdoutArchive : public TArrayArchive<tchar, AllocatorT>
 			const auto& data = Super::GetData();
 			if (!data.IsEmpty())
 			{
-				SIOOps::WriteToFile(FileNo, data.GetData(), data.GetNum());
+				SIOOps::WriteToFile(FileNo, data.GetData(), Super::GetTotalBytes());
 			}
 		}
 
@@ -64,27 +64,25 @@ struct TStdoutArchive : public TArrayArchive<tchar, AllocatorT>
 		if (!ptr || size < Super::ELEMENT_SIZE) return 0;
 		else if (!Super::AllowsWrite()) return 0;
 
-		const tchar* buffer = (tchar*)ptr;
-		SizeType length = size;
+		const tchar* buffer = (const tchar*)ptr;
+		const SizeType length = size / Super::ELEMENT_SIZE; // in characters
 
 		SizeType totalWrittenBytes = 0;
+		SizeType lineStart = 0;
 		for (SizeType i = 0; i < length; ++i)
 		{
-			if (buffer[i] == KTEXT('\n') || buffer[i] == KTEXT('\r'))
+			if ((buffer[i] == KTEXT('\n')) | (buffer[i] == KTEXT('\r')))
 			{
-				totalWrittenBytes += Super::WriteBytes(buffer, i + 1);
-
-				buffer += i + 1;
-				length -= i + 1;
-				i = 0;
+				totalWrittenBytes += Super::WriteBytes(buffer + lineStart, (i + 1 - lineStart) * Super::ELEMENT_SIZE);
+				lineStart = i + 1;
 
 				Flush();
 			}
 		}
 
-		if (length > 0)
+		if (lineStart < length)
 		{
-			totalWrittenBytes += Super::WriteBytes(buffer, length);
+			totalWrittenBytes += Super::WriteBytes(buffer + lineStart, (length - lineStart) * Super::ELEMENT_SIZE);
 		}
 
 		return totalWrittenBytes;

@@ -5,8 +5,9 @@
 
 #include "Kor/Container/Minimal.h"
 
+#include "Kor/Container/Algo.h"
 #include "Kor/Container/ArrayView.h"
-#include "Kor/Container/ContainerTraits.h"
+#include "Kor/Container/Detail/ArrayStorage.h"
 
 #include "Kor/Math/MathOps.h"
 
@@ -20,37 +21,36 @@
 
 KOR_NAMESPACE_BEGIN
 
-// Forward declare for private array friend
-namespace Detail::Array { template<typename T> struct TFriend; }
-
 // [ TArray ]
 // A dynamically-sized, heap-allocated array container.
 // * ElementType must be non-void and pure (non-reference, non-cv)
-// * AllocatorFamilyType must expose a signed SizeType
-// * Ownership is exclusive; copying performs a deep copy, moving transfers ownership
 //
 // Example:
 //   TArray<int32> values = { 1, 2, 3 };
 //   values.Add(4);
 //
 // TODO: Support generic containers via constructor/comparison operators
+// NOTE: Might be worth to include "extract_if/drain" pattern
 //
 template<typename ElementT, typename AllocatorFamilyT>
 class TArray
 {
+	using AllocatorFamilyTraits = TAllocatorFamilyTraits<AllocatorFamilyT>;
+
+	static_assert(!TIsVoid<ElementT>::Value && TIsClean<ElementT>::Value,
+		"ElementType must be non-void clean type (no qualifiers)"
+	);
+
+	static_assert(TIsSigned<typename AllocatorFamilyTraits::SizeType>::Value,
+		"Allocator SizeType must be signed"
+	);
+
 public:
-	static_assert(!TIsVoid<ElementT>::Value, "ElementType must be non-void type");
-	static_assert(TIsClean<ElementT>::Value, "ElementType must be a clean type (no qualifiers)");
-
 	using ElementType = ElementT;
-
 	using AllocatorFamilyType = AllocatorFamilyT;
-	using AllocatorFamilyTraits = TAllocatorFamilyTraits<AllocatorFamilyType>;
-
-	using AllocatorType = AllocatorFamilyTraits::template TypedAllocator<ElementType>::Type;
-	using AllocatorTraits = TAllocatorTraits<AllocatorType>;
 
 	using SizeType = typename AllocatorFamilyTraits::SizeType;
+	using AllocatorType = AllocatorFamilyTraits::template TypedAllocator<ElementType>::Type;
 
 	using ILType = std::initializer_list<ElementType>;
 
@@ -74,7 +74,7 @@ public:
 
 	// Steals buffer/Num/capacity from `other`.
 	// * `other` is left empty (Data=nullptr, Num=0, Max=0).
-	constexpr TArray(TArray&& other) noexcept;
+	TArray(TArray&& other) noexcept;
 
 	// Deep copy from an initializer list. `{}` is valid and yields an empty array.
 	TArray(const ILType& list) noexcept;
@@ -169,7 +169,6 @@ public:
 	bool IsEmpty() const noexcept;
 
 	// True if idx is in [0, GetNum()).
-	// * Never asserts; the standard guard to use before operator[]/Insert/RemoveAt.
 	bool IsValidIndex(SizeType idx) const noexcept;
 
 	// View
@@ -189,22 +188,18 @@ public:
 	TArrayView<ElementType, SizeType> RightView(SizeType num) noexcept;
 	TConstArrayView<ElementType, SizeType> RightView(SizeType num) const noexcept;
 
-	// Get
+	// GetAt/SetAt
 	// Safe, non-crashing access; unlike operator[] these never read out of bounds.
 	// -------------------------------------------------------------------------
 
-	// Requires 0 <= idx < GetNum() to read a real element.
-	// * Asserts on a bad index; release builds return nullptr instead.
+	// Gets value at specific index, null otherwise
 	ElementType* GetAt(SizeType idx) noexcept;
 	const ElementType* GetAt(SizeType idx) const noexcept;
 
-	// Pointer to the first element, or null if empty. Never asserts.
-	ElementType* GetFirst() noexcept;
-	const ElementType* GetFirst() const noexcept;
-
-	// Pointer to the last element, or null if empty. Never asserts.
-	ElementType* GetLast() noexcept;
-	const ElementType* GetLast() const noexcept;
+	// Sets/Replaces value at specific index
+	// * No-op if idx not valid
+	bool SetAt(SizeType idx, const ElementType& val) noexcept;
+	bool SetAt(SizeType idx, ElementType&& val) noexcept;
 
 	// Reserve / ReserveExact / SetNum / Reset
 	// -------------------------------------------------------------------------
@@ -235,7 +230,7 @@ public:
 	// Destroys all elements. Num becomes 0, capacity is unchanged.
 	void Reset() noexcept;
 
-	// Destroys all elements, then reserves `num` slots (default 0).
+	// Destroys all elements, then reserves `num` slots.
 	void Empty(SizeType num = 0) noexcept;
 
 	// Add
@@ -243,11 +238,11 @@ public:
 	// * _GetRef variants behave the same but return a reference instead of an index.
 	// -------------------------------------------------------------------------
 
-	// Appends a copy of `val`. Returns its index.
-	SizeType Add(const ElementType& val) noexcept;
+	// Appends a copy of `val` `num` times. Returns the index of the first one added.
+	SizeType Add(const ElementType& val, SizeType num = 1) noexcept;
 	SizeType Add(ElementType&& val) noexcept;
 
-	ElementType& Add_GetRef(const ElementType& val) noexcept;
+	ElementType& Add_GetRef(const ElementType& val, SizeType num = 1) noexcept;
 	ElementType& Add_GetRef(ElementType&& val) noexcept;
 
 	// Appends `val` only if no equal element already exists (requires operator==).
@@ -260,18 +255,18 @@ public:
 
 	// Appends `num` default-constructed elements. Returns the index of the first one added.
 	SizeType AddDefaulted(SizeType num = 1) noexcept;
-	ElementType& AddDefaulted_GetRef() noexcept;
+	ElementType& AddDefaulted_GetRef(SizeType num = 1) noexcept;
 
 	// Appends `num` zero-constructed elements. Returns the index of the first one added.
 	SizeType AddZeroed(SizeType num = 1) noexcept;
-	ElementType& AddZeroed_GetRef() noexcept;
+	ElementType& AddZeroed_GetRef(SizeType num = 1) noexcept;
 
 	// Appends `num` uninitialized elements. Returns the index of the first one added.
-	// * Caller must initialize each added element before reading it.
+	// * Caller should initialize each added element before reading it.
 	SizeType AddUninitialized(SizeType num = 1) noexcept;
-	ElementType& AddUninitialized_GetRef() noexcept;
+	ElementType& AddUninitialized_GetRef(SizeType num = 1) noexcept;
 
-	// Push/Pop aliases for stack-style usage; Push behaves like Add.
+	// Push alias for stack-style usage
 	void Push(const ElementType& val) noexcept;
 	void Push(ElementType&& val) noexcept;
 
@@ -312,42 +307,36 @@ public:
 	// Appends all elements from `list`.
 	SizeType Append(const ILType& list) noexcept;
 
-	// Appends `num` copies of `val`.
-	SizeType Append(const ElementType& val, SizeType num) noexcept;
-
 	// Appends `num` elements from `data`.
 	// * `data` may be null only if `num == 0`.
 	SizeType Append(const ElementType* data, SizeType num) noexcept;
 
 	// Remove
 	// Removes elements matching a value or predicate.
-	// * Remove* preserves order; RemoveSwap* uses swap-with-last and does not,
-	//   but is faster for large arrays.
-	// * *Single variants stop after the first match; the base variants remove all.
-	// * *ByFunc variants take a predicate instead of a value and are not
-	//   noexcept, since the functor may throw.
-	// * All variants return the number removed, and are no-ops on an empty
-	//   or non-matching array.
+	// * Remove* preserves order; RemoveSwap* uses swap-with-last and does not, but is faster for large arrays.
+	// ** Single variants stop after the first match; the base variants remove all.
+	// ** By variants take a predicate instead of a value and are not noexcept, since the pred may throw.
+	// * All variants return the number removed, and are no-ops on an empty or non-matching array.
 	// -------------------------------------------------------------------------
 
 	// Requires operator==. Optionally shrinks capacity afterward.
 	SizeType Remove(const ElementType& val) noexcept;
 	SizeType RemoveSingle(const ElementType& val) noexcept;
 
-	template<typename FunctorT>
-	SizeType RemoveByFunc(FunctorT&& func);
+	template<typename PredT>
+	SizeType RemoveBy(PredT&& pred);
 
-	template<typename FunctorT>
-	SizeType RemoveSingleByFunc(FunctorT&& func);
+	template<typename PredT>
+	SizeType RemoveSingleBy(PredT&& pred);
 
 	SizeType RemoveSwap(const ElementType& val) noexcept;
 	SizeType RemoveSwapSingle(const ElementType& val) noexcept;
 
-	template<typename FunctorT>
-	SizeType RemoveSwapByFunc(FunctorT&& func);
+	template<typename PredT>
+	SizeType RemoveSwapBy(PredT&& pred);
 
-	template<typename FunctorT>
-	SizeType RemoveSwapSingleByFunc(FunctorT&& func);
+	template<typename PredT>
+	SizeType RemoveSwapSingleBy(PredT&& pred);
 
 	// Removes `num` elements starting at `idx`, shifting later elements left.
 	// * Requires 0 <= idx, idx + num <= GetNum().
@@ -409,9 +398,9 @@ public:
 	template<typename KeyType>
 	SizeType FindIndex(const KeyType& key) const noexcept;
 
-	// Matches by predicate; not noexcept, since func may throw.
-	template<typename FunctorT>
-	SizeType FindIndexByFunc(FunctorT&& func) const;
+	// Matches by predicate; not noexcept, since pred may throw.
+	template<typename PredT>
+	SizeType FindIndexBy(PredT&& pred) const;
 
 	// Find Element
 	// Returns a pointer to the first match, or nullptr. Never asserts.
@@ -425,12 +414,12 @@ public:
 	template<typename KeyType>
 	const ElementType* Find(const KeyType& key) const noexcept;
 
-	// Matches by predicate; not noexcept, since func may throw.
-	template<typename FunctorT>
-	ElementType* FindByFunc(FunctorT&& func);
+	// Matches by predicate; not noexcept, since pred may throw.
+	template<typename PredT>
+	ElementType* FindBy(PredT&& pred);
 
-	template<typename FunctorT>
-	const ElementType* FindByFunc(FunctorT&& func) const;
+	template<typename PredT>
+	const ElementType* FindBy(PredT&& pred) const;
 
 	// Contains
 	// True if any element matches. Never asserts; false on an empty array.
@@ -440,9 +429,9 @@ public:
 	template<typename KeyType>
 	bool Contains(const KeyType& key) const noexcept;
 
-	// Matches by predicate; not noexcept, since func may throw.
-	template<typename FunctorT>
-	bool ContainsByFunc(FunctorT&& func) const;
+	// Matches by predicate; not noexcept, since pred may throw.
+	template<typename PredT>
+	bool ContainsBy(PredT&& pred) const;
 
 	// Iterators
 	// -------------------------------------------------------------------------
@@ -453,23 +442,8 @@ public:
 	ConstIteratorType end() const noexcept;
 
 private:
-	// Allocator instance for _data
-	AllocatorType _allocator;
-
-	// Allocated data
-	ElementType* _data;
-
-	// Number of initialized elements
-	SizeType _num;
-
-	// Number of reserved elements (size of _data buffer)
-	SizeType _reservedNum;
-
-	// Friend
-	// -------------------------------------------------------------------------
-
-	using SFriend = Detail::Array::TFriend<TArray>;
-	friend SFriend;
+	using StorageType = Detail::TArrayStorage<ElementType, AllocatorType>;
+	StorageType _storage;
 };
 
 #include "Kor/Container/Detail/Array.inl"

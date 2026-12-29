@@ -8,8 +8,12 @@
 #include "Kor/Math/MathOps.h"
 #include KOR_PLATFORM_HEADER_FROM(Kor/Core, Memory)
 
+#include "Kor/TypeTrait/Category.h"
+#include "Kor/TypeTrait/Composite.h"
 #include "Kor/TypeTrait/Construct.h"
 #include "Kor/TypeTrait/Pack.h"
+
+#include "Kor/Utility/Forward.h"
 
 KOR_NAMESPACE_BEGIN
 

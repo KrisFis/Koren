@@ -99,7 +99,7 @@ struct SArchive
 			const SizeType offsetBytes = GetBytesOffset();
 			const SizeType offsetElements = offsetBytes >= sizeof(T) ? offsetBytes / sizeof(T) : 0;
 
-			return GetOffset<T>() - offsetElements;
+			return GetTotal<T>() - offsetElements;
 		}
 	}
 
@@ -307,7 +307,7 @@ template<typename ContainerT>
 inline static typename TEnableIf<TIsContainer<ContainerT>::Value, SArchive&>::Type operator>>(SArchive& ar, ContainerT& container)
 {
 	using ContainerTT = TContainerTraits<ContainerT>;
-	container.Resize(ar.GetRemainingOffset<typename ContainerTT::ElementType>());
+	container.SetNum(ar.GetRemainingOffset<typename ContainerTT::ElementType>());
 
 	if constexpr (ContainerTT::InlineMemory)
 	{
@@ -332,8 +332,8 @@ static SArchive& operator<<(SArchive& ar, const int32 val)
 	}
 	else if (ar.IsString())
 	{
-		thread_local tchar buffer[SStringConstant::BufferSize_Int32];
-		if (SStringOps::FromInt(buffer, val, SStringConstant::BufferSize_Int32, 10))
+		thread_local tchar buffer[KOR_CHAR_BUFFER_SIZE_Int32];
+		if (SStringOps::FromInt(buffer, val, KOR_CHAR_BUFFER_SIZE_Int32, 10))
 		{
 			ar.Write(buffer, SStringOps::Length(buffer));
 		}
@@ -372,8 +372,8 @@ static SArchive& operator<<(SArchive& ar, const int64 val)
 	}
 	else if (ar.IsString())
 	{
-		thread_local tchar buffer[SStringConstant::BufferSize_Int64];
-		if (SStringOps::FromInt(buffer, val, SStringConstant::BufferSize_Int64, 10))
+		thread_local tchar buffer[KOR_CHAR_BUFFER_SIZE_Int64];
+		if (SStringOps::FromInt(buffer, val, KOR_CHAR_BUFFER_SIZE_Int64, 10))
 		{
 			ar.Write(buffer, SStringOps::Length(buffer));
 		}
@@ -412,8 +412,8 @@ static SArchive& operator<<(SArchive& ar, const double val)
 	}
 	else if (ar.IsString())
 	{
-		thread_local tchar buffer[SStringConstant::BufferSize_Double];
-		if (SStringOps::FromFloat(buffer, val, SStringConstant::BufferSize_Double, 4))
+		thread_local tchar buffer[KOR_CHAR_BUFFER_SIZE_Double];
+		if (SStringOps::FromFloat(buffer, val, KOR_CHAR_BUFFER_SIZE_Double, 4))
 		{
 			ar.Write(buffer, SStringOps::Length(buffer));
 		}
@@ -446,13 +446,13 @@ static SArchive& operator>>(SArchive& ar, double& val)
 
 KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, tchar val)
 {
-	ar.Read(&val, 1);
+	ar.Write(&val, 1);
 	return ar;
 }
 
 KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, tchar& val)
 {
-	ar.Write(&val, 1);
+	ar.Read(&val, 1);
 	return ar;
 }
 

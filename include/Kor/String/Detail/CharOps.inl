@@ -10,7 +10,8 @@ constexpr CharType TCharOps<CharType>::MaxCodePoint() noexcept
 	else
 	{
 		static_assert(TIsCharacterFixedWidth<CharType>::Value, "Unsupported character type");
-		return TLimits<CharType>::Max;
+		if constexpr (sizeof(CharType) >= 4) return (CharType)0x10FFFF; // last Unicode code point, type itself can hold more
+		else return TLimits<CharType>::Max;
 	}
 }
 

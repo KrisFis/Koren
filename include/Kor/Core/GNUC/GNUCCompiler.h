@@ -63,3 +63,10 @@
 
 #define KOR_LIKELY(x) __builtin_expect(!!(x), 1)
 #define KOR_UNLIKELY(x) __builtin_expect(!!(x), 0)
+
+// Utility
+// -------------------------------------------------------------------------
+
+// Consteval helper check. Pre-cpp23 consteval
+// if (KOR_IS_CONSTANT_EVALUATED) { /* consteval only logic */ }
+#define KOR_IS_CONSTANT_EVALUATED __builtin_is_constant_evaluated()

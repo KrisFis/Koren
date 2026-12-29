@@ -146,6 +146,7 @@ Optional methods and the `alignment` parameter can be omitted; `TAllocatorOps` f
 | Smart pointers  |          `TSharedPtr, TWeakPtr`          |    `shared_ptr, weak_ptr`     |
 | Dynamic array   |                 `TArray`                 |           `vector`            |
 | Dynamic string  |     `TString<wchar>, TString<char8>`     |     `wstring, u8string, `     |
+| Dynamic bitset   |                 `TBitArray`                 |           `vector<bool>`            |
 | FIFO container  |                 `TQueue`                 |            `queue`            |
 | Optional value  |               `TOptional`                |          `optional`           |
 | String view     | `TStringView<wchar>, TStringView<char8>` | `wstring_view, u8string_view` |
@@ -194,8 +195,6 @@ Each platform has its own folder, accessible via platform macros defined in `Kor
 | `KOR_PLATFORM_STRUCT(Name)`              | `S<Platform>Name`      | Structs                  |
 | `KOR_PLATFORM_CLASS(Name)`               | `C<Platform>Name`      | Classes                  |
 | `KOR_PLATFORM_TEMPLATE(Name)`            | `T<Platform>Name`      | Templates                |
-| `KOR_PLATFORM_NAMESPACE(Name)`           | `N<Platform>Name`      | Namespaces               |
-| `KOR_PLATFORM_FUNC(Name)`                | `F<Platform>Name`      | Free functions           |
 
 ---
 

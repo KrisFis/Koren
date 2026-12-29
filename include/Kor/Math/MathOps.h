@@ -4,108 +4,94 @@
 #pragma once
 
 #include "Kor/KorMinimal.h"
+#include "Kor/TypeTrait/Integer.h"
+
+#include KOR_PLATFORM_HEADER_FROM(Kor/Core, Math)
 
 #include <cmath>
 
-// Definitions
-// -------------------------------------------------------------------------
-
-// KOR_MATH_PI = 3.1415926535897932384626433832795
-#define KOR_MATH_PI 3.1415926535897932f
-
-#define KOR_MATH_TINY_NUMBER 1.e-8f
-#define KOR_MATH_SMALL_NUMBER 1.e-4f
-
-// Types
-// -------------------------------------------------------------------------
-
 KOR_NAMESPACE_BEGIN
 
+// Platform typedefs
+using SPlatformMathOps = KOR_PLATFORM_STRUCT(MathOps);
+
+// [SMathOps]
+// - Stateless scalar and bit math helpers.
+// - Bit operations accept unsigned types only.
 struct SMathOps
 {
-	template <typename T>
-	KOR_FORCEINLINE static constexpr bool IsPowerOfTwo(T Value) noexcept { return ((Value & (Value - 1)) == (T)0); }
+	// Predicates
+	// * Requires min <= max; a NaN value is never within.
+	// -------------------------------------------------------------------------
 
-	template <typename T>
-	KOR_FORCEINLINE static constexpr bool IsWithin(T Value, T Min, T Max) noexcept { return !(Value > Max || Value < Min); }
+	// Integers only; false for 0 and negatives.
+	template<typename T> static constexpr bool IsPowerOfTwo(T value) noexcept;
 
-	template <typename T>
-	KOR_FORCEINLINE static constexpr bool IsWithinExclusive(T Value, T Min, T Max) noexcept { return Value < Max && Value > Min; }
+	// Includes both bounds
+	template<typename T> static constexpr bool IsWithin(T value, T min, T max) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static constexpr T Min(T ValueA, T ValueB) noexcept { return ValueA > ValueB ? ValueB : ValueA; }
+	// Includes neither bounds
+	template<typename T> static constexpr bool IsWithinExclusive(T value, T min, T max) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static constexpr T Max(T ValueA, T ValueB) noexcept { return ValueA > ValueB ? ValueA : ValueB; }
+	// Ranges
+	// -------------------------------------------------------------------------
 
-	template<typename T>
-	KOR_FORCEINLINE static constexpr T Clamp(T Value, T Min, T Max) noexcept { return Value > Max ? Max : (Min > Value ? Min : Value); }
+	template<typename T> static constexpr T Min(T valueA, T valueB) noexcept;
+	template<typename T> static constexpr T Max(T valueA, T valueB) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static constexpr T Abs(T Value) noexcept { return Value >= (T)0 ? Value : -Value; }
+	// Requires min <= max.
+	template<typename T> static constexpr T Clamp(T value, T min, T max) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static constexpr T Lerp(T Value, T Low, T High) noexcept { return (1 - Value) * Low + Value * High; }
+	// The most negative signed value overflows.
+	template<typename T> static constexpr T Abs(T value) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static constexpr T Map(T Value, T LowA, T HighA, T LowB, T HighB) noexcept { return Lerp((Value - LowA) / (HighA - LowA), LowB, HighB); }
+	// Interpolation
+	// * Intended for floating-point types; unclamped (extrapolates).
+	// -------------------------------------------------------------------------
 
-	template<typename T>
-	KOR_FORCEINLINE static T Floor(T Value) noexcept { return floor(Value); }
+	// Alpha 0 yields low, 1 yields high.
+	template<typename T> static constexpr T Lerp(T alpha, T low, T high) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static T Ceil(T Value) noexcept { return ceil(Value); }
+	// Remaps value from [lowA, highA] to [lowB, highB]; requires lowA != highA.
+	template<typename T> static constexpr T Map(T value, T lowA, T highA, T lowB, T highB) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static T Pow(T Value, T Exponent) noexcept { return pow(Value, Exponent); }
+	// CRT wrappers
+	// * Runtime only; domain errors follow the CRT (NaN / infinity).
+	// -------------------------------------------------------------------------
 
-	template<typename T>
-	KOR_FORCEINLINE static T Sqrt(T Value) noexcept { return sqrt(Value); }
+	template<typename T> static T Floor(T value) noexcept;
+	template<typename T> static T Ceil(T value) noexcept;
+	template<typename T> static T Pow(T value, T exp) noexcept;
+	template<typename T> static T Sqrt(T value) noexcept;
+	template<typename T> static T LogE(T value) noexcept;
+	template<typename T> static T Log2(T value) noexcept;
+	template<typename T> static T LogX(T base, T value) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static T LogE(T Value) noexcept { return log(Value); }
+	// Bit scans
+	// * Counts are relative to the width of the argument type.
+	// * A zero input yields the full width.
+	// * Leading: count from the most significant bit.
+	// * Trailing: count from the least significant bit.
+	// -------------------------------------------------------------------------
 
-	template<typename T>
-	KOR_FORCEINLINE static T Log2(T Value) noexcept { return log2(Value); }
+	template<typename T> static constexpr uint32 CountLeadingZeros(T value) noexcept;
+	template<typename T> static constexpr uint32 CountTrailingZeros(T value) noexcept;
 
-	template<typename T>
-	KOR_FORCEINLINE static T LogX(T Base, T Value) noexcept { return LogE(Value) / LogE(Base); }
+	// Base-2 rounding
+	// * Logs of 0 yield 0.
+	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE static constexpr uint32 CountLeadingZeros(uint32 Value) noexcept { return (Value == 0) ? 32 : (31 - FloorLog2(Value)); }
-	KOR_FORCEINLINE static constexpr uint64 CountLeadingZeros(uint64 Value) noexcept { return (Value == 0) ? 64 : (63 - FloorLog2(Value)); }
+	template<typename T> static constexpr uint32 FloorLog2(T value) noexcept;
+	template<typename T> static constexpr uint32 CeilLog2(T value) noexcept;
 
-	KOR_FORCEINLINE static constexpr uint32 CeilToPowerOfTwo(uint32 Value) noexcept { return (uint32)1 << CeilLog2(Value); }
-	KOR_FORCEINLINE static constexpr uint32 CeilLog2(uint32 Value) noexcept { return (32 - CountLeadingZeros(Value - 1)) & (~(((int32)(CountLeadingZeros(Value) << 26)) >> 31)); }
+	// * CeilToPowerOfTwo(0) yields 1
+	// * Requires value <= highest power of two in T.
+	template<typename T> static constexpr T CeilToPowerOfTwo(T value) noexcept;
 
-	KOR_FORCEINLINE static constexpr uint32 CeilToPowerOfTwo(uint64 Value) noexcept { return (uint64)1 << CeilLog2(Value); }
-	KOR_FORCEINLINE static constexpr uint64 CeilLog2(uint64 Value) noexcept { return (64 - CountLeadingZeros(Value - 1)) & (~(((int64)(CountLeadingZeros(Value) << 57)) >> 63)); }
-
-	// see http://codinggorilla.domemtech.com/?p=81 or http://en.wikipedia.org/wiki/Binary_logarithm
-	KOR_FORCEINLINE static constexpr uint32 FloorToPowerOfTwo(uint32 Value) noexcept { return (uint32)1 << FloorLog2(Value); }
-	static constexpr uint32 FloorLog2(uint32 Value) noexcept
-	{
-		uint32 pos = 0;
-		if (Value >= 1 << 16) { Value >>= 16; pos += 16; }
-		if (Value >= 1 << 8) { Value >>= 8; pos += 8; }
-		if (Value >= 1 << 4) { Value >>= 4; pos += 4; }
-		if (Value >= 1 << 2) { Value >>= 2; pos += 2; }
-		if (Value >= 1 << 1) { pos += 1; }
-		return (Value == 0) ? 0 : pos;
-	}
-
-	// see http://codinggorilla.domemtech.com/?p=81 or http://en.wikipedia.org/wiki/Binary_logarithm
-	KOR_FORCEINLINE static constexpr uint64 FloorToPowerOfTwo(uint64 Value) noexcept { return (uint64)1 << FloorLog2(Value); }
-	static constexpr uint64 FloorLog2(uint64 Value) noexcept
-	{
-		uint64 pos = 0;
-		if (Value >= 1ull << 32) { Value >>= 32; pos += 32; }
-		if (Value >= 1ull << 16) { Value >>= 16; pos += 16; }
-		if (Value >= 1ull << 8) { Value >>= 8; pos += 8; }
-		if (Value >= 1ull << 4) { Value >>= 4; pos += 4; }
-		if (Value >= 1ull << 2) { Value >>= 2; pos += 2; }
-		if (Value >= 1ull << 1) { pos += 1; }
-		return (Value == 0) ? 0 : pos;
-	}
+	// * FloorToPowerOfTwo(0) yields 0.
+	template<typename T> static constexpr T FloorToPowerOfTwo(T value) noexcept;
 };
+
+#include "Kor/Math/Detail/MathOps.inl"
 
 KOR_NAMESPACE_END

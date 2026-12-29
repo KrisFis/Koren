@@ -33,14 +33,16 @@ namespace Detail
 	// * Lets Invoke's member-pointer overloads accept objects and pointers uniformly.
 	template<typename BaseT, typename TargetT>
 	constexpr auto DereferenceIfNotRelated(TargetT&& target)
-		-> TEnableIf<TIsBaseOf<BaseT, typename TRemoveReference<TargetT>::Type>::Value, TargetT&&>::Type
+		noexcept
+		-> typename TEnableIf<TIsBaseOf<BaseT, typename TRemoveReference<TargetT>::Type>::Value, TargetT&&>::Type
 	{
 		return Forward<TargetT>(target);
 	}
 
 	template<typename BaseT, typename TargetT>
 	constexpr auto DereferenceIfNotRelated(TargetT&& target)
-		-> TEnableIf<!TIsBaseOf<BaseT, typename TRemoveReference<TargetT>::Type>::Value, decltype(*Forward<TargetT>(target))>::Type
+		KOR_NOEXCEPT_EXPR(*Forward<TargetT>(target))
+		-> typename TEnableIf<!TIsBaseOf<BaseT, typename TRemoveReference<TargetT>::Type>::Value, decltype(*Forward<TargetT>(target))>::Type
 	{
 		return *Forward<TargetT>(target);
 	}
@@ -52,14 +54,14 @@ namespace Detail
 //   you can't take their address without a target type to resolve against - this
 //   defers name lookup until the call, using the real argument types.
 #define KOR_LIFT(FuncName) \
-	[](auto&&... args) -> decltype(auto) { return FuncName((decltype(args)&&)args...); }
+	[](auto&&... args) KOR_NOEXCEPT_EXPR(FuncName((decltype(args)&&)args...)) -> decltype(auto) { return FuncName((decltype(args)&&)args...); }
 
 // [ LIFT_MEMBER ]
 // * Wraps a named member function of `Class` into a callable taking the object as its
 //   first argument, so overloaded/defaulted member functions can be passed like KOR_LIFT.
 // * Accepts either an object or a (possibly smart) pointer to `Class` as the first argument.
 #define KOR_LIFT_MEMBER(Class, FuncName) \
-	[](auto&& obj, auto&&... args) -> decltype(auto) \
+	[](auto&& obj, auto&&... args) KOR_NOEXCEPT_EXPR(Detail::DereferenceIfNotRelated<Class>((decltype(obj)&&)obj).FuncName((decltype(args)&&)args...)) -> decltype(auto) \
 	{ \
 		return Detail::DereferenceIfNotRelated<Class>((decltype(obj)&&)obj).FuncName((decltype(args)&&)args...); \
 	}
@@ -96,17 +98,11 @@ namespace Detail
 
 template<typename FunctorT, typename... ArgsT>
 KOR_FORCEINLINE constexpr auto Invoke(FunctorT&& func, ArgsT&&... args)
-	-> decltype(Forward<FunctorT>(func)(Forward<ArgsT>(args)...))
-{
-	return Forward<FunctorT>(func)(Forward<ArgsT>(args)...);
-}
+	KOR_NOEXCEPT_EXPR_RET_BODY(Forward<FunctorT>(func)(Forward<ArgsT>(args)...))
 
 template<typename RetT, typename BaseT, typename TargetT>
 KOR_FORCEINLINE constexpr auto Invoke(RetT BaseT::*memFunc, TargetT&& target)
-	-> decltype(Detail::DereferenceIfNotRelated<BaseT>(Forward<TargetT>(target)).*memFunc)
-{
-	return Detail::DereferenceIfNotRelated<BaseT>(Forward<TargetT>(target)).*memFunc;
-}
+	KOR_NOEXCEPT_EXPR_RET_BODY(Detail::DereferenceIfNotRelated<BaseT>(Forward<TargetT>(target)).*memFunc)
 
 template<
 	typename MemberFunctorT,
@@ -115,10 +111,7 @@ template<
 	typename BaseT = typename TMemberPointerBase<MemberFunctorT>::Type
 >
 KOR_FORCEINLINE constexpr auto Invoke(MemberFunctorT memFunc, TargetT&& target, ArgsT&&... args)
-	-> decltype((Detail::DereferenceIfNotRelated<BaseT>(Forward<TargetT>(target)).*memFunc)(Forward<ArgsT>(args)...))
-{
-	return (Detail::DereferenceIfNotRelated<BaseT>(Forward<TargetT>(target)).*memFunc)(Forward<ArgsT>(args)...);
-}
+	KOR_NOEXCEPT_EXPR_RET_BODY((Detail::DereferenceIfNotRelated<BaseT>(Forward<TargetT>(target)).*memFunc)(Forward<ArgsT>(args)...))
 
 // [ Is Invocable ]
 // * True if FunctorT can be called with ArgsT.
