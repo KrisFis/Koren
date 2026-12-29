@@ -28,7 +28,7 @@ KOR_NAMESPACE_BEGIN
 // * Unused bits of the last used word are always zero (rest might be garbage)
 //
 // Example:
-//   SBitArray flags;
+//   CBitArray flags;
 //   flags.Add(true);
 //   flags.Add(false);
 //
@@ -259,7 +259,7 @@ private:
 #include "Kor/Container/Detail/BitArray.inl"
 
 // Convenience type for default bit array
-using SBitArray = TBitArray<>;
+using CBitArray = TBitArray<>;
 
 // [ Is TBitArray ]
 // Checks if type is TBitArray type

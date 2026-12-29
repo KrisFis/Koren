@@ -32,11 +32,11 @@ KOR_FORCEINLINE void Swap(T& lhs, T& rhs) noexcept
 }
 
 template<typename T>
-KOR_FORCEINLINE void Swap(T& lhs, T& rhs, TSize num) noexcept
+KOR_FORCEINLINE void Swap(T& lhs, T& rhs, usize num) noexcept
 {
 	if constexpr (THasSwap<T>::Value)
 	{
-		for (TSize i = 0; i < num; ++i)
+		for (usize i = 0; i < num; ++i)
 		{
 			(&lhs)[i].Swap((&rhs)[i]);
 		}
@@ -47,7 +47,7 @@ KOR_FORCEINLINE void Swap(T& lhs, T& rhs, TSize num) noexcept
 	}
 }
 
-template<typename T, TSize N>
+template<typename T, usize N>
 KOR_FORCEINLINE void Swap(T (&lhs)[N], T (&rhs)[N]) noexcept
 {
 	Swap(lhs[0], rhs[0], N);

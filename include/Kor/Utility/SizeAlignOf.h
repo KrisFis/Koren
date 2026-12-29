@@ -7,15 +7,15 @@
 
 KOR_NAMESPACE_BEGIN
 
-template<typename T, TSize Fallback = 0>
-KOR_NODISCARD KOR_FORCEINLINE constexpr TSize SizeOf() noexcept
+template<typename T, usize Fallback = 0>
+KOR_NODISCARD KOR_FORCEINLINE constexpr usize SizeOf() noexcept
 {
 	if constexpr (IsVoid_V<typename TClean<T>::Type>) return Fallback;
 	else return sizeof(T);
 }
 
-template<typename T, TSize Fallback = 0>
-KOR_NODISCARD KOR_FORCEINLINE constexpr TSize AlignOf() noexcept
+template<typename T, usize Fallback = 0>
+KOR_NODISCARD KOR_FORCEINLINE constexpr usize AlignOf() noexcept
 {
 	if constexpr (IsVoid_V<typename TClean<T>::Type>) return Fallback;
 	else return alignof(T);

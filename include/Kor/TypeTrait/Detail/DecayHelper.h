@@ -15,7 +15,7 @@ namespace Detail
 	template<typename T>
 	struct TDecayHelper<T[]> { using Type = T*; };
 
-	template<typename T, TSize N>
+	template<typename T, usize N>
 	struct TDecayHelper<T[N]> { using Type = T*; };
 
 	template<typename T, typename... Params>

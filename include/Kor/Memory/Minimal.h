@@ -48,7 +48,7 @@ namespace Init
 struct SMemoryConstant;
 struct SMemoryOps;
 
-struct CAllocator;
+struct SAllocator;
 template<typename AllocatorT> struct TAllocatorOps;
 template<uint32 NumLimit> struct TFixedAllocator;
 

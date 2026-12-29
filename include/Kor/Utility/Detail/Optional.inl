@@ -169,7 +169,7 @@ KOR_FORCEINLINE void TOptional<ElementT>::Reset() noexcept
 // -------------------------------------------------------------------------
 
 template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TOptional<T>& optional)
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TOptional<T>& optional)
 {
 	if (optional.IsSet())
 	{
@@ -180,7 +180,7 @@ KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TOptional<
 }
 
 template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, TOptional<T>& optional)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TOptional<T>& optional)
 {
 	if (optional.IsSet())
 	{

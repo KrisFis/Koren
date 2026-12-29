@@ -16,7 +16,7 @@ inline constexpr bool IsArray_V = __is_array(T);
 #else
 template<typename T> inline constexpr bool IsArray_V = false;
 template<typename T> inline constexpr bool IsArray_V<T[]> = true;
-template<typename T, TSize N> inline constexpr bool IsArray_V<T[N]> = true;
+template<typename T, usize N> inline constexpr bool IsArray_V<T[N]> = true;
 #endif
 
 template<typename T>
@@ -41,7 +41,7 @@ struct TIsFunction : TBoolValue<IsFunction_V<T>> {};
 // * Checks whether specific type is nullptr
 
 template<typename T>
-inline constexpr bool IsNullptr_V = IsSame_V<T, TNullptr>;
+inline constexpr bool IsNullptr_V = IsSame_V<T, nulltype>;
 
 template<typename T>
 struct TIsNullptr : TBoolValue<IsNullptr_V<T>> {};

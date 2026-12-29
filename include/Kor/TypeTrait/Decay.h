@@ -20,7 +20,7 @@ using TDecay = Detail::TDecayImpl<T>;
 // * Removes extent '[]' from the type
 
 template<typename T> struct TRemoveExtent : TType<T> {};
-template<typename T, TSize N> struct TRemoveExtent<T[N]> : TType<T> {};
+template<typename T, usize N> struct TRemoveExtent<T[N]> : TType<T> {};
 template<typename T> struct TRemoveExtent<T[]> : TType<T> {};
 
 // [Remove Pointer]

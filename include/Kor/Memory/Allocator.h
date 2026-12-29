@@ -37,7 +37,7 @@ KOR_NAMESPACE_BEGIN
 //
 // Failure is reported by returning nullptr. All methods are noexcept.
 // -------------------------------------------------------------------------
-struct CAllocator
+struct SAllocator
 {
 	using SizeType = int32;
 

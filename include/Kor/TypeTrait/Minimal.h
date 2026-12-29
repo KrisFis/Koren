@@ -7,16 +7,6 @@
 
 KOR_NAMESPACE_BEGIN
 
-// [Size]
-// * Size type without need of std (equivalent of std::size_t)
-
-typedef decltype(sizeof(0)) TSize;
-
-// [Nullptr]
-// * Nullptr type without need of std (equivalent of std::nullptr_t)
-
-typedef decltype(nullptr) TNullptr;
-
 // [ Args ]
 // * Useful shareable wrapper type around args
 
@@ -65,15 +55,15 @@ template<typename T, T ConstValue> struct TValue { inline static constexpr T Val
 
 template<bool T> struct TBoolValue : TValue<bool, T> {};
 
-using TTrueValue = TBoolValue<true>;
-using TFalseValue = TBoolValue<false>;
+using STrueValue = TBoolValue<true>;
+using SFalseValue = TBoolValue<false>;
 
 // [Always False]
 // * Dependent false for static_assert in uninstantiated branches
 // * Always pass at least one dependent argument, otherwise it is non-dependent and fires immediately
 
 template<typename...>
-struct TAlwaysFalse : TFalseValue {};
+struct TAlwaysFalse : SFalseValue {};
 
 // [Enable if]
 // * Enables compilation of specific template function/struct when condition met

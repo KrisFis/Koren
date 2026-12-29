@@ -19,13 +19,13 @@ namespace Detail
 	// * Primary template is the "not invocable" fallback; specialization below
 	//   only matches when the call expression is well-formed.
 	template<typename, typename FunctorT, typename... ArgsT>
-	struct TIsInvocableHelper : TFalseValue {};
+	struct TIsInvocableHelper : SFalseValue {};
 
 	template<typename FunctorT, typename... ArgsT>
 	struct TIsInvocableHelper<
 		TVoid<decltype(DeclVal<FunctorT>()(DeclVal<ArgsT>()...))>,
 		FunctorT,
-		ArgsT...> : TTrueValue {};
+		ArgsT...> : STrueValue {};
 
 	// [ DereferenceIfNotRelated ]
 	// * Returns target unchanged if TargetT is (or derives from) BaseT.
@@ -81,19 +81,19 @@ namespace Detail
 // * Invoke([](int32 x) { return x + 1; }, 5);
 //
 // Pointer to data member - object, raw pointer, or smart pointer
-// * struct FPoint { int32 x; };
-// * FPoint p{1};
-// * FPoint* pp = &p;
-// * Invoke(&FPoint::x, p); // -> p.x
-// * Invoke(&FPoint::x, pp); // -> pp->x
+// * struct SPoint { int32 x; };
+// * SPoint p{1};
+// * SPoint* pp = &p;
+// * Invoke(&SPoint::x, p); // -> p.x
+// * Invoke(&SPoint::x, pp); // -> pp->x
 //
 // Pointer to member function - object, raw pointer, or smart pointer
-// * struct FWidget { FString GetName() const { return name; } FString name; };
-// * FWidget w{"Button"};
-// * FWidget* pw = &w;
-// * Invoke(&FWidget::GetName, w); // -> w.GetName()
-// * Invoke(&FWidget::GetName, pw); // -> pw->GetName()
-// * Invoke(KOR_LIFT(FWidget, GetName), pw); // -> pw->GetName()
+// * struct SWidget { CString GetName() const { return name; } CString name; };
+// * SWidget w{"Button"};
+// * SWidget* pw = &w;
+// * Invoke(&SWidget::GetName, w); // -> w.GetName()
+// * Invoke(&SWidget::GetName, pw); // -> pw->GetName()
+// * Invoke(KOR_LIFT(SWidget, GetName), pw); // -> pw->GetName()
 // -------------------------------------------------------------------------
 
 template<typename FunctorT, typename... ArgsT>

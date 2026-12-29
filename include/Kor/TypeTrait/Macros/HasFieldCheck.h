@@ -8,7 +8,7 @@
 
 // HAS-MEMBER CHECK TRAITS (METHOD / MEMBER / TYPE / TEMPLATE)
 // -------------------------------------------------------------------------
-// * Each macro generates a trait struct deriving from TTrueValue or TFalseValue ("Value")
+// * Each macro generates a trait struct deriving from STrueValue or SFalseValue ("Value")
 // * "Value" is true if the tested expression is well-formed for T, false otherwise
 // * Detection uses the TVoid / TVoidTemplate SFINAE idiom: the specialization only matches
 //   when the tested expression compiles, falling back to the primary (false) template otherwise
@@ -36,14 +36,14 @@
 //          THasGlobalInit<void>::Value                       // Init(), T is just a tag
 
 #define KOR_DEFINE_HAS_GLOBAL_METHOD_TRAIT(TraitName, MethodName)												\
-	template<typename T, typename ArgsT = TArgs<>, typename = void> struct TraitName : TFalseValue {};			\
+	template<typename T, typename ArgsT = TArgs<>, typename = void> struct TraitName : SFalseValue {};			\
 	template<typename T, typename... ArgsT> struct TraitName<T, TArgs<ArgsT...>,								\
-		TVoid<decltype(MethodName(DeclVal<ArgsT>()...))>> : TTrueValue {};
+		TVoid<decltype(MethodName(DeclVal<ArgsT>()...))>> : STrueValue {};
 
 #define KOR_DEFINE_HAS_GLOBAL_METHOD_ARGS_TRAIT(TraitName, MethodName, ...)											\
-	template<typename T, typename ArgsT = TArgs<__VA_ARGS__>, typename = void> struct TraitName : TFalseValue {};	\
+	template<typename T, typename ArgsT = TArgs<__VA_ARGS__>, typename = void> struct TraitName : SFalseValue {};	\
 	template<typename T, typename... ArgsT> struct TraitName<T, TArgs<ArgsT...>,									\
-		TVoid<decltype(MethodName(DeclVal<ArgsT>()...))>> : TTrueValue {};
+		TVoid<decltype(MethodName(DeclVal<ArgsT>()...))>> : STrueValue {};
 
 // KOR_DEFINE_HAS_METHOD_TRAIT(TraitName, MethodName)
 // KOR_DEFINE_HAS_METHOD_ARGS_TRAIT(TraitName, MethodName, ...)
@@ -65,14 +65,14 @@
 //          THasSwap<SMyType, TArgs<SOther&>>::Value          // obj.Swap(SOther&)
 
 #define KOR_DEFINE_HAS_METHOD_TRAIT(TraitName, MethodName)													\
-	template<typename T, typename ArgsT = TArgs<>, typename = void> struct TraitName : TFalseValue {};		\
+	template<typename T, typename ArgsT = TArgs<>, typename = void> struct TraitName : SFalseValue {};		\
 	template<typename T, typename... ArgsT> struct TraitName<T, TArgs<ArgsT...>,							\
-		TVoid<decltype(DeclVal<T&>().MethodName(DeclVal<ArgsT>()...))>> : TTrueValue {};
+		TVoid<decltype(DeclVal<T&>().MethodName(DeclVal<ArgsT>()...))>> : STrueValue {};
 
 #define KOR_DEFINE_HAS_METHOD_ARGS_TRAIT(TraitName, MethodName, ...)												\
-	template<typename T, typename ArgsT = TArgs<__VA_ARGS__>, typename = void> struct TraitName : TFalseValue {};	\
+	template<typename T, typename ArgsT = TArgs<__VA_ARGS__>, typename = void> struct TraitName : SFalseValue {};	\
 	template<typename T, typename... ArgsT> struct TraitName<T, TArgs<ArgsT...>,									\
-		TVoid<decltype(DeclVal<T&>().MethodName(DeclVal<ArgsT>()...))>> : TTrueValue {};
+		TVoid<decltype(DeclVal<T&>().MethodName(DeclVal<ArgsT>()...))>> : STrueValue {};
 
 // KOR_DEFINE_HAS_MEMBER_TRAIT(TraitName, MemberName)
 // -------------------------------------------------------------------------
@@ -86,8 +86,8 @@
 //          THasCount<SMyType>::Value
 
 #define KOR_DEFINE_HAS_MEMBER_TRAIT(TraitName, MemberName)															\
-	template<typename T, typename = void> struct TraitName : TFalseValue {};										\
-	template<typename T> struct TraitName<T, TVoid<decltype(&T::MemberName)>> : TTrueValue {};
+	template<typename T, typename = void> struct TraitName : SFalseValue {};										\
+	template<typename T> struct TraitName<T, TVoid<decltype(&T::MemberName)>> : STrueValue {};
 
 // KOR_DEFINE_HAS_TEMPLATE_TRAIT(TraitName, TemplateName)
 // -------------------------------------------------------------------------
@@ -101,8 +101,8 @@
 //          THasTyped<SMyType>::Value
 
 #define KOR_DEFINE_HAS_TEMPLATE_TRAIT(TraitName, TemplateName)														\
-	template<typename T, typename = void> struct TraitName : TFalseValue {};										\
-	template<typename T> struct TraitName<T, TVoidTemplate<T::template TemplateName>> : TTrueValue {};
+	template<typename T, typename = void> struct TraitName : SFalseValue {};										\
+	template<typename T> struct TraitName<T, TVoidTemplate<T::template TemplateName>> : STrueValue {};
 
 // KOR_DEFINE_HAS_TYPE_TRAIT(TraitName, TypeName)
 // -------------------------------------------------------------------------
@@ -115,5 +115,5 @@
 //          THasUntyped<SMyType>::Value
 
 #define KOR_DEFINE_HAS_TYPE_TRAIT(TraitName, TypeName)																\
-	template<typename T, typename = void> struct TraitName : TFalseValue {};										\
-	template<typename T> struct TraitName<T, TVoid<typename T::TypeName>> : TTrueValue {};
+	template<typename T, typename = void> struct TraitName : SFalseValue {};										\
+	template<typename T> struct TraitName<T, TVoid<typename T::TypeName>> : STrueValue {};

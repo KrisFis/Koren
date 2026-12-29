@@ -180,7 +180,7 @@ KOR_FORCEINLINE void TWeakPtr<T>::Reset() noexcept
 
 // Write the existing object. Empty or expired pointers leave the archive unchanged.
 template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TWeakPtr<T>& weakPtr)
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TWeakPtr<T>& weakPtr)
 {
 	if (auto owner = weakPtr.Pin())
 	{
@@ -192,7 +192,7 @@ KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TWeakPtr<T
 
 // Read into the existing object. Empty or expired pointers leave the archive unchanged.
 template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, TWeakPtr<T>& weakPtr)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TWeakPtr<T>& weakPtr)
 {
 	if (auto owner = weakPtr.Pin())
 	{

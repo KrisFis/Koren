@@ -37,7 +37,7 @@ struct TStdoutArchive : public TArrayArchive<tchar, AllocatorT>
 	KOR_FORCEINLINE bool GetFlushOnNewLine() const { return _flushOnNewLine; }
 	KOR_FORCEINLINE void SetFlushOnNewLine(bool val) { _flushOnNewLine = val; }
 
-	// SArchive overrides
+	// CArchive overrides
 	// -------------------------------------------------------------------------
 
 	virtual void Flush() override

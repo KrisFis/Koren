@@ -53,7 +53,7 @@ public:
 	constexpr TArrayView() noexcept = default;
 
 	// Default construction from nullptr
-	constexpr TArrayView(TNullptr) noexcept;
+	constexpr TArrayView(nulltype) noexcept;
 
 	template<typename T = ElementType, typename = typename TEnableIf<IsSame_V<T, const T>>::Type>
 	constexpr TArrayView(const ILType& list) noexcept;
@@ -62,7 +62,7 @@ public:
 	// Makes view to array `data` of specific size
 	explicit constexpr TArrayView(ElementType* data, SizeType num) noexcept;
 
-	template<TSize N> explicit TArrayView(ElementType (&data)[N]) noexcept;
+	template<usize N> explicit TArrayView(ElementType (&data)[N]) noexcept;
 
 	// Assignment Operators
 	// -------------------------------------------------------------------------

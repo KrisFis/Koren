@@ -25,8 +25,9 @@ enum class EArchiveMode : uint8
 	ReadWrite
 };
 
-struct SArchive
+class CArchive
 {
+public:
 	// Types
 	// -------------------------------------------------------------------------
 
@@ -35,16 +36,16 @@ struct SArchive
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE SArchive() = delete;
-	KOR_FORCEINLINE SArchive(EArchiveType type, EArchiveMode mode)
+	KOR_FORCEINLINE CArchive() = delete;
+	KOR_FORCEINLINE CArchive(EArchiveType type, EArchiveMode mode)
 		: _type(type)
 		, _mode(mode)
 	{}
 
-	KOR_FORCEINLINE SArchive(const SArchive& other) = delete;
-	KOR_FORCEINLINE SArchive(SArchive&& other) = delete;
+	KOR_FORCEINLINE CArchive(const CArchive& other) = delete;
+	KOR_FORCEINLINE CArchive(CArchive&& other) = delete;
 
-	KOR_FORCEINLINE virtual ~SArchive() = default;
+	KOR_FORCEINLINE virtual ~CArchive() = default;
 
 	// Type & Mode
 	// -------------------------------------------------------------------------
@@ -259,7 +260,7 @@ private:
 // Archive operator<< && operator>>
 // -------------------------------------------------------------------------
 
-static SArchive& operator<<(SArchive& ar, SArchive& otherAr)
+static CArchive& operator<<(CArchive& ar, CArchive& otherAr)
 {
 	if (ar.GetMode() == otherAr.GetMode() && otherAr.AllowsRead())
 	{
@@ -278,19 +279,19 @@ static SArchive& operator<<(SArchive& ar, SArchive& otherAr)
 	return ar;
 }
 
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, SArchive& otherAr)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, CArchive& otherAr)
 {
 	otherAr << ar; // just switch streaming
 	return ar;
 }
 
 template<typename ContainerT>
-inline static typename TEnableIf<TIsContainer<ContainerT>::Value, SArchive&>::Type operator<<(SArchive& ar, const ContainerT& container)
+inline static typename TEnableIf<TIsContainer<ContainerT>::Value, CArchive&>::Type operator<<(CArchive& ar, const ContainerT& container)
 {
 	using ContainerTT = TContainerTraits<ContainerT>;
 	if constexpr (ContainerTT::InlineMemory)
 	{
-		ar.Write(container.begin(), KOR_PTR_TYPED_DIFF(SArchive::SizeType, container.end(), container.begin()));
+		ar.Write(container.begin(), KOR_PTR_TYPED_DIFF(CArchive::SizeType, container.end(), container.begin()));
 	}
 	else
 	{
@@ -304,14 +305,14 @@ inline static typename TEnableIf<TIsContainer<ContainerT>::Value, SArchive&>::Ty
 }
 
 template<typename ContainerT>
-inline static typename TEnableIf<TIsContainer<ContainerT>::Value, SArchive&>::Type operator>>(SArchive& ar, ContainerT& container)
+inline static typename TEnableIf<TIsContainer<ContainerT>::Value, CArchive&>::Type operator>>(CArchive& ar, ContainerT& container)
 {
 	using ContainerTT = TContainerTraits<ContainerT>;
 	container.SetNum(ar.GetRemainingOffset<typename ContainerTT::ElementType>());
 
 	if constexpr (ContainerTT::InlineMemory)
 	{
-		ar.Read(container.begin(), KOR_PTR_TYPED_DIFF(SArchive::SizeType, container.end(), container.begin()));
+		ar.Read(container.begin(), KOR_PTR_TYPED_DIFF(CArchive::SizeType, container.end(), container.begin()));
 	}
 	else
 	{
@@ -324,7 +325,7 @@ inline static typename TEnableIf<TIsContainer<ContainerT>::Value, SArchive&>::Ty
 	return ar;
 }
 
-static SArchive& operator<<(SArchive& ar, const int32 val)
+static CArchive& operator<<(CArchive& ar, const int32 val)
 {
 	if (ar.IsBinary())
 	{
@@ -342,7 +343,7 @@ static SArchive& operator<<(SArchive& ar, const int32 val)
 	return ar;
 }
 
-static SArchive& operator>>(SArchive& ar, int32& val)
+static CArchive& operator>>(CArchive& ar, int32& val)
 {
 	if (ar.IsBinary())
 	{
@@ -364,7 +365,7 @@ static SArchive& operator>>(SArchive& ar, int32& val)
 	return ar;
 }
 
-static SArchive& operator<<(SArchive& ar, const int64 val)
+static CArchive& operator<<(CArchive& ar, const int64 val)
 {
 	if (ar.IsBinary())
 	{
@@ -382,7 +383,7 @@ static SArchive& operator<<(SArchive& ar, const int64 val)
 	return ar;
 }
 
-static SArchive& operator>>(SArchive& ar, int64& val)
+static CArchive& operator>>(CArchive& ar, int64& val)
 {
 	if (ar.IsBinary())
 	{
@@ -404,7 +405,7 @@ static SArchive& operator>>(SArchive& ar, int64& val)
 	return ar;
 }
 
-static SArchive& operator<<(SArchive& ar, const double val)
+static CArchive& operator<<(CArchive& ar, const double val)
 {
 	if (ar.IsBinary())
 	{
@@ -422,7 +423,7 @@ static SArchive& operator<<(SArchive& ar, const double val)
 	return ar;
 }
 
-static SArchive& operator>>(SArchive& ar, double& val)
+static CArchive& operator>>(CArchive& ar, double& val)
 {
 	if (ar.IsBinary())
 	{
@@ -444,25 +445,25 @@ static SArchive& operator>>(SArchive& ar, double& val)
 	return ar;
 }
 
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, tchar val)
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, tchar val)
 {
 	ar.Write(&val, 1);
 	return ar;
 }
 
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, tchar& val)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, tchar& val)
 {
 	ar.Read(&val, 1);
 	return ar;
 }
 
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const tchar* val)
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const tchar* val)
 {
 	ar.Write(val, SStringOps::Length(val));
 	return ar;
 }
 
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, tchar* val)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, tchar* val)
 {
 	ar.Read(val, SStringOps::Length(val));
 	return ar;

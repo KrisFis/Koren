@@ -20,8 +20,6 @@
 //   KOR_PLATFORM_STRUCT(Name)              - e.g. SWin32Name          (structs)
 //   KOR_PLATFORM_CLASS(Name)               - e.g. CWin32Name          (classes)
 //   KOR_PLATFORM_TEMPLATE(Name)            - e.g. TWin32Name          (templates)
-//   KOR_PLATFORM_NAMESPACE(Name)           - e.g. NWin32Name          (namespaces)
-//   KOR_PLATFORM_FUNC(Name)                - e.g. FWin32Name          (free functions)
 // -------------------------------------------------------------------------
 
 #if KOR_PLATFORM_WINDOWS
@@ -137,6 +135,11 @@ using intptr = SPlatformTypes::IntPtr;
 // Unsigned pointer type
 using uintptr = SPlatformTypes::UIntPtr;
 
+// Object sizes, pointer differences and the type of nullptr.
+using usize = SPlatformTypes::USize;
+using isize = SPlatformTypes::ISize;
+using nulltype = SPlatformTypes::NullType;
+
 // An ANSI character
 using achar = SPlatformTypes::Achar;
 // A wide character. Platform specific width (SEE KOR_WCHAR_BYTES)
@@ -168,6 +171,19 @@ namespace Detail
 	static_assert(uint16(-1) > uint16(0), "uint16 type sign test failed.");
 	static_assert(uint32(-1) > uint32(0), "uint32 type sign test failed.");
 	static_assert(uint64(-1) > uint64(0), "uint64 type sign test failed.");
+
+	static_assert(sizeof(intptr) == sizeof(void*), "intptr type size test failed.");
+	static_assert(sizeof(uintptr) == sizeof(void*), "uintptr type size test failed.");
+	static_assert(intptr(-1) < intptr(0), "intptr type sign test failed.");
+	static_assert(uintptr(-1) > uintptr(0), "uintptr type sign test failed.");
+
+	static_assert(sizeof(usize) == sizeof(void*), "usize type size test failed.");
+	static_assert(sizeof(isize) == sizeof(void*), "isize type size test failed.");
+	static_assert(usize(-1) > usize(0), "usize type sign test failed.");
+	static_assert(isize(-1) < isize(0), "isize type sign test failed.");
+
+	static_assert(sizeof(nulltype) == sizeof(void*), "nulltype type size test failed.");
+	static_assert(nulltype{} == nullptr, "nulltype default value test failed.");
 
 	static_assert(sizeof(achar) == 1, "achar type size test failed.");
 	static_assert(int32(achar(-1)) == -1, "achar type sign test failed.");

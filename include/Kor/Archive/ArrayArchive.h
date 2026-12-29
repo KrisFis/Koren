@@ -13,19 +13,19 @@ KOR_NAMESPACE_BEGIN
 // TODO(krisfis): we might want to in-place memory, meaning that it will write to memory block provided
 // Also setting read/write mode is annoying, maybe make it optional
 template<typename ElementT, typename AllocatorT>
-struct TArrayArchive : public SArchive
+struct TArrayArchive : public CArchive
 {
 	typedef TArray<ElementT, AllocatorT> ArrayType;
 	static constexpr SizeType ELEMENT_SIZE = sizeof(ElementT);
 
 	KOR_FORCEINLINE TArrayArchive(EArchiveType type, EArchiveMode mode)
-		: SArchive(type, mode)
+		: CArchive(type, mode)
 	{
 		SetData({});
 	}
 
 	KOR_FORCEINLINE TArrayArchive(EArchiveType type, EArchiveMode mode, ArrayType&& data)
-		: SArchive(type, mode)
+		: CArchive(type, mode)
 	{
 		SetData(Forward<ArrayType>(data));
 	}
@@ -36,7 +36,7 @@ struct TArrayArchive : public SArchive
 	KOR_FORCEINLINE void SetData(ArrayType&& data) { _data = Move(data); _offset = _data.GetNum(); }
 	KOR_FORCEINLINE const ArrayType& GetData() const { return _data; }
 
-	// SArchive overrides
+	// CArchive overrides
 	// -------------------------------------------------------------------------
 
 	KOR_FORCEINLINE virtual bool IsValid() const override { return true; }

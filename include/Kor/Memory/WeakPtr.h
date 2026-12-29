@@ -64,7 +64,7 @@ public:
 	void Reset() noexcept;
 
 private:
-	mutable Detail::SReferencerProxy _referencerProxy = nullptr;
+	mutable Detail::CReferencerProxy _referencerProxy = nullptr;
 };
 
 #include "Kor/Memory/Detail/WeakPtr.inl"

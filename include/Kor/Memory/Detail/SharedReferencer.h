@@ -142,20 +142,21 @@ namespace Detail
 	// Contains helper methods for referencer
 	// * Should be used Detailly
 	// * Handles even deconstruction of referencer
-	struct SReferencerProxy
+	class CReferencerProxy
 	{
+	public:
 		// Constructors
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE SReferencerProxy(CReferencerBase* InReferencer) noexcept
+		KOR_FORCEINLINE CReferencerProxy(CReferencerBase* InReferencer) noexcept
 			: _inner(InReferencer)
 		{}
 
 		// Compare operators
 		// -------------------------------------------------------------------------
 
-		KOR_FORCEINLINE bool operator==(const SReferencerProxy& other) const noexcept { return _inner == other._inner; }
-		KOR_FORCEINLINE bool operator!=(const SReferencerProxy& other) const noexcept { return !operator==(other); }
+		KOR_FORCEINLINE bool operator==(const CReferencerProxy& other) const noexcept { return _inner == other._inner; }
+		KOR_FORCEINLINE bool operator!=(const CReferencerProxy& other) const noexcept { return !operator==(other); }
 
 		// Pointer operators
 		// -------------------------------------------------------------------------

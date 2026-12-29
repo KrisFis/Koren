@@ -52,7 +52,7 @@ namespace Detail::ArrayView
 }
 
 template<typename ElementT, typename SizeT>
-KOR_FORCEINLINE constexpr TArrayView<ElementT, SizeT>::TArrayView(TNullptr) noexcept
+KOR_FORCEINLINE constexpr TArrayView<ElementT, SizeT>::TArrayView(nulltype) noexcept
 	: _data(nullptr)
 	, _num(0)
 {}
@@ -70,7 +70,7 @@ KOR_FORCEINLINE constexpr TArrayView<ElementT, SizeT>::TArrayView(ElementType* d
 {}
 
 template<typename ElementT, typename SizeT>
-template<TSize N>
+template<usize N>
 KOR_FORCEINLINE TArrayView<ElementT, SizeT>::TArrayView(ElementType(& data)[N]) noexcept
 	: _data(static_cast<ElementType*>(data))
 	, _num(N)

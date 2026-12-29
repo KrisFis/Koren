@@ -84,7 +84,7 @@ namespace Iterators::Container
 	}
 
 	template<typename ContainerT>
-	KOR_NODISCARD KOR_FORCEINLINE static TIndexed<ContainerT> MakeIndexed(ContainerT& container, TSize startIdx)
+	KOR_NODISCARD KOR_FORCEINLINE static TIndexed<ContainerT> MakeIndexed(ContainerT& container, usize startIdx)
 	{
 		using ItT = TIndexed<ContainerT>;
 		return TIndexed<ContainerT>(container, (typename ItT::SizeType)startIdx);

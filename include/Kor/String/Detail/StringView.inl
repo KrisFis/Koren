@@ -70,7 +70,7 @@ inline TStringView<CharT>::TStringView(const CharType* text, SizeType length) no
 }
 
 template<typename CharT>
-template<TSize N>
+template<usize N>
 KOR_FORCEINLINE TStringView<CharT>::TStringView(const CharType(& text)[N]) noexcept
 	: _data(text) // includes terminating character
 {}
@@ -414,14 +414,14 @@ struct TContainerTraits<TStringView<T>>
 // -------------------------------------------------------------------------
 
 template<typename CharType>
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TStringView<CharType>& str)
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TStringView<CharType>& str)
 {
 	ar.Write(str.GetChars(), str.GetLength());
 	return ar;
 }
 
 template<typename CharType>
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, TStringView<CharType>& str)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TStringView<CharType>& str)
 {
 	typename TString<CharType>::DataType newData;
 	ar >> newData;

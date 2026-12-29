@@ -72,7 +72,7 @@ By default, Koren declares its types in the `Kor` namespace. The name comes from
 #include "Kor/Kor.h"
 
 Kor::TArray<Kor::int32> myArray;
-Kor::SString myStr = KOR_TEXT("Hello World!");
+Kor::CString myStr = KOR_TEXT("Hello World!");
 ```
 
 ---
@@ -82,7 +82,8 @@ Kor::SString myStr = KOR_TEXT("Hello World!");
 | Prefix or suffix | Meaning | Example |
 |:-----------------|:--------|:--------|
 | `T` | Type template | `TArray` |
-| `S` | Struct | `SMemoryOps` |
+| `S` | Non-template struct or alias of a struct | `SMemoryOps`, `SStringOps` |
+| `C` | Non-template class or alias of a class | `CArchive`, `CString` |
 | `E` | Enumeration | `ESearchCase` |
 | `KOR_` | Preprocessor macro | `KOR_ASSERT` |
 | `_V` | Variable template | `IsTArray_V` |
@@ -115,7 +116,7 @@ Kor::SString myStr = KOR_TEXT("Hello World!");
 
 | Module         | Description                                                                                                                                                                            |
 |----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Archive**    | Polymorphic serialization streams (`SArchive` etc.) unifying binary/string I/O behind a common read/write interface, with `<<`/`>>` operators for streaming primitives and containers. |
+| **Archive**    | Polymorphic serialization streams (`CArchive` etc.) unifying binary/string I/O behind a common read/write interface, with `<<`/`>>` operators for streaming primitives and containers. |
 | **Container**  | Core data structures (`TArray`, `TQueue`, etc.) with allocator-aware storage and STL-like mutation/iteration APIs.                                                                     |
 | **IO**         | Low-level input/output primitives. Currently minimal; may eventually merge with Archive under a unified serialization/streaming module.                                                |
 | **Math**       | Scalar and vector math operations (`SMathOps`, etc.).                                                                                                                                  |
@@ -134,7 +135,7 @@ Kor::SString myStr = KOR_TEXT("Hello World!");
 | Lightweight math library       | `SMathOps::Abs`, `SMathOps::Lerp`                                                    |
 | Human-readable build macros    | `KOR_BUILD_RELEASE`, `KOR_PLATFORM_WINDOWS`                                          |
 | Extra utility types            | `TSharedClass`, `IsValid`                                                            |
-| Object-oriented string helpers | `SString::Split`                                                                     |
+| Object-oriented string helpers | `CString::Split`                                                                     |
 | Character encoding             | `KOR_TEXT("myText")`, `KTEXT("myText")`                                              |
 | Debug assertions               | `KOR_ASSERT`, `KOR_EXPECT`                                                           |
 | Type Traits Generators         | `KOR_DEFINE_HAS_GLOBAL_METHOD_TRAIT(THasGetNum, GetNum); THasGetNum<SMyType>::Value` |

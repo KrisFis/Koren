@@ -54,7 +54,7 @@ public:
 	// From literal text, optionally cut at 'length'
 	TStringView(const CharType* text) noexcept;
 	TStringView(const CharType* text, SizeType length) noexcept;
-	template<TSize N> TStringView(const CharType (&text)[N]) noexcept;
+	template<usize N> TStringView(const CharType (&text)[N]) noexcept;
 
 	// Assignment operators
 	// -------------------------------------------------------------------------
@@ -216,6 +216,6 @@ template<typename T> struct TIsTStringView : TBoolValue<IsTStringView_V<T>> {};
 #include "Kor/String/Detail/StringView.inl"
 
 // Convenience typedef for platform char
-using SStringView = TStringView<tchar>;
+using CStringView = TStringView<tchar>;
 
 KOR_NAMESPACE_END

@@ -4,21 +4,21 @@
 #pragma once // silence tooling
 
 template<typename T>
-KOR_FORCEINLINE T* CAllocator::Typed<T>::Allocate(SizeType num, uint32 alignment) noexcept
+KOR_FORCEINLINE T* SAllocator::Typed<T>::Allocate(SizeType num, uint32 alignment) noexcept
 {
-	static constexpr TSize elementSize = SizeOf<T, 1>();
+	static constexpr usize elementSize = SizeOf<T, 1>();
 	return (T*)SMemoryOps::Malloc(num * elementSize, alignment);
 }
 
 template<typename T>
-KOR_FORCEINLINE T* CAllocator::Typed<T>::Reallocate(T* ptr, SizeType newNum, uint32 alignment) noexcept
+KOR_FORCEINLINE T* SAllocator::Typed<T>::Reallocate(T* ptr, SizeType newNum, uint32 alignment) noexcept
 {
-	static constexpr TSize elementSize = SizeOf<T, 1>();
+	static constexpr usize elementSize = SizeOf<T, 1>();
 	return (T*)SMemoryOps::Realloc((void*)ptr, newNum * elementSize, alignment);
 }
 
 template<typename T>
-KOR_FORCEINLINE void CAllocator::Typed<T>::Deallocate(T* ptr, uint32 alignment) noexcept
+KOR_FORCEINLINE void SAllocator::Typed<T>::Deallocate(T* ptr, uint32 alignment) noexcept
 {
 	SMemoryOps::Free((void*)ptr, alignment);
 }

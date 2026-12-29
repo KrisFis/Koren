@@ -30,6 +30,7 @@
 
 #include <Windows.h>
 #include <intrin.h>
+#include <stddef.h>
 
 #ifdef GetCommandLine
 	#undef GetCommandLine
@@ -68,6 +69,15 @@ struct SWin32Types
 
 	typedef intptr_t IntPtr;
 	typedef uintptr_t UIntPtr;
+
+	typedef size_t USize;
+	typedef ptrdiff_t ISize;
+
+#if KOR_COMPILER_MSVC
+	typedef nullptr_t NullType;
+#else
+	typedef decltype(nullptr) NullType;
+#endif
 };
 
 KOR_NAMESPACE_END

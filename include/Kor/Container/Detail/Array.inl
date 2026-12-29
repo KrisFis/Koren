@@ -1,4 +1,4 @@
-﻿// Copyright Jan Kristian Fisera. All Rights Reserved.
+// Copyright Jan Kristian Fisera. All Rights Reserved.
 // Licensed under the MIT License. See LICENSE in the repository root.
 
 #pragma once // silence tooling
@@ -153,13 +153,13 @@ KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::TArray(AllocatorType&& alloc
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
-template<TSize N>
+template<usize N>
 KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::TArray(const ElementType(& data)[N]) noexcept
 	: TArray(static_cast<const ElementType*>(data), N)
 {}
 
 template<typename ElementT, typename AllocatorFamilyT>
-template<TSize N>
+template<usize N>
 KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::TArray(AllocatorType&& allocator, const ElementType(& data)[N]) noexcept
 	: TArray(Move(allocator), static_cast<const ElementType*>(data), N)
 {}

@@ -62,8 +62,8 @@ struct TMemberFunctionTraits<R (Cls::*)(Args...) K V Rf Nx>														\
 {																												\
 	using ReturnType = R;																						\
 	using ClassType  = Cls;																						\
-	template<TSize N> using ArgType = typename TNthArg<N, Args...>::Type;										\
-	static constexpr TSize Arity = sizeof...(Args);																\
+	template<usize N> using ArgType = typename TNthArg<N, Args...>::Type;										\
+	static constexpr usize Arity = sizeof...(Args);																\
 																												\
 	static constexpr bool IsConst           = bK;																\
 	static constexpr bool IsVolatile        = bV;																\

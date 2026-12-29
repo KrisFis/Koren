@@ -28,8 +28,8 @@ KOR_NAMESPACE_BEGIN
 //     // Signature
 //     using ReturnType = R;
 //     using ClassType = Cls;
-//     template<TSize N> using ArgType = /* Nth of Args */;
-//     static constexpr TSize Arity = sizeof...(Args);
+//     template<usize N> using ArgType = /* Nth of Args */;
+//     static constexpr usize Arity = sizeof...(Args);
 //
 //     // Qualifier queries
 //     static constexpr bool IsConst, IsVolatile, IsCV;
@@ -73,7 +73,7 @@ KOR_NAMESPACE_BEGIN
 // * Checks whether provided type is a pointer to member function of any qualifiers
 // * The only trait below that is safe to use with any type, others require a member function pointer
 
-template<typename Fn> struct TIsMemberFunctionPointer : TFalseValue {};
+template<typename Fn> struct TIsMemberFunctionPointer : SFalseValue {};
 template<typename T, typename C> struct TIsMemberFunctionPointer<T C::*> : TBoolValue<IsFunction_V<T>> {};
 
 // [Is Member Function Qualified]
@@ -108,8 +108,8 @@ template<typename Fn> struct TIsPlainMemberFunction     : TBoolValue<TMemberFunc
 template<typename Fn> struct TMemberFunctionReturn       : TType<typename TMemberFunctionTraits<Fn>::ReturnType> {};
 template<typename Fn> struct TMemberFunctionClass        : TType<typename TMemberFunctionTraits<Fn>::ClassType> {};
 
-template<typename Fn> struct TMemberFunctionArity        : TValue<TSize, TMemberFunctionTraits<Fn>::Arity> {};
-template<typename Fn, TSize N> struct TMemberFunctionArg : TType<typename TMemberFunctionTraits<Fn>::template ArgType<N>> {};
+template<typename Fn> struct TMemberFunctionArity        : TValue<usize, TMemberFunctionTraits<Fn>::Arity> {};
+template<typename Fn, usize N> struct TMemberFunctionArg : TType<typename TMemberFunctionTraits<Fn>::template ArgType<N>> {};
 
 // [Remove Member Function Qualifiers]
 // * Removes qualifiers from the member function and keeps the rest of signature
@@ -148,16 +148,16 @@ template<typename Fn> using TAddMemberRValue         = typename TMemberFunctionT
 #ifdef KOR_ALLOW_STATIC_TESTS
 namespace Detail::MemberFnTraitsTest
 {
-	struct Probe
+	struct SProbe
 	{
 		int32* Allocate(int32, uint8) noexcept;
 		int32  Full(char) const volatile & noexcept;
 		void Plain();
 	};
 
-	using A = TMemberFunctionTraits<decltype(&Probe::Allocate)>;
-	using F = TMemberFunctionTraits<decltype(&Probe::Full)>;
-	using P = TMemberFunctionTraits<decltype(&Probe::Plain)>;
+	using A = TMemberFunctionTraits<decltype(&SProbe::Allocate)>;
+	using F = TMemberFunctionTraits<decltype(&SProbe::Full)>;
+	using P = TMemberFunctionTraits<decltype(&SProbe::Plain)>;
 
 	// Validity
 	static_assert(!TIsMemberFunctionPointer<int32>::Value);
@@ -165,7 +165,7 @@ namespace Detail::MemberFnTraitsTest
 
 	// Signature
 	static_assert(IsSame_V<A::ReturnType, int32*>);
-	static_assert(IsSame_V<A::ClassType, Probe>);
+	static_assert(IsSame_V<A::ClassType, SProbe>);
 	static_assert(IsSame_V<A::ArgType<0>, int32>);
 	static_assert(IsSame_V<A::ArgType<1>, uint8>);
 	static_assert(A::Arity == 2);
@@ -176,24 +176,24 @@ namespace Detail::MemberFnTraitsTest
 	static_assert(F::IsLValue && !F::IsRValue && F::IsNoexcept);
 
 	// Strip
-	static_assert(IsSame_V<F::RemoveConst::Type,    int32 (Probe::*)(char) volatile & noexcept>);
-	static_assert(IsSame_V<F::RemoveVolatile::Type, int32 (Probe::*)(char) const & noexcept>);
-	static_assert(IsSame_V<F::RemoveCV::Type,       int32 (Probe::*)(char) & noexcept>);
-	static_assert(IsSame_V<F::RemoveRef::Type,      int32 (Probe::*)(char) const volatile noexcept>);
-	static_assert(IsSame_V<F::RemoveNoexcept::Type, int32 (Probe::*)(char) const volatile &>);
-	static_assert(IsSame_V<F::Clean::Type,          int32 (Probe::*)(char) noexcept>);
-	static_assert(IsSame_V<F::Plain::Type,          int32 (Probe::*)(char)>);
+	static_assert(IsSame_V<F::RemoveConst::Type,    int32 (SProbe::*)(char) volatile & noexcept>);
+	static_assert(IsSame_V<F::RemoveVolatile::Type, int32 (SProbe::*)(char) const & noexcept>);
+	static_assert(IsSame_V<F::RemoveCV::Type,       int32 (SProbe::*)(char) & noexcept>);
+	static_assert(IsSame_V<F::RemoveRef::Type,      int32 (SProbe::*)(char) const volatile noexcept>);
+	static_assert(IsSame_V<F::RemoveNoexcept::Type, int32 (SProbe::*)(char) const volatile &>);
+	static_assert(IsSame_V<F::Clean::Type,          int32 (SProbe::*)(char) noexcept>);
+	static_assert(IsSame_V<F::Plain::Type,          int32 (SProbe::*)(char)>);
 
 	// Add
-	static_assert(IsSame_V<P::AddConst::Type,    void (Probe::*)() const>);
-	static_assert(IsSame_V<P::AddNoexcept::Type, void (Probe::*)() noexcept>);
-	static_assert(IsSame_V<F::AddConst::Type,    int32 (Probe::*)(char) const volatile & noexcept>); // no-op
-	static_assert(IsSame_V<F::AddRValue::Type, int32 (Probe::*)(char) const volatile && noexcept>);
+	static_assert(IsSame_V<P::AddConst::Type,    void (SProbe::*)() const>);
+	static_assert(IsSame_V<P::AddNoexcept::Type, void (SProbe::*)() noexcept>);
+	static_assert(IsSame_V<F::AddConst::Type,    int32 (SProbe::*)(char) const volatile & noexcept>); // no-op
+	static_assert(IsSame_V<F::AddRValue::Type, int32 (SProbe::*)(char) const volatile && noexcept>);
 
 	// Wrappers
-	static_assert(IsSame_V<TRemoveMemberCV<decltype(&Probe::Full)>::Type, int32 (Probe::*)(char) & noexcept>);
-	static_assert(TIsNoexceptMemberFunction<decltype(&Probe::Allocate)>::Value);
-	static_assert(IsSame_V<TMemberFunctionArg<decltype(&Probe::Allocate), 0>::Type, int32>);
+	static_assert(IsSame_V<TRemoveMemberCV<decltype(&SProbe::Full)>::Type, int32 (SProbe::*)(char) & noexcept>);
+	static_assert(TIsNoexceptMemberFunction<decltype(&SProbe::Allocate)>::Value);
+	static_assert(IsSame_V<TMemberFunctionArg<decltype(&SProbe::Allocate), 0>::Type, int32>);
 }
 #endif
 

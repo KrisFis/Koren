@@ -19,7 +19,7 @@ KOR_NAMESPACE_BEGIN
 // std::vector<uint8>::size_type vecNum = NumOf(vec);
 //
 // static const int32 Ids[] = { 1, 2, 3, 4 };
-// TSize idsNum = NumOf(Ids);
+// usize idsNum = NumOf(Ids);
 
 template<typename RangeT>
 KOR_NODISCARD KOR_FORCEINLINE constexpr auto NumOf(RangeT&& range) noexcept
@@ -28,8 +28,8 @@ KOR_NODISCARD KOR_FORCEINLINE constexpr auto NumOf(RangeT&& range) noexcept
 	return Detail::TNumOfTrait<typename TClean<RangeT>::Type>::Get(range);
 }
 
-template<typename T, TSize N>
-KOR_NODISCARD KOR_FORCEINLINE constexpr TSize NumOf(const T(&)[N]) noexcept
+template<typename T, usize N>
+KOR_NODISCARD KOR_FORCEINLINE constexpr usize NumOf(const T(&)[N]) noexcept
 {
 	return N;
 }

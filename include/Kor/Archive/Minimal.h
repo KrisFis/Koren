@@ -14,10 +14,10 @@ KOR_NAMESPACE_BEGIN
 enum class EArchiveType : uint8;
 enum class EArchiveMode : uint8;
 
-struct SArchive;
-struct SCFileArchive;
+class CArchive;
+class CCFileArchive;
 
-template<typename ElementT, typename AllocatorT = CAllocator> struct TArrayArchive;
-template<int32 FileNo, typename AllocatorT = CAllocator> struct TStdoutArchive;
+template<typename ElementT, typename AllocatorT = SAllocator> struct TArrayArchive;
+template<int32 FileNo, typename AllocatorT = SAllocator> struct TStdoutArchive;
 
 KOR_NAMESPACE_END

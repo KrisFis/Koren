@@ -93,7 +93,7 @@ inline TString<CharT>::TString(const CharType* text, SizeType length) noexcept
 }
 
 template<typename CharT>
-template<TSize N>
+template<usize N>
 KOR_FORCEINLINE TString<CharT>::TString(const CharType(& text)[N]) noexcept
 	: _data(static_cast<const CharType*>(text), N)
 {}
@@ -334,7 +334,7 @@ inline void TString<CharT>::Append(const CharType* text, SizeType len) noexcept
 }
 
 template<typename CharT>
-template<TSize N>
+template<usize N>
 KOR_FORCEINLINE void TString<CharT>::Append(const CharType (&text)[N]) noexcept
 {
 	Append(text, N - 1);
@@ -991,14 +991,14 @@ struct TContainerTraits<TString<T>>
 // -------------------------------------------------------------------------
 
 template<typename CharType>
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TString<CharType>& str)
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TString<CharType>& str)
 {
 	ar.Write(str.GetChars(), str.GetLength());
 	return ar;
 }
 
 template<typename CharType>
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, TString<CharType>& str)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TString<CharType>& str)
 {
 	typename TString<CharType>::DataType newData;
 	ar >> newData;

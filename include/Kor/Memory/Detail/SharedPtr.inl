@@ -135,7 +135,7 @@ KOR_FORCEINLINE void TSharedPtr<T>::Reset() noexcept
 
 // Write the existing object. Empty pointers leave the archive unchanged.
 template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TSharedPtr<T>& sharedPtr)
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TSharedPtr<T>& sharedPtr)
 {
 	if (sharedPtr.IsValid())
 	{
@@ -147,7 +147,7 @@ KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TSharedPtr
 
 // Read into the existing object. Empty pointers leave the archive unchanged.
 template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, TSharedPtr<T>& sharedPtr)
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TSharedPtr<T>& sharedPtr)
 {
 	if (sharedPtr.IsValid())
 	{

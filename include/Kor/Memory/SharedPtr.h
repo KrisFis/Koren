@@ -55,7 +55,7 @@ public:
 	void Reset() noexcept;
 
 private:
-	mutable Detail::SReferencerProxy _referencerProxy = nullptr;
+	mutable Detail::CReferencerProxy _referencerProxy = nullptr;
 };
 
 // As with pointer conversions, a base subobject must share the address of the complete object.

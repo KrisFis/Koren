@@ -5,6 +5,7 @@
 
 #include "Kor/Core/Build.h"
 
+#include <stddef.h>
 #include <stdint.h>
 
 // Strings
@@ -40,6 +41,11 @@ struct SUnixTypes
 
 	typedef intptr_t IntPtr;
 	typedef uintptr_t UIntPtr;
+
+	typedef size_t USize;
+	typedef ptrdiff_t ISize;
+	// Unix C headers do not consistently expose nullptr_t in C++.
+	typedef decltype(nullptr) NullType;
 };
 
 KOR_NAMESPACE_END

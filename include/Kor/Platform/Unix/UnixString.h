@@ -17,7 +17,7 @@ struct TUnixStringOps
 		"Unix string operations only work on ANSI and WCHAR types.");
 
 	template<typename... ArgT>
-	KOR_FORCEINLINE static int32 Snprintf(CharType* str, const CharType* fmt, TSize len, const ArgT&... args) noexcept
+	KOR_FORCEINLINE static int32 Snprintf(CharType* str, const CharType* fmt, usize len, const ArgT&... args) noexcept
 	{
 		if constexpr (IsSame_V<CharType, achar>)
 		{

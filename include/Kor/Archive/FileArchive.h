@@ -11,24 +11,25 @@
 
 KOR_NAMESPACE_BEGIN
 
-struct SCFileArchive : public SArchive
+class CCFileArchive : public CArchive
 {
-	KOR_FORCEINLINE SCFileArchive(EArchiveType type, EArchiveMode mode, const tchar* filename, bool overwrite)
-		: SArchive(type, mode)
+public:
+	KOR_FORCEINLINE CCFileArchive(EArchiveType type, EArchiveMode mode, const tchar* filename, bool overwrite)
+		: CArchive(type, mode)
 		, _filename(filename)
 		, _overwrite(overwrite)
 	{
 		OpenImpl();
 	}
 
-	KOR_FORCEINLINE virtual ~SCFileArchive() override
+	KOR_FORCEINLINE virtual ~CCFileArchive() override
 	{
 		CloseImpl();
 	}
 
 	KOR_FORCEINLINE FILE* GetFile() const { return _file; }
 
-	// SArchive overrides
+	// CArchive overrides
 	// -------------------------------------------------------------------------
 
 	KOR_FORCEINLINE virtual bool IsValid() const override { return !!_file; }

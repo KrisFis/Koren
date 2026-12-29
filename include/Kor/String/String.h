@@ -63,7 +63,7 @@ public:
 	// From literal text, optionally cut at 'length'
 	TString(const CharType* text) noexcept;
 	TString(const CharType* text, SizeType length) noexcept;
-	template<TSize N> TString(const CharType (&text)[N]) noexcept;
+	template<usize N> TString(const CharType (&text)[N]) noexcept;
 
 	// String of `length` characters, all set to `val`.
 	explicit TString(SizeType length, CharType val = CharConstant::Null) noexcept;
@@ -192,7 +192,7 @@ public:
 	void Append(const CharType* text) noexcept;
 	void Append(const CharType* text, SizeType len) noexcept;
 
-	template<TSize N> void Append(const CharType (&text)[N]) noexcept;
+	template<usize N> void Append(const CharType (&text)[N]) noexcept;
 
 	// Remove
 	// -------------------------------------------------------------------------
@@ -391,6 +391,6 @@ template<typename T> struct TIsTString : TBoolValue<IsTString_V<T>> {};
 #include "Kor/String/Detail/String.inl"
 
 // Convenience typedef for platform char
-using SString = TString<tchar>;
+using CString = TString<tchar>;
 
 KOR_NAMESPACE_END
