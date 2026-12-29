@@ -27,151 +27,67 @@ public:
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TOptional() noexcept = default;
-	KOR_FORCEINLINE TOptional(const TOptional& other) noexcept { FillToEmpty(other); }
-	KOR_FORCEINLINE TOptional(TOptional&& other) noexcept { FillToEmpty(Move(other)); }
-	KOR_FORCEINLINE TOptional(const ElementType& InValue) noexcept { FillToEmpty(InValue); }
-	KOR_FORCEINLINE TOptional(ElementType&& InValue) noexcept { FillToEmpty(Move(InValue)); }
+	TOptional() noexcept = default;
+	TOptional(const TOptional& other) noexcept;
+	TOptional(TOptional&& other) noexcept;
+	TOptional(const ElementType& value) noexcept;
+	TOptional(ElementType&& value) noexcept;
 
 	// Destructor
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE ~TOptional() noexcept { Reset(); }
+	~TOptional() noexcept;
 
 	// Comparison operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool operator==(const TOptional& other) const noexcept { return ComparePrivate(*this, other); }
-	KOR_FORCEINLINE bool operator!=(const TOptional& other) const noexcept { return !ComparePrivate(*this, other); }
+	bool operator==(const TOptional& other) const noexcept;
+	bool operator!=(const TOptional& other) const noexcept;
 
 	// Assign operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE TOptional& operator=(const TOptional& other) noexcept { Reset(); FillToEmpty(other); return *this; }
-	KOR_FORCEINLINE TOptional& operator=(TOptional&& other) noexcept { Reset(); FillToEmpty(Move(other)); return *this; }
+	TOptional& operator=(const TOptional& other) noexcept;
+	TOptional& operator=(TOptional&& other) noexcept;
 
-	KOR_FORCEINLINE TOptional& operator=(const ElementType& InValue) noexcept { Reset(); FillToEmpty(InValue); return *this; }
-	KOR_FORCEINLINE TOptional& operator=(ElementType&& InValue) noexcept { Reset(); FillToEmpty(Move(InValue)); return *this; }
+	TOptional& operator=(const ElementType& value) noexcept;
+	TOptional& operator=(ElementType&& value) noexcept;
 
 	// Dereference operators
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE const ElementType* operator->() const noexcept { return _data; }
-	KOR_FORCEINLINE ElementType* operator->() noexcept { return _data; }
+	const ElementType* operator->() const noexcept;
+	ElementType* operator->() noexcept;
 
 	// Checks
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE bool IsValid() const noexcept { return !!_data; }
-	KOR_FORCEINLINE bool IsSet() const noexcept { return IsValid(); }
+	bool IsValid() const noexcept;
+	bool IsSet() const noexcept;
 
 	// Getters
 	// -------------------------------------------------------------------------
 
 	// Gets copy
-	KOR_FORCEINLINE ElementType Get(const ElementType& defaultValue) const KOR_NOEXCEPT_EXPR(ElementType(defaultValue)) { return IsSet() ? *_data : defaultValue; }
-	KOR_FORCEINLINE ElementType Get() const KOR_NOEXCEPT_EXPR(GetDefaultedImpl()) { return GetDefaultedImpl(); }
+	ElementType Get(const ElementType& defaultValue) const KOR_NOEXCEPT_EXPR(ElementType(defaultValue));
+	ElementType Get() const KOR_NOEXCEPT_EXPR(IsSet() ? *_data : ElementType());
 
 	// Gets reference, but can crash
-	KOR_FORCEINLINE const ElementType& GetRef() const noexcept { return *_data; }
-	KOR_FORCEINLINE ElementType& GetRef() noexcept { return *_data; }
+	const ElementType& GetRef() const noexcept;
+	ElementType& GetRef() noexcept;
 
 	// Manipulation
 	// -------------------------------------------------------------------------
 
-	KOR_FORCEINLINE void Set(const ElementType& InValue) noexcept { Reset(); FillToEmpty(InValue); }
-	KOR_FORCEINLINE void Set(ElementType&& InValue) noexcept { Reset(); FillToEmpty(Move(InValue)); }
+	void Set(const ElementType& value) noexcept;
+	void Set(ElementType&& value) noexcept;
 
-	void Reset() noexcept
-	{
-		if(_data)
-		{
-			SMemoryOps::Destruct(_data);
-			SMemoryOps::Free(_data);
-			_data = nullptr;
-		}
-	}
+	void Reset() noexcept;
 
 private:
-
-	void FillToEmpty(const ElementType& InValue) noexcept
-	{
-		_data = SMemoryOps::Malloc<ElementType>();
-		SMemoryOps::CopyConstruct(_data, &InValue);
-	}
-
-	void FillToEmpty(ElementType&& InValue) noexcept
-	{
-		_data = SMemoryOps::Malloc<ElementType>();
-		SMemoryOps::MoveConstruct(_data, &InValue);
-	}
-
-	KOR_FORCEINLINE void FillToEmpty(const TOptional& other) noexcept
-	{
-		if(other.IsSet())
-		{
-			FillToEmpty(*other._data);
-		}
-	}
-
-	KOR_FORCEINLINE void FillToEmpty(TOptional&& other) noexcept
-	{
-		if(other.IsSet())
-		{
-			_data = other._data;
-			other._data = nullptr;
-		}
-	}
-
-	ElementType GetDefaultedImpl() const KOR_NOEXCEPT_EXPR(IsSet() ? *_data : ElementType())
-	{
-		if constexpr(IsConstructible_V<ElementType>)
-		{
-			return IsSet() ? *_data : ElementType();
-		}
-		else
-		{
-			static_assert(sizeof(ElementType) < 0, "Unsuppported type for default construction");
-			return DeclVal<ElementType>();
-		}
-	}
-
-	static bool ComparePrivate(const TOptional& Lhs, const TOptional& Rhs) noexcept
-	{
-		if(Lhs.IsSet() == Rhs.IsSet())
-		{
-			return Lhs.IsSet() && SMemoryOps::IsEqual(Lhs._data, Rhs._data) == 0;
-		}
-
-		return false;
-	}
-
 	ElementType* _data = nullptr;
 };
 
-// Archive operator<< && operator>>
-// -------------------------------------------------------------------------
-
-template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator<<(SArchive& ar, const TOptional<T>& optional)
-{
-	if (optional.IsSet())
-	{
-		ar << optional.GetRef();
-	}
-
-	return ar;
-}
-
-template<typename T>
-KOR_FORCEINLINE_DEBUG static SArchive& operator>>(SArchive& ar, TOptional<T>& optional)
-{
-	if (optional.IsSet())
-	{
-		ar >> optional.GetRef();
-	}
-
-	return ar;
-}
+#include "Kor/Utility/Detail/Optional.inl"
 
 KOR_NAMESPACE_END
