@@ -125,7 +125,7 @@ private:
 
 	ElementType GetDefaultedImpl()
 	{
-		if constexpr(TIsConstructible<ElementType>::Value)
+		if constexpr(IsConstructible_V<ElementType>)
 		{
 			return IsSet() ? *_data : ElementType();
 		}

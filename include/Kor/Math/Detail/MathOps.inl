@@ -14,7 +14,7 @@ namespace Detail
 	template<EBitCountDir Dir = EBitCountDir::Leading, typename T>
 	static constexpr uint32 CountZeros(T value) noexcept
 	{
-		static_assert(TIsUnsigned<T>::Value, "Unsigned word types only");
+		static_assert(IsUnsigned_V<T>, "Unsigned word types only");
 		constexpr uint32 bits = TLimits<T>::Bits;
 		if (value == 0) return bits;
 

@@ -41,7 +41,7 @@ class TArray
 		"ElementType must be non-void clean type (no qualifiers)"
 	);
 
-	static_assert(TIsSigned<typename AllocatorFamilyTraits::SizeType>::Value,
+	static_assert(IsSigned_V<typename AllocatorFamilyTraits::SizeType>,
 		"Allocator SizeType must be signed"
 	);
 

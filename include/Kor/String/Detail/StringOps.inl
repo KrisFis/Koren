@@ -749,7 +749,7 @@ namespace Detail
 		bool negative = false;
 
 		if (*str == TCharConstant<CharT>::Plus) { ++str; }
-		else if constexpr (TIsSigned<IntT>::Value)
+		else if constexpr (IsSigned_V<IntT>)
 		{
 			if (*str == TCharConstant<CharT>::Minus) { negative = true; ++str; }
 		}
@@ -765,7 +765,7 @@ namespace Detail
 
 		if (outEnd) *outEnd = str;
 
-		if constexpr (TIsSigned<IntT>::Value) return negative ? -result : result;
+		if constexpr (IsSigned_V<IntT>) return negative ? -result : result;
 		else return result;
 	}
 
@@ -785,7 +785,7 @@ namespace Detail
 		}
 
 		bool negative = false;
-		if constexpr (TIsSigned<IntT>::Value)
+		if constexpr (IsSigned_V<IntT>)
 		{
 			if (value < 0) { negative = true; value = -value; }
 		}

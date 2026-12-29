@@ -38,7 +38,7 @@ class TBitArray
 	using AllocatorFamilyTraits = TAllocatorFamilyTraits<AllocatorFamilyT>;
 
 	static_assert(TIsBitSafeWord<WordT>::Value, "WordT must be an unsigned integer type");
-	static_assert(TIsSigned<typename AllocatorFamilyTraits::SizeType>::Value, "Allocator SizeType must be signed");
+	static_assert(IsSigned_V<typename AllocatorFamilyTraits::SizeType>, "Allocator SizeType must be signed");
 
 public:
 	using WordType = WordT;

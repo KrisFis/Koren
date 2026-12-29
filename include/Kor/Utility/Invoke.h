@@ -34,7 +34,7 @@ namespace Detail
 	template<typename BaseT, typename TargetT>
 	constexpr auto DereferenceIfNotRelated(TargetT&& target)
 		noexcept
-		-> typename TEnableIf<TIsBaseOf<BaseT, typename TRemoveReference<TargetT>::Type>::Value, TargetT&&>::Type
+		-> typename TEnableIf<IsBaseOf_V<BaseT, typename TRemoveReference<TargetT>::Type>, TargetT&&>::Type
 	{
 		return Forward<TargetT>(target);
 	}
@@ -42,7 +42,7 @@ namespace Detail
 	template<typename BaseT, typename TargetT>
 	constexpr auto DereferenceIfNotRelated(TargetT&& target)
 		KOR_NOEXCEPT_EXPR(*Forward<TargetT>(target))
-		-> typename TEnableIf<!TIsBaseOf<BaseT, typename TRemoveReference<TargetT>::Type>::Value, decltype(*Forward<TargetT>(target))>::Type
+		-> typename TEnableIf<!IsBaseOf_V<BaseT, typename TRemoveReference<TargetT>::Type>, decltype(*Forward<TargetT>(target))>::Type
 	{
 		return *Forward<TargetT>(target);
 	}

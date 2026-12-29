@@ -278,7 +278,7 @@ namespace Detail
 
 		void Swap(TBitArrayStorage& other) noexcept
 		{
-			if constexpr (!TIsEmpty<AllocatorT>::Value)
+			if constexpr (!IsEmpty_V<AllocatorT>)
 			{
 				KOR_NAMESPACE::Swap(Allocator, other.Allocator);
 			}
@@ -415,7 +415,7 @@ namespace Detail
 		{
 			KOR_ASSERT(this != &other && other.Num > 0);
 
-			if constexpr (!TIsEmpty<AllocatorType>::Value) // EBO optimization
+			if constexpr (!IsEmpty_V<AllocatorType>) // EBO optimization
 			{
 				if constexpr (HasItems)
 				{
@@ -455,7 +455,7 @@ namespace Detail
 				if (ReservedNum > 0) Deallocate();
 			}
 
-			if constexpr (!TIsEmpty<AllocatorType>::Value) // EBO optimization
+			if constexpr (!IsEmpty_V<AllocatorType>) // EBO optimization
 			{
 				Allocator = Move(other.Allocator);
 			}

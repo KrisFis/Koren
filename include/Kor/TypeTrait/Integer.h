@@ -21,7 +21,7 @@ struct TLimits
 	static_assert(IsInteger_V<T> || IsCharacter_V<T>, "TLimits accepts only integer and character types");
 	static_assert(IsSame_V<T, typename TClean<T>::Type>, "TLimits accepts only clean types");
 
-	static constexpr bool IsSigned = TIsSigned<T>::Value;
+	static constexpr bool IsSigned = IsSigned_V<T>;
 	static constexpr uint32 Bits = sizeof(T) * 8 - (IsSigned ? 1 : 0);
 
 	static constexpr T Max = (T)(~(uint64)0 >> (64 - Bits));

@@ -206,7 +206,7 @@ KOR_FORCEINLINE void* SMemoryOps::Copy(void* dest, const void* src, uint64 size)
 template<typename T> 
 KOR_FORCEINLINE void SMemoryOps::CopyConstruct(T* dest, const T* src, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyCopyable<T>::Value)
+	if constexpr (!IsTriviallyCopyable_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -225,7 +225,7 @@ KOR_FORCEINLINE void SMemoryOps::CopyConstruct(T* dest, const T* src, uint64 num
 template<typename T> 
 KOR_FORCEINLINE void SMemoryOps::CopyAssign(T* dest, const T* src, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyCopyable<T>::Value)
+	if constexpr (!IsTriviallyCopyable_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -248,7 +248,7 @@ KOR_FORCEINLINE void* SMemoryOps::Move(void* dest, const void* src, uint64 size)
 template<typename T> 
 KOR_FORCEINLINE void SMemoryOps::MoveConstruct(T* dest, T* src, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyMovable<T>::Value)
+	if constexpr (!IsTriviallyMovable_V<T>)
 	{
 		if (dest < src)
 		{
@@ -281,7 +281,7 @@ KOR_FORCEINLINE void SMemoryOps::MoveConstruct(T* dest, T* src, uint64 num) noex
 template<typename T> 
 KOR_FORCEINLINE void SMemoryOps::MoveAssign(T* dest, T* src, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyMovable<T>::Value)
+	if constexpr (!IsTriviallyMovable_V<T>)
 	{
 		if (dest < src)
 		{
@@ -325,7 +325,7 @@ template<typename T, typename R>
 KOR_FORCEINLINE void SMemoryOps::FillConstruct(T* ptr, const R& val, uint64 num) noexcept
 {
 	// Bitwise-fill can only take 1 byte (although Win and POSIX api takes 4 bytes)
-	if constexpr (!(TIsTriviallyCopyable<T>::Value && sizeof(R) == 1))
+	if constexpr (!(IsTriviallyCopyable_V<T> && sizeof(R) == 1))
 	{
 		while (num-- > 0)
 		{
@@ -343,7 +343,7 @@ template<typename T, typename R>
 KOR_FORCEINLINE void SMemoryOps::FillAssign(T* ptr, const R& val, uint64 num) noexcept
 {
 	// Bitwise-fill can only take 1 byte (although Win and POSIX api takes 4 bytes)
-	if constexpr (!(TIsTriviallyCopyable<T>::Value && sizeof(R) == 1))
+	if constexpr (!(IsTriviallyCopyable_V<T> && sizeof(R) == 1))
 	{
 		while (num-- > 0)
 		{
@@ -365,7 +365,7 @@ KOR_FORCEINLINE void* SMemoryOps::Zero(void* ptr, uint64 size) noexcept
 template<typename T> 
 KOR_FORCEINLINE void SMemoryOps::ZeroConstruct(T* ptr, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyDefaultConstructible<T>::Value)
+	if constexpr (!IsTriviallyDefaultConstructible_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -382,7 +382,7 @@ KOR_FORCEINLINE void SMemoryOps::ZeroConstruct(T* ptr, uint64 num) noexcept
 template<typename T> 
 KOR_FORCEINLINE void SMemoryOps::ZeroAssign(T* ptr, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyDefaultConstructible<T>::Value)
+	if constexpr (!IsTriviallyDefaultConstructible_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -419,7 +419,7 @@ inline void SMemoryOps::Swap(void* lhs, void* rhs, uint64 size) noexcept
 template<typename T, typename R>
 KOR_FORCEINLINE void SMemoryOps::Swap(T* lhs, R* rhs, uint64 num) noexcept
 {
-	if constexpr (TIsTriviallyMovable<T>::Value)
+	if constexpr (IsTriviallyMovable_V<T>)
 	{
 		if (sizeof(T) * num > KOR_BUFFER_SIZE_SMALL)
 		{
@@ -447,7 +447,7 @@ KOR_FORCEINLINE int32 SMemoryOps::Compare(const void* lhs, const void* rhs, uint
 template<typename T, typename R>
 KOR_FORCEINLINE int32 SMemoryOps::Compare(const T* lhs, const R* rhs, uint64 num) noexcept
 {
-	if constexpr (!TIsFundamental<T>::Value && !IsEnum_V<T>)
+	if constexpr (!IsFundamental_V<T> && !IsEnum_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -472,7 +472,7 @@ KOR_FORCEINLINE bool SMemoryOps::IsEqual(const void* lhs, const void* rhs, uint6
 template<typename T, typename R>
 KOR_FORCEINLINE bool SMemoryOps::IsEqual(const T* lhs, const R* rhs, uint64 num) noexcept
 {
-	if constexpr (!TIsFundamental<T>::Value && !IsEnum_V<T>)
+	if constexpr (!IsFundamental_V<T> && !IsEnum_V<T>)
 	{
 		while (num-- > 0)
 		{
@@ -495,7 +495,7 @@ KOR_FORCEINLINE void SMemoryOps::Construct(T* ptr, ArgsT&&... Args) noexcept
 {
 	if constexpr (sizeof...(ArgsT) == 0)
 	{
-		if constexpr (!TIsTriviallyDefaultConstructible<T>::Value)
+		if constexpr (!IsTriviallyDefaultConstructible_V<T>)
 		{
 			::new((void*) ptr) T();
 		}
@@ -514,13 +514,13 @@ KOR_FORCEINLINE void SMemoryOps::Construct(T* ptr, ArgsT&&... Args) noexcept
 		if constexpr (sizeof...(ArgsT) == 1 &&
 			IsSameAsT &&
 			IsRValueArg &&
-			TIsTriviallyMovable<T>::Value)
+			IsTriviallyMovable_V<T>)
 		{
 			SPlatformMemoryOps::Move(ptr, (const void*)&Args..., sizeof(T));
 		}
 		else if constexpr (sizeof...(ArgsT) == 1 &&
 			IsSameAsT &&
-			TIsTriviallyCopyable<T>::Value)
+			IsTriviallyCopyable_V<T>)
 		{
 			SPlatformMemoryOps::Copy(ptr, (const void*)&Args..., sizeof(T));
 		}
@@ -535,7 +535,7 @@ KOR_FORCEINLINE void SMemoryOps::Construct(T* ptr, ArgsT&&... Args) noexcept
 template<typename T>
 KOR_FORCEINLINE void SMemoryOps::DefaultConstruct(T* ptr, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyDefaultConstructible<T>::Value)
+	if constexpr (!IsTriviallyDefaultConstructible_V<T>)
 	{
 		while(num-- > 0)
 		{
@@ -552,7 +552,7 @@ KOR_FORCEINLINE void SMemoryOps::DefaultConstruct(T* ptr, uint64 num) noexcept
 template<typename T>
 KOR_FORCEINLINE void SMemoryOps::Destruct(T* ptr, uint64 num) noexcept
 {
-	if constexpr (!TIsTriviallyDestructible<T>::Value)
+	if constexpr (!IsTriviallyDestructible_V<T>)
 	{
 		while (num-- > 0)
 		{

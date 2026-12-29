@@ -29,7 +29,7 @@ namespace Detail::Allocator
 
 	struct SAnyInteger
 	{
-		template<typename IntegerT, typename = TEnableIf<TIsIntegral<IntegerT>::Value>>
+		template<typename IntegerT, typename = TEnableIf<IsIntegral_V<IntegerT>>>
 		operator IntegerT() const;
 	};
 

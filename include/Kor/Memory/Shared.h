@@ -46,7 +46,7 @@ public:
 
 	KOR_FORCEINLINE operator bool() const { return IsValid(); }
 
-	template<typename OtherT, typename TEnableIf<TIsBaseOf<OtherT, T>::Value>::Type* = nullptr>
+	template<typename OtherT, typename TEnableIf<IsBaseOf_V<OtherT, T>>::Type* = nullptr>
 	KOR_FORCEINLINE explicit operator TSharedPtr<OtherT>() const { return _referencerProxy.IsValid() ? TSharedPtr<OtherT>(*_referencerProxy) : nullptr; }
 
 	// Comparison operators
@@ -188,10 +188,10 @@ public:
 
 	KOR_FORCEINLINE operator bool() const { return IsValid(); }
 
-	template<typename OtherT, typename TEnableIf<TIsDerivedFrom<OtherT, T>::Value>::Type* = nullptr>
+	template<typename OtherT, typename TEnableIf<IsDerivedFrom_V<OtherT, T>>::Type* = nullptr>
 	KOR_FORCEINLINE operator TWeakPtr<OtherT>() const { return _referencerProxy.IsValid() ? TWeakPtr<OtherT>(*_referencerProxy) : nullptr; }
 
-	template<typename OtherT, typename TEnableIf<TIsBaseOf<OtherT, T>::Value>::Type* = nullptr>
+	template<typename OtherT, typename TEnableIf<IsBaseOf_V<OtherT, T>>::Type* = nullptr>
 	KOR_FORCEINLINE explicit operator TWeakPtr<OtherT>() const { return _referencerProxy.IsValid() ? TWeakPtr<OtherT>(*_referencerProxy) : nullptr; }
 
 	// Comparison operators [WeakPtr]
@@ -387,7 +387,7 @@ private:
 template<typename T, typename InstanceT = T>
 KOR_FORCEINLINE_DEBUG static TSharedPtr<T> MakeShareable(InstanceT* instance)
 {
-	static_assert(TIsDerivedFrom<InstanceT,T>::Value, "Instance type must be derived from return type");
+	static_assert(IsDerivedFrom_V<InstanceT,T>, "Instance type must be derived from return type");
 
 	Detail::CReferencerBase* referencer = Detail::NewCustomReferencer(instance);
 	TSharedPtr<T> newShared = TSharedPtr<T>(*referencer);
