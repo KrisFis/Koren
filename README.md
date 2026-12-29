@@ -16,9 +16,57 @@ Add `include/` to your project's include path and define exactly one build mode,
 
 ---
 
+## Quick Start
+
+Save this example as `main.cpp` alongside the `Koren/` directory. It adds a fourth element to a dynamic array and returns zero on success.
+
+```cpp
+#include "Kor/Kor.h"
+
+int main()
+{
+    Kor::TArray<Kor::int32> values = { 1, 2, 3 };
+    values.Add(4);
+
+    return values.GetNum() == 4 ? 0 : 1;
+}
+```
+
+For CMake, place this `CMakeLists.txt` next to `main.cpp`. This example uses Koren's Release mode for all configurations except Debug.
+
+```cmake
+cmake_minimum_required(VERSION 3.22)
+project(KorenExample LANGUAGES CXX)
+
+add_executable(example main.cpp)
+target_compile_features(example PRIVATE cxx_std_20)
+target_include_directories(example PRIVATE Koren/include)
+target_compile_definitions(example PRIVATE
+    $<IF:$<CONFIG:Debug>,KOR_BUILD_DEBUG=1,KOR_BUILD_RELEASE=1>
+)
+```
+
+Build the example from that directory with `cmake -S . -B build` followed by `cmake --build build`.
+
+---
+
+## Configuration
+
+Set these macros to `0` or `1` before including any Koren header. Use the same settings across all translation units in your program. See [Build.h](include/Kor/Core/Build.h) for the defaults.
+
+| Macro | Default | Effect when enabled |
+|:------|:--------|:--------------------|
+| `KOR_USE_UNICODE` | `1` on Windows, `0` elsewhere | Use wide characters for `tchar` and `KOR_TEXT`. |
+| `KOR_USE_ASSERT` | `1` in Debug, `0` in Release | Enable runtime assertion checks. |
+| `KOR_ALLOW_STATIC_TESTS` | `1` | Include compile-time tests using `static_assert`. |
+| `KOR_DEFAULT_WARNING_SUPPRESS` | `1` | Apply the platform's default warning suppressions. |
+| `KOR_USE_NAMESPACE` | `1` | Place library declarations in the `Kor` namespace. |
+
+---
+
 ## Namespace
 
-All library types live under the `Kor::` namespace. The name comes from *Koren* - Czech for *root*.
+By default, Koren declares its types in the `Kor` namespace. The name comes from *Koren* - Czech for *root*. If you set `KOR_USE_NAMESPACE=0`, the types live in the global namespace and you can omit `Kor::` from the examples.
 
 ```cpp
 #include "Kor/Kor.h"
@@ -26,6 +74,18 @@ All library types live under the `Kor::` namespace. The name comes from *Koren* 
 Kor::TArray<Kor::int32> myArray;
 Kor::SString myStr = KOR_TEXT("Hello World!");
 ```
+
+---
+
+## Naming Conventions
+
+| Prefix or suffix | Meaning | Example |
+|:-----------------|:--------|:--------|
+| `T` | Type template | `TArray` |
+| `S` | Struct | `SMemoryOps` |
+| `E` | Enumeration | `ESearchCase` |
+| `KOR_` | Preprocessor macro | `KOR_ASSERT` |
+| `_V` | Variable template | `IsTArray_V` |
 
 ---
 
@@ -210,3 +270,9 @@ Personal reasons mostly - I wanted to understand how these things work at the im
 
 ### Can I use it in my own project?
 Yes, feel free. Keep in mind it's opinionated and shaped around my workflows.
+
+---
+
+## License
+
+Koren is distributed under the [MIT License](LICENSE).
