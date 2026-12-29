@@ -5,10 +5,9 @@
 
 #include "Kor/KorMinimal.h"
 #include "Kor/TypeTrait/Integer.h"
+#include "Kor/Utility/Assert.h"
 
 #include KOR_PLATFORM_HEADER_FROM(Kor/Platform, Math)
-
-#include <cmath>
 
 KOR_NAMESPACE_BEGIN
 
@@ -55,16 +54,26 @@ struct SMathOps
 	// Remaps value from [lowA, highA] to [lowB, highB]; requires lowA != highA.
 	template<typename T> static constexpr T Map(T value, T lowA, T highA, T lowB, T highB) noexcept;
 
-	// CRT wrappers
-	// * Runtime only; domain errors follow the CRT (NaN / infinity).
+	// Rounding, powers, roots, and logarithms
 	// -------------------------------------------------------------------------
 
-	template<typename T> static T Floor(T value) noexcept;
-	template<typename T> static T Ceil(T value) noexcept;
+	// Koren integer inputs are returned exactly and support constant evaluation.
+	// Floating-point rounding is runtime only.
+	template<typename T> static constexpr T Floor(T value) noexcept;
+	template<typename T> static constexpr T Ceil(T value) noexcept;
+
+	// For finite inputs, a negative base requires a whole-number exponent
+	// and a zero base requires a nonnegative exponent for a finite result.
 	template<typename T> static T Pow(T value, T exp) noexcept;
+
+	// The real-valued domain is value >= 0.
 	template<typename T> static T Sqrt(T value) noexcept;
+
+	// A positive argument is required for a finite logarithm.
 	template<typename T> static T LogE(T value) noexcept;
 	template<typename T> static T Log2(T value) noexcept;
+
+	// Intended for floating-point types. Use value > 0 and base > 0 with base != 1.
 	template<typename T> static T LogX(T base, T value) noexcept;
 
 	// Bit scans

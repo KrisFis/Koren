@@ -5,6 +5,10 @@
 
 namespace Detail
 {
+	// Floating-point inputs keep their precision. Other inputs use double.
+	template<typename T>
+	using TMathArgument = typename TChoose<TIsFloating<T>::Value, T, double>::Type;
+
 	enum class EBitCountDir : uint8 { Leading = 0, Trailing };
 
 	template<EBitCountDir Dir = EBitCountDir::Leading, typename T>
@@ -107,39 +111,42 @@ KOR_FORCEINLINE constexpr T SMathOps::Map(T value, T lowA, T highA, T lowB, T hi
 }
 
 template<typename T>
-KOR_INLINE T SMathOps::Floor(T value) noexcept
+KOR_INLINE constexpr T SMathOps::Floor(T value) noexcept
 {
-	return floor(value);
+	if constexpr (TIsInteger<T>::Value) return value;
+	else return SPlatformMathOps::Floor(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
-KOR_INLINE T SMathOps::Ceil(T value) noexcept
+KOR_INLINE constexpr T SMathOps::Ceil(T value) noexcept
 {
-	return ceil(value);
+	if constexpr (TIsInteger<T>::Value) return value;
+	else return SPlatformMathOps::Ceil(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
 KOR_INLINE T SMathOps::Pow(T value, T exp) noexcept
 {
-	return pow(value, exp);
+	using ArgumentT = Detail::TMathArgument<T>;
+	return SPlatformMathOps::Pow(static_cast<ArgumentT>(value), static_cast<ArgumentT>(exp));
 }
 
 template<typename T>
 KOR_INLINE T SMathOps::Sqrt(T value) noexcept
 {
-	return sqrt(value);
+	return SPlatformMathOps::Sqrt(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
 KOR_INLINE T SMathOps::LogE(T value) noexcept
 {
-	return log(value);
+	return SPlatformMathOps::LogE(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
 KOR_INLINE T SMathOps::Log2(T value) noexcept
 {
-	return log2(value);
+	return SPlatformMathOps::Log2(static_cast<Detail::TMathArgument<T>>(value));
 }
 
 template<typename T>
