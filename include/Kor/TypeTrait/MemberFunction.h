@@ -14,7 +14,7 @@ KOR_NAMESPACE_BEGIN
 // * Everything below is a thin wrapper over its members, so each function type is deduced only once
 // * Specializations are emitted from one qualifier matrix (cv x ref x noexcept = 24 shapes)
 // * Only pointers to non-overloaded member functions are supported (C-style variadics are not)
-// * Primary template only has "Valid = false", every other member exists only when "Valid = true"
+// * Pass false as the second template argument to probe unsupported signatures without a diagnostic
 // * Strip and Add members are lazy holders, the resulting type is read through "::Type"
 //
 // template<typename Fn>

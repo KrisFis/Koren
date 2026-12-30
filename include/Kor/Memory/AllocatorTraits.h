@@ -6,6 +6,7 @@
 #include "Kor/Memory/Minimal.h"
 
 #include "Kor/Memory/Detail/AllocatorTraitsDetail.h"
+#include "Kor/TypeTrait/Decay.h"
 #include "Kor/Utility/SizeAlignOf.h"
 
 KOR_NAMESPACE_BEGIN
@@ -14,25 +15,34 @@ KOR_NAMESPACE_BEGIN
 // * Checks whether type follows AllocatorFamily concept
 
 template<typename FamilyT>
-using TIsAllocatorFamily = Detail::Allocator::TIsFamily<FamilyT>;
+concept IsAllocatorFamily_C = Detail::Allocator::IsAllocatorFamily_C<FamilyT>;
+
+template<typename FamilyT>
+inline constexpr bool IsAllocatorFamily_V = IsAllocatorFamily_C<FamilyT>;
+
+template<typename FamilyT>
+struct TIsAllocatorFamily : TBoolValue<IsAllocatorFamily_V<FamilyT>> {};
 
 // [Is Allocator]
 // * Checks whether type follows Allocator concept
 
 template<typename AllocatorT>
-using TIsAllocator = Detail::Allocator::TIsAllocator<AllocatorT>;
+concept IsAllocator_C = Detail::Allocator::IsAllocator_C<AllocatorT>;
+
+template<typename AllocatorT>
+inline constexpr bool IsAllocator_V = IsAllocator_C<AllocatorT>;
+
+template<typename AllocatorT>
+struct TIsAllocator : TBoolValue<IsAllocator_V<AllocatorT>> {};
 
 // [Allocator Family Traits]
 // * Traits for allocator family (not suitable for allocator)
 
-template<typename FamilyT>
+template<IsAllocatorFamily_C FamilyT>
 struct TAllocatorFamilyTraits
 {
-	static_assert(TIsAllocatorFamily<FamilyT>::Value, "T is not an allocator family type");
-
 	// Size type used by the allocator family
-	// * Gets type from FamilyT::SizeType or asserts
-	using SizeType = typename Detail::Allocator::TSizeTypeOfValidated<FamilyT>::Type;
+	using SizeType = typename FamilyT::SizeType;
 
 	// Get untyped allocator type lazily
 	// * Asserts on resolve if allocator is not supported
@@ -47,18 +57,14 @@ struct TAllocatorFamilyTraits
 // [Allocator Traits]
 // * Traits for Allocator (not suitable for AllocatorFamily)
 
-template<typename T>
+template<IsAllocator_C T>
 struct TAllocatorTraits
 {
-	static_assert(TIsAllocator<T>::Value, "T is not an allocator type");
+	// Size type inferred from the first parameter of Allocate
+	using SizeType = Detail::Allocator::TAllocateSizeType<T>;
 
-	// Size type used by the allocator
-	// * Infers type from first argument of "Allocate" method
-	using SizeType = typename Detail::Allocator::TAllocateFunctionTraits<T>::template ArgType<0>;
-
-	// Pointer type used by the allocator
-	// * Infers type from return type of "Allocate" method
-	using PointerType = typename Detail::Allocator::TAllocateFunctionTraits<T>::ReturnType;
+	// Pointer type inferred from the return type of Allocate
+	using PointerType = Detail::Allocator::TAllocatePointerType<T>;
 
 	// Allocator type for ease of use
 	using AllocatorType = T;
@@ -77,16 +83,16 @@ struct TAllocatorTraits
 	enum
 	{
 		// Whether allocator allows "Alignment" parameter
-		NeedsAlignment = Detail::Allocator::TAllocateFunctionTraits<T>::Arity >= 2,
+		NeedsAlignment = Detail::Allocator::NeedsAlignment_V<T>,
 
 		// Whether allocator exposes "Reallocate" method
-		SupportsReallocate = Detail::Allocator::HasReallocate<T>,
+		SupportsReallocate = Detail::Allocator::SupportsReallocate_V<T>,
 
 		// Whether allocator exposed "CalculateGrow" method
-		SupportsGrowPolicy = Detail::Allocator::HasCalculateGrow<T>,
+		SupportsGrowPolicy = Detail::Allocator::SupportsGrowPolicy_V<T>,
 
 		// Whether allocator exposed "CalculateShrink" method
-		SupportsShrinkPolicy = Detail::Allocator::HasCalculateShrink<T>,
+		SupportsShrinkPolicy = Detail::Allocator::SupportsShrinkPolicy_V<T>,
 
 		// Whether allocator is typed allocator
 		IsTyped = !IsVoid_V<ElementType>,

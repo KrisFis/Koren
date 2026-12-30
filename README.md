@@ -87,6 +87,7 @@ Kor::CString myStr = KOR_TEXT("Hello World!");
 | `E` | Enumeration | `ESearchCase` |
 | `KOR_` | Preprocessor macro | `KOR_ASSERT` |
 | `_V` | Variable template | `IsTArray_V` |
+| `_C` | C++20 concept | `IsAllocator_C` |
 
 ---
 
@@ -198,7 +199,7 @@ struct MyFamily
     using Untyped = Typed<void>;
 };
  
-static_assert(Kor::TIsAllocatorFamily<MyFamily>::Value);
+static_assert(Kor::IsAllocatorFamily_C<MyFamily>);
 ```
 
 Optional methods and the `alignment` parameter can be omitted; `TAllocatorOps` fills in the gaps. See `Kor/Memory/Allocator.h` for the full contract.

@@ -5,6 +5,7 @@
 
 #include "Kor/Container/Minimal.h"
 
+#include "Kor/Container/Detail/ContainerTraitsDetail.h"
 #include "Kor/TypeTrait/Property.h"
 
 KOR_NAMESPACE_BEGIN
@@ -44,6 +45,9 @@ struct TContainerTraits;
 // [Is Container]
 // * Checks whether specific type is a container (defines TContainerTraits)
 template<typename T>
-struct TIsContainer : TBoolValue<IsComplete_V<TContainerTraits<T>>> {};
+inline constexpr bool IsContainer_V = IsComplete_V<TContainerTraits<T>>;
+
+template<typename T>
+struct TIsContainer : TBoolValue<IsContainer_V<T>> {};
 
 KOR_NAMESPACE_END

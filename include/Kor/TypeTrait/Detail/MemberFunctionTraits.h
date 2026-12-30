@@ -51,15 +51,15 @@ namespace Detail
 #undef KOR_X
 }
 
-template<typename Fn>
+template<typename Fn, bool DiagnoseInvalid = true>
 struct TMemberFunctionTraits
 {
-	static_assert(TAlwaysFalse<Fn>::Value, "Fn must be a pointer to member function");
+	static_assert(!DiagnoseInvalid || TAlwaysFalse<Fn>::Value, "Fn must be a pointer to member function");
 };
 
 #define KOR_X(K, V, Rf, Nx, bK, bV, bL, bR, bNx)																\
-template<typename R, typename Cls, typename... Args>															\
-struct TMemberFunctionTraits<R (Cls::*)(Args...) K V Rf Nx>														\
+template<typename R, typename Cls, bool DiagnoseInvalid, typename... Args>															\
+struct TMemberFunctionTraits<R (Cls::*)(Args...) K V Rf Nx, DiagnoseInvalid>														\
 {																												\
 	using ReturnType = R;																						\
 	using ClassType  = Cls;																						\
