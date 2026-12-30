@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Kor/TypeTrait/Minimal.h"
+
 #include "Kor/TypeTrait/Category.h"
 
 KOR_NAMESPACE_BEGIN

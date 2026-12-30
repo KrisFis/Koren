@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Kor/Core/Build.h"
+#include "Kor/IO/Minimal.h"
 
 #include <io.h>
 

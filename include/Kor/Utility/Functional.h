@@ -4,6 +4,8 @@
 #pragma once
 
 #include "Kor/Utility/Minimal.h"
+
+#include "Kor/TypeTrait/Relationship.h"
 #include "Kor/Utility/Forward.h"
 
 KOR_NAMESPACE_BEGIN

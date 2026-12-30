@@ -4,9 +4,10 @@
 #pragma once
 
 #include "Kor/TypeTrait/Minimal.h"
-#include "Kor/TypeTrait/Qualifier.h"
+
 #include "Kor/TypeTrait/Composite.h"
 #include "Kor/TypeTrait/Property.h"
+#include "Kor/TypeTrait/Qualifier.h"
 
 KOR_NAMESPACE_BEGIN
 

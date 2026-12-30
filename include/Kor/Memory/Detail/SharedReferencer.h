@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Kor/Core/Minimal.h"
+#include "Kor/Memory/Minimal.h"
 
 #include "Kor/Utility/Assert.h"
 #include "Kor/Utility/Invoke.h"

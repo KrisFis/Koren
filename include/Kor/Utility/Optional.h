@@ -3,9 +3,11 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/Utility/Minimal.h"
 
+#include "Kor/Archive/Archive.h"
 #include "Kor/Memory/Bytes.h"
+#include "Kor/Utility/Forward.h"
 
 KOR_NAMESPACE_BEGIN
 

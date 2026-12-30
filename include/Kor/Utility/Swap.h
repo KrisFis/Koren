@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "Kor/Utility/Minimal.h"
+
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/TypeTrait/Macros/HasFieldCheck.h"
 

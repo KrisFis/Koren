@@ -6,8 +6,8 @@
 #include "Kor/Container/Minimal.h"
 
 #include "Kor/Memory/AllocatorOps.h"
-
 #include "Kor/Utility/Invoke.h"
+#include "Kor/Utility/Swap.h"
 
 KOR_NAMESPACE_BEGIN
 

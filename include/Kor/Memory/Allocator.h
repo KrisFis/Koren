@@ -6,9 +6,7 @@
 #include "Kor/Memory/Minimal.h"
 
 #include "Kor/Memory/MemoryOps.h"
-
 #include "Kor/TypeTrait/Integer.h"
-
 #include "Kor/Utility/SizeAlignOf.h"
 
 KOR_NAMESPACE_BEGIN

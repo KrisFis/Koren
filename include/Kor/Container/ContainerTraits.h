@@ -3,46 +3,69 @@
 
 #pragma once
 
-#include "Kor/Core/Minimal.h"
-#include "Kor/TypeTrait/Property.h"
+#include "Kor/Container/Minimal.h"
+
+#include "Kor/Container/Detail/ContainerTraitsDetail.h"
+#include "Kor/Memory/IteratorTraits.h"
+#include "Kor/TypeTrait/Qualifier.h"
 
 KOR_NAMESPACE_BEGIN
 
-// [Container Traits Base]
-// * Shared defaults for container trait specializations.
-// * Specializations of TContainerTraits should inherit from this and override as needed.
+// [ Is Container ]
+// Checks for a non-void logical element type, an integral size type, and matching begin and end
+// iterator types on both mutable and const instances after removing references and top-level cv-qualifiers.
 
 template<typename T>
-struct TContainerTraitsBase
+concept IsContainer_C = Detail::Container::IsContainer_C<typename TClean<T>::Type>;
+
+template<typename T>
+inline constexpr bool IsContainer_V = IsContainer_C<T>;
+
+template<typename T>
+struct TIsContainer : TBoolValue<IsContainer_V<T>> {};
+
+// [ TContainerTraits ]
+// Exposes the types and capabilities of a type satisfying `IsContainer_C`.
+
+template<IsContainer_C T>
+struct TContainerTraits
 {
-	using ElementType = void;
-	using AllocatorType = void;
-	using SizeType = void;
+	// Types
+	// -------------------------------------------------------------------------
+
+	using ContainerType = typename TClean<T>::Type;
+
+	// Logical element exposed by iteration, such as bool for a packed bit array.
+	using ElementType = typename ContainerType::ElementType;
+
+	// Type used for logical element counts and indices.
+	using SizeType = typename ContainerType::SizeType;
+
+	// Iterator types
+	// -------------------------------------------------------------------------
+
+	using IteratorType = Detail::Container::TIterator<ContainerType>;
+	using ConstIteratorType = Detail::Container::TIterator<const ContainerType>;
+
+	// Dereference results may be references or proxy values.
+	using ReferenceType = typename TIteratorTraits<IteratorType>::ReferenceType;
+	using ConstReferenceType = typename TIteratorTraits<ConstIteratorType>::ReferenceType;
+
+	// Allocator types
+	// -------------------------------------------------------------------------
+
+	// Each alias uses the container's declaration when present and defaults to void.
+	using AllocatorFamilyType = typename Detail::Container::TAllocatorFamily<ContainerType>::Type;
+	using AllocatorType = typename Detail::Container::TAllocator<ContainerType>::Type;
+
+	// Capability flags
+	// -------------------------------------------------------------------------
 
 	enum
 	{
-		InlineMemory = false,
+		// Opt-in guarantee that iteration accesses adjacent logical elements by lvalue reference.
+		IsContiguous = Detail::Container::IsContiguous_V<ContainerType>,
 	};
 };
-
-// [Container Traits]
-// * Defines meta about a container type.
-// * Is intentionally left as forward declare
-//
-// Example Declaration:
-//
-// template<>
-// struct TContainerTraits<MyContainer> : TContainerTraitsBase<MyContainer>
-// {
-//    using AllocatorType = typename MyContainer::AllocatorType;
-//    enum { InlineMemory = true }
-// }
-template<typename T>
-struct TContainerTraits;
-
-// [Is Container]
-// * Checks whether specific type is a container (defines TContainerTraits)
-template<typename T>
-struct TIsContainer : TBoolValue<IsComplete_V<TContainerTraits<T>>> {};
 
 KOR_NAMESPACE_END

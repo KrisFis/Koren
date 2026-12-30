@@ -4,7 +4,6 @@
 #pragma once
 
 #include "Kor/Core/Minimal.h"
-
 #include "Kor/Utility/Assert.h"
 
 KOR_NAMESPACE_BEGIN

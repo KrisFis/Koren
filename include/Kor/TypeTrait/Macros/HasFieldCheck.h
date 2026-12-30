@@ -4,13 +4,15 @@
 #pragma once
 
 #include "Kor/TypeTrait/Minimal.h"
+
+#include "Kor/TypeTrait/Detail/FieldTypeFallback.h"
 #include "Kor/Utility/Forward.h"
 
-// HAS-MEMBER CHECK TRAITS (METHOD / MEMBER / TYPE / TEMPLATE)
+// HAS CHECK TRAITS (GLOBAL METHOD / MEMBER METHOD / MEMBER ADDRESS)
 // -------------------------------------------------------------------------
-// * Each macro generates a trait struct deriving from STrueValue or SFalseValue ("Value")
+// * Each HAS macro generates a trait struct deriving from STrueValue or SFalseValue ("Value")
 // * "Value" is true if the tested expression is well-formed for T, false otherwise
-// * Detection uses the TVoid / TVoidTemplate SFINAE idiom: the specialization only matches
+// * Detection uses the TVoid SFINAE idiom: the specialization only matches
 //   when the tested expression compiles, falling back to the primary (false) template otherwise
 // * T is tested as given: cv/ref qualifiers are NOT stripped (wrap with TClean<T>::Type at
 //   the call site if needed)
@@ -89,31 +91,39 @@
 	template<typename T, typename = void> struct TraitName : SFalseValue {};										\
 	template<typename T> struct TraitName<T, TVoid<decltype(&T::MemberName)>> : STrueValue {};
 
-// KOR_DEFINE_HAS_TEMPLATE_TRAIT(TraitName, TemplateName)
+// KOR_DEFINE_GET_TYPE_TRAIT(TraitName, TypeName[, FallbackType])
 // -------------------------------------------------------------------------
-// Tests whether T has a nested class/alias template named TemplateName taking type parameters
-// No arguments are supplied, so constrained templates are still detected
+// Exposes T::TypeName as Type if accessible, or FallbackType (defaults to void).
+// Found is true when the nested type is available, even if it equals the fallback.
 //
-// NOTE:
-// Does not detect non-template nested types, and does not match templates with non-type parameters (see TVoidTemplate)
-//
-// Example: KOR_DEFINE_HAS_TEMPLATE_TRAIT(THasTyped, Typed)
-//          THasTyped<SMyType>::Value
+// Example: KOR_DEFINE_GET_TYPE_TRAIT(TSizeTypeOrVoid, SizeType)
+//          TSizeTypeOrVoid<SMyType>::Type
+//          TSizeTypeOrVoid<SMyType>::Found
 
-#define KOR_DEFINE_HAS_TEMPLATE_TRAIT(TraitName, TemplateName)														\
-	template<typename T, typename = void> struct TraitName : SFalseValue {};										\
-	template<typename T> struct TraitName<T, TVoidTemplate<T::template TemplateName>> : STrueValue {};
+#define KOR_DEFINE_GET_TYPE_TRAIT(TraitName, TypeName, ...) \
+	template<typename T> struct TraitName : KOR_NAMESPACE::Detail::TFieldTypeFallback<__VA_ARGS__> {}; \
+	template<typename T> requires requires { typename T::TypeName; } \
+	struct TraitName<T> \
+	{ \
+		using Type = typename T::TypeName; \
+		static constexpr bool Found = true; \
+	};
 
-// KOR_DEFINE_HAS_TYPE_TRAIT(TraitName, TypeName)
+// KOR_DEFINE_GET_TEMPLATE_TYPE_TRAIT(TraitName, TemplateName[, FallbackType])
 // -------------------------------------------------------------------------
-// Tests whether T has a nested type named TypeName
+// Exposes T::TemplateName<ArgsT...> as Type if well-formed, or FallbackType (defaults to void).
+// Found is true when the supplied type arguments form a valid specialization.
 //
-// NOTE:
-// Does not detect nested templates (a template name is not a type), use KOR_DEFINE_HAS_TEMPLATE_TRAIT for those
-//
-// Example: KOR_DEFINE_HAS_TYPE_TRAIT(THasUntyped, Untyped)
-//          THasUntyped<SMyType>::Value
+// Example: KOR_DEFINE_GET_TEMPLATE_TYPE_TRAIT(TTypedOrVoid, Typed)
+//          TTypedOrVoid<SMyType, int>::Type
+//          TTypedOrVoid<SMyType, int>::Found
 
-#define KOR_DEFINE_HAS_TYPE_TRAIT(TraitName, TypeName)																\
-	template<typename T, typename = void> struct TraitName : SFalseValue {};										\
-	template<typename T> struct TraitName<T, TVoid<typename T::TypeName>> : STrueValue {};
+#define KOR_DEFINE_GET_TEMPLATE_TYPE_TRAIT(TraitName, TemplateName, ...) \
+	template<typename T, typename... ArgsT> \
+	struct TraitName : KOR_NAMESPACE::Detail::TFieldTypeFallback<__VA_ARGS__> {}; \
+	template<typename T, typename... ArgsT> requires requires { typename T::template TemplateName<ArgsT...>; } \
+	struct TraitName<T, ArgsT...> \
+	{ \
+		using Type = typename T::template TemplateName<ArgsT...>; \
+		static constexpr bool Found = true; \
+	};

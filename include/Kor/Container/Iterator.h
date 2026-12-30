@@ -4,7 +4,8 @@
 #pragma once
 
 #include "Kor/Container/Minimal.h"
-#include "Kor/Container/ContainerTraits.h"
+
+#include "Kor/TypeTrait/Qualifier.h"
 
 KOR_NAMESPACE_BEGIN
 
@@ -26,17 +27,13 @@ namespace Iterators::Container
 	class TIndexed
 	{
 		static constexpr bool Const = IsConst_V<ContainerT>;
-		using ContainerTraits = TContainerTraits<typename TRemoveConst<ContainerT>::Type>;
-
-		static_assert(!IsVoid_V<typename ContainerTraits::ElementType>, "ContainerT must define valid ElementType");
-		static_assert(!IsVoid_V<typename ContainerTraits::SizeType>, "ContainerT must define valid SizeType");
 		// Check ElementType& operator[](SizeType)
 		// Check IsValidIndex(SizeType)
 
 	public:
 		using ContainerType = typename TRemoveConst<ContainerT>::Type;
-		using ElementType = typename ContainerTraits::ElementType;
-		using SizeType = typename ContainerTraits::SizeType;
+		using ElementType = typename ContainerType::ElementType;
+		using SizeType = typename ContainerType::SizeType;
 		using AccessType = TChoose<Const, const ElementType, ElementType>::Type;
 
 		KOR_FORCEINLINE explicit TIndexed(ContainerT& container)

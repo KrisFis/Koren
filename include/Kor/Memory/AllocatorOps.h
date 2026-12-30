@@ -5,12 +5,10 @@
 
 #include "Kor/Memory/Minimal.h"
 
+#include "Kor/Math/MathOps.h"
 #include "Kor/Memory/Allocator.h"
 #include "Kor/Memory/AllocatorTraits.h"
 #include "Kor/Memory/MemoryOps.h"
-
-#include "Kor/Math/MathOps.h"
-
 #include "Kor/TypeTrait/Construct.h"
 
 KOR_NAMESPACE_BEGIN

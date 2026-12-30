@@ -8,14 +8,11 @@
 #include "Kor/Container/Algo.h"
 #include "Kor/Container/ArrayView.h"
 #include "Kor/Container/Detail/ArrayStorage.h"
-
 #include "Kor/Math/MathOps.h"
-
 #include "Kor/Memory/Allocator.h"
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
 #include "Kor/Memory/MemoryOps.h"
-
 #include "Kor/Utility/Invoke.h"
 #include "Kor/Utility/Swap.h"
 
@@ -56,6 +53,8 @@ public:
 
 	using IteratorType = ElementType*;
 	using ConstIteratorType = const ElementType*;
+
+	enum { IsContiguous = true };
 
 	// Constructors
 	// -------------------------------------------------------------------------

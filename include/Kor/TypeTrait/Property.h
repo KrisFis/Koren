@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Kor/TypeTrait/Minimal.h"
+
 #include "Kor/TypeTrait/Composite.h"
 #include "Kor/Utility/Forward.h"
 

@@ -3,7 +3,9 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/Memory/Minimal.h"
+
+#include "Kor/Archive/Archive.h"
 #include "Kor/Memory/Detail/SharedReferencer.h"
 #include "Kor/Memory/Detail/SharedTypeTraits.h"
 #include "Kor/TypeTrait/Relationship.h"

@@ -3,9 +3,12 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/String/Minimal.h"
+
+#include "Kor/TypeTrait/Minimal.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <wchar.h>
 
 KOR_NAMESPACE_BEGIN

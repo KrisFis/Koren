@@ -4,7 +4,6 @@
 #pragma once
 
 #include "Kor/Core/Minimal.h"
-
 #include "Kor/Utility/Detail/AssertHandler.h"
 
 // KOR_ASSERT(statement)

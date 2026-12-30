@@ -4,19 +4,17 @@
 #pragma once
 
 #include "Kor/Container/Minimal.h"
+
+#include "Kor/Container/ContainerTraits.h"
 #include "Kor/Container/Detail/BitArrayStorage.h"
-
 #include "Kor/Math/MathOps.h"
-
 #include "Kor/Memory/Allocator.h"
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
+#include "Kor/Memory/BitIterator.h"
 #include "Kor/Memory/BitReference.h"
 #include "Kor/Memory/MemoryOps.h"
-#include "Kor/Memory/BitIterator.h"
-
 #include "Kor/TypeTrait/Integer.h"
-
 #include "Kor/Utility/Swap.h"
 
 KOR_NAMESPACE_BEGIN
@@ -41,6 +39,7 @@ class TBitArray
 	static_assert(IsSigned_V<typename AllocatorFamilyTraits::SizeType>, "Allocator SizeType must be signed");
 
 public:
+	using ElementType = bool;
 	using WordType = WordT;
 	using AllocatorFamilyType = AllocatorFamilyT;
 

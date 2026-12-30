@@ -3,7 +3,8 @@
 
 #pragma once
 
-#include "Kor/KorMinimal.h"
+#include "Kor/Math/Minimal.h"
+
 #include "Kor/TypeTrait/Integer.h"
 #include "Kor/Utility/Assert.h"
 

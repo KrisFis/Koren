@@ -87,6 +87,7 @@ Kor::CString myStr = KOR_TEXT("Hello World!");
 | `E` | Enumeration | `ESearchCase` |
 | `KOR_` | Preprocessor macro | `KOR_ASSERT` |
 | `_V` | Variable template | `IsTArray_V` |
+| `_C` | C++20 concept | `IsAllocator_C` |
 
 ---
 
@@ -175,10 +176,10 @@ if (KOR_EXPECT(index < size))       // non-fatal - recoverable expectation
 
 ## Allocators
 
-Allocators are plain structs detected structurally (no base class, no virtuals). A family bundles a `SizeType` with typed and untyped allocators, and containers use them through `TAllocatorOps`, which handles alignment, growth policy, reallocation fallbacks, and element lifetime.
+The `IsAllocator_C` concept requires `Allocate` to take an integral count and return a pointer, and `Deallocate` to accept that pointer type. Both calls take an alignment argument if `Allocate` declares one. The `IsAllocatorFamily_C` concept requires a non-void `SizeType` and at least one non-void allocator type, `Untyped` or `Typed<Kor::uint8>`.
 
 ```cpp
-#include "Kor/Kor.h"
+#include "Kor/Memory/AllocatorTraits.h"
 
 struct MyFamily
 {
@@ -198,10 +199,76 @@ struct MyFamily
     using Untyped = Typed<void>;
 };
  
-static_assert(Kor::TIsAllocatorFamily<MyFamily>::Value);
+static_assert(Kor::IsAllocatorFamily_C<MyFamily>);
+static_assert(Kor::IsAllocator_C<MyFamily::Typed<int>>);
 ```
 
-Optional methods and the `alignment` parameter can be omitted; `TAllocatorOps` fills in the gaps. See `Kor/Memory/Allocator.h` for the full contract.
+Containers use `TAllocatorOps` to handle alignment, growth policy, reallocation fallbacks, and element lifetime. The optional methods and the `alignment` parameter can be omitted. See [Allocator.h](include/Kor/Memory/Allocator.h) for the full contract.
+
+---
+
+## Iterators
+
+The `IsIterator_C` concept checks the operations used by a range-for loop with a same-type end iterator. Dereferencing must produce a non-void result, prefix increment must be valid, and `it != end` must work as a condition.
+
+```cpp
+#include "Kor/Memory/IteratorTraits.h"
+
+template<typename T>
+struct TMyIterator
+{
+    T* Ptr;
+
+    T& operator*() const noexcept { return *Ptr; }
+
+    TMyIterator& operator++() noexcept
+    {
+        ++Ptr;
+        return *this;
+    }
+
+    bool operator!=(const TMyIterator& other) const noexcept
+    {
+        return Ptr != other.Ptr;
+    }
+};
+
+static_assert(Kor::IsIterator_C<TMyIterator<int>>);
+static_assert(Kor::IsSame_V<Kor::TIteratorTraits<TMyIterator<int>>::ReferenceType, int&>);
+```
+
+`TIteratorTraits` exposes the exact dereference result, which can be a reference or a proxy value. It takes `SizeType` from the iterator's alias if present, otherwise from the type of the difference between two iterators. It defaults to `void` when neither is available, as in this example. See [IteratorTraits.h](include/Kor/Memory/IteratorTraits.h) for the full contract.
+
+---
+
+## Containers
+
+The `IsContainer_C` concept requires a non-void `ElementType`, an integral `SizeType`, and `begin()` and `end()` on both mutable and const instances. Each pair must return the same iterator type after removing references and top-level qualifiers. The mutable and const pairs may use different iterator types.
+
+This fixed-size container uses `TMyIterator` from the previous example.
+
+```cpp
+#include "Kor/Container/ContainerTraits.h"
+
+struct SMyContainer
+{
+    using ElementType = int;
+    using SizeType = Kor::int32;
+
+    ElementType Values[3] = { 1, 2, 3 };
+
+    TMyIterator<ElementType> begin() noexcept { return { Values }; }
+    TMyIterator<ElementType> end() noexcept { return { Values + 3 }; }
+
+    TMyIterator<const ElementType> begin() const noexcept { return { Values }; }
+    TMyIterator<const ElementType> end() const noexcept { return { Values + 3 }; }
+};
+
+static_assert(Kor::IsContainer_C<SMyContainer>);
+static_assert(Kor::IsSame_V<Kor::TContainerTraits<SMyContainer>::ConstReferenceType, const int&>);
+```
+
+`TContainerTraits` exposes the element and size types along with the mutable and const iterator and dereference types. The optional `AllocatorFamilyType` and `AllocatorType` aliases default to `void`. See [ContainerTraits.h](include/Kor/Container/ContainerTraits.h) for the full contract.
 
 ---
 
