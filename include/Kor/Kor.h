@@ -11,10 +11,17 @@
 
 #include "Kor/KorMinimal.h"
 
+// Archive
+// -------------------------------------------------------------------------
+
 #include "Kor/Archive/Archive.h"
 #include "Kor/Archive/ArrayArchive.h"
 #include "Kor/Archive/FileArchive.h"
 #include "Kor/Archive/StdoutArchive.h"
+
+// Container
+// -------------------------------------------------------------------------
+
 #include "Kor/Container/Algo.h"
 #include "Kor/Container/Array.h"
 #include "Kor/Container/ArrayView.h"
@@ -22,8 +29,20 @@
 #include "Kor/Container/ContainerTraits.h"
 #include "Kor/Container/Iterator.h"
 #include "Kor/Container/Queue.h"
+
+// IO
+// -------------------------------------------------------------------------
+
 #include "Kor/IO/IOOps.h"
+
+// Math
+// -------------------------------------------------------------------------
+
 #include "Kor/Math/MathOps.h"
+
+// Memory
+// -------------------------------------------------------------------------
+
 #include "Kor/Memory/Allocator.h"
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
@@ -31,16 +50,25 @@
 #include "Kor/Memory/BitReference.h"
 #include "Kor/Memory/Bytes.h"
 #include "Kor/Memory/FixedAllocator.h"
+#include "Kor/Memory/IteratorTraits.h"
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/Memory/QueueAllocator.h"
 #include "Kor/Memory/SharedClass.h"
 #include "Kor/Memory/SharedPtr.h"
 #include "Kor/Memory/WeakPtr.h"
+
+// String
+// -------------------------------------------------------------------------
+
 #include "Kor/String/CharConstant.h"
 #include "Kor/String/CharOps.h"
 #include "Kor/String/String.h"
 #include "Kor/String/StringOps.h"
 #include "Kor/String/StringView.h"
+
+// TypeTrait
+// -------------------------------------------------------------------------
+
 #include "Kor/TypeTrait/CallTraits.h"
 #include "Kor/TypeTrait/Category.h"
 #include "Kor/TypeTrait/Composite.h"
@@ -56,6 +84,10 @@
 #include "Kor/TypeTrait/Qualifier.h"
 #include "Kor/TypeTrait/Relationship.h"
 #include "Kor/TypeTrait/String.h"
+
+// Utility
+// -------------------------------------------------------------------------
+
 #include "Kor/Utility/Assert.h"
 #include "Kor/Utility/Forward.h"
 #include "Kor/Utility/Functional.h"

@@ -7,6 +7,7 @@
 
 #include "Kor/Memory/BitReference.h"
 #include "Kor/TypeTrait/Integer.h"
+#include "Kor/TypeTrait/Property.h"
 #include "Kor/TypeTrait/Qualifier.h"
 #include "Kor/Utility/Assert.h"
 
@@ -41,6 +42,14 @@ public:
 
 	// Constants
 	// -------------------------------------------------------------------------
+
+	// Iterator subtraction uses SizeType, so signed distance requires a signed integer size.
+	static constexpr bool IsRandomAccess = []
+	{
+		if constexpr (IsInteger_V<SizeType>)
+			return IsSigned_V<SizeType>;
+		return false;
+	}();
 
 	static constexpr USizeType BitsPerWord = TLimits<CleanWordType>::Bits;
 	static_assert((BitsPerWord & (BitsPerWord - 1)) == 0, "BitsPerWord must be a power of two");
