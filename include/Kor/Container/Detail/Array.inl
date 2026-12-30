@@ -1031,19 +1031,3 @@ KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::ConstIteratorType TArray<Ele
 {
 	return _storage.Data + _storage.Num;
 }
-
-// Container traits
-// -------------------------------------------------------------------------
-
-template<typename ElementT, typename AllocatorFamilyT>
-struct TContainerTraits<TArray<ElementT, AllocatorFamilyT>>
-	: TContainerTraitsBase<TArray<ElementT, AllocatorFamilyT>>
-{
-	using Type = TArray<ElementT, AllocatorFamilyT>;
-
-	using ElementType = ElementT;
-	using AllocatorFamilyType = AllocatorFamilyT;
-	using SizeType = typename Type::SizeType;
-
-	enum { InlineMemory = true };
-};

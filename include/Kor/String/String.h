@@ -35,12 +35,17 @@ class TString
 
 public:
 	using CharType = CharT;
+	using ElementType = CharType;
 	using DataType = TArray<CharT>;
 
-	using SizeType = typename TContainerTraits<DataType>::SizeType;
+	using SizeType = typename DataType::SizeType;
+	using AllocatorFamilyType = typename DataType::AllocatorFamilyType;
+	using AllocatorType = typename DataType::AllocatorType;
 
 	using IteratorType = CharType*;
 	using ConstIteratorType = const CharType*;
+
+	enum { IsContiguous = true };
 
 	// Constructors
 	// -------------------------------------------------------------------------

@@ -973,20 +973,6 @@ KOR_FORCEINLINE typename TString<CharT>::ConstIteratorType TString<CharT>::end()
 	return *_data + (_data.GetNum() - 1);
 }
 
-// Container traits
-// -------------------------------------------------------------------------
-
-template<typename T>
-struct TContainerTraits<TString<T>>
-	: TContainerTraitsBase<TString<T>>
-{
-	using ElementType = T;
-	using AllocatorType = typename TContainerTraits<typename TString<T>::DataType>::AllocatorFamilyType;
-	using SizeType = typename TContainerTraits<typename TString<T>::DataType>::SizeType;
-
-	enum { InlineMemory = true };
-};
-
 // Archive operator<< && operator>>
 // -------------------------------------------------------------------------
 

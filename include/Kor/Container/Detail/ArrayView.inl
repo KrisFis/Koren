@@ -201,15 +201,3 @@ KOR_FORCEINLINE constexpr TArrayView<ElementT, SizeT>::IteratorType TArrayView<E
 
 template<typename T>
 TArrayView(std::initializer_list<T>) -> TArrayView<const T, int32>;
-
-template<typename ElementT, typename SizeT>
-struct TContainerTraits<TArrayView<ElementT, SizeT>>
-	: TContainerTraitsBase<TArrayView<ElementT, SizeT>>
-{
-	using Type = TArrayView<ElementT, SizeT>;
-
-	using ElementType = ElementT;
-	using SizeType = SizeT;
-
-	enum { InlineMemory = true };
-};

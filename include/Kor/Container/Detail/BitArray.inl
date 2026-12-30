@@ -463,19 +463,3 @@ KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType T
 {
 	return ConstIteratorType(_storage.Data, _storage.Num - 1);
 }
-
-// Container traits
-// -------------------------------------------------------------------------
-
-template<typename WordT, typename AllocatorFamilyT>
-struct TContainerTraits<TBitArray<WordT, AllocatorFamilyT>>
-	: TContainerTraitsBase<TBitArray<WordT, AllocatorFamilyT>>
-{
-	using Type = TBitArray<WordT, AllocatorFamilyT>;
-
-	using ElementType = bool;
-	using AllocatorFamilyType = AllocatorFamilyT;
-	using SizeType = typename Type::SizeType;
-
-	enum { InlineMemory = false };
-};

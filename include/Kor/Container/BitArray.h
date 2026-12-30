@@ -39,6 +39,7 @@ class TBitArray
 	static_assert(IsSigned_V<typename AllocatorFamilyTraits::SizeType>, "Allocator SizeType must be signed");
 
 public:
+	using ElementType = bool;
 	using WordType = WordT;
 	using AllocatorFamilyType = AllocatorFamilyT;
 

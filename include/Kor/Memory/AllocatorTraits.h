@@ -14,7 +14,7 @@ KOR_NAMESPACE_BEGIN
 // [ Is Allocator Family ]
 // Checks for a non-void `SizeType` and at least one non-void allocator type, `Untyped` or `Typed<uint8>`.
 // * `TAllocatorFamilyTraits` validates each allocator type when its `Type` is resolved.
-//
+
 template<typename FamilyT>
 concept IsAllocatorFamily_C = Detail::Allocator::IsAllocatorFamily_C<FamilyT>;
 
@@ -29,7 +29,7 @@ struct TIsAllocatorFamily : TBoolValue<IsAllocatorFamily_V<FamilyT>> {};
 // * Checks calls to `Allocate(count)` and `Deallocate(ptr)`, adding a `uint32` alignment argument to both
 //   calls when `Allocate` takes two parameters.
 // * For the full allocator contract, see `Allocator.h`.
-//
+
 template<typename AllocatorT>
 concept IsAllocator_C = Detail::Allocator::IsAllocator_C<AllocatorT>;
 
@@ -41,7 +41,7 @@ struct TIsAllocator : TBoolValue<IsAllocator_V<AllocatorT>> {};
 
 // [ TAllocatorFamilyTraits ]
 // Exposes the shared size type and resolves allocator types for a family satisfying `IsAllocatorFamily_C`.
-//
+
 template<IsAllocatorFamily_C FamilyT>
 struct TAllocatorFamilyTraits
 {
@@ -66,7 +66,7 @@ struct TAllocatorFamilyTraits
 
 // [ TAllocatorTraits ]
 // Exposes the types, element layout, and capabilities of a type satisfying `IsAllocator_C`.
-//
+
 template<IsAllocator_C T>
 struct TAllocatorTraits
 {

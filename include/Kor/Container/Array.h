@@ -54,6 +54,8 @@ public:
 	using IteratorType = ElementType*;
 	using ConstIteratorType = const ElementType*;
 
+	enum { IsContiguous = true };
+
 	// Constructors
 	// -------------------------------------------------------------------------
 

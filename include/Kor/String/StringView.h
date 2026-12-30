@@ -33,11 +33,14 @@ class TStringView
 
 public:
 	using CharType = CharT;
+	using ElementType = CharType;
 
 	using DataType = TConstArrayView<CharType>;
 	using SizeType = typename DataType::SizeType;
 
 	using IteratorType = typename DataType::IteratorType;
+
+	enum { IsContiguous = true };
 
 	// Constructors
 	// -------------------------------------------------------------------------

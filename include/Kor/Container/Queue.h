@@ -5,7 +5,6 @@
 
 #include "Kor/Container/Minimal.h"
 
-#include "Kor/Container/ContainerTraits.h"
 #include "Kor/Memory/AllocatorTraits.h"
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/Memory/QueueAllocator.h"
@@ -171,17 +170,6 @@ private:
 	}
 
 	AllocatorType _allocator = {};
-};
-
-template<typename ElementT, typename AllocatorT>
-struct TContainerTraits<TQueue<ElementT, AllocatorT>>
-	: TContainerTraitsBase<TQueue<ElementT, AllocatorT>>
-{
-	using ElementType = ElementT;
-	using AllocatorType = AllocatorT;
-	using SizeType = TAllocatorTraits<AllocatorT>::SizeType;
-
-	enum { InlineMemory = false };
 };
 
 KOR_NAMESPACE_END

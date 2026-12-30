@@ -285,17 +285,18 @@ KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, CArchive& otherA
 	return ar;
 }
 
-template<typename ContainerT>
-inline static typename TEnableIf<TIsContainer<ContainerT>::Value, CArchive&>::Type operator<<(CArchive& ar, const ContainerT& container)
+template<IsContainer_C ContainerT>
+inline static CArchive& operator<<(CArchive& ar, const ContainerT& container)
 {
 	using ContainerTT = TContainerTraits<ContainerT>;
-	if constexpr (ContainerTT::InlineMemory)
+	if constexpr (ContainerTT::IsContiguous && IsPointer_V<typename ContainerTT::ConstIteratorType>)
 	{
 		ar.Write(container.begin(), KOR_PTR_TYPED_DIFF(CArchive::SizeType, container.end(), container.begin()));
 	}
 	else
 	{
-		for (auto it = container.begin(); it != container.end(); ++it)
+		auto end = container.end();
+		for (auto it = container.begin(); it != end; ++it)
 		{
 			ar << *it;
 		}
@@ -304,19 +305,24 @@ inline static typename TEnableIf<TIsContainer<ContainerT>::Value, CArchive&>::Ty
 	return ar;
 }
 
-template<typename ContainerT>
-inline static typename TEnableIf<TIsContainer<ContainerT>::Value, CArchive&>::Type operator>>(CArchive& ar, ContainerT& container)
+template<IsContainer_C ContainerT>
+	requires requires(ContainerT& container, typename TContainerTraits<ContainerT>::SizeType count)
+	{
+		container.SetNum(count);
+	}
+inline static CArchive& operator>>(CArchive& ar, ContainerT& container)
 {
 	using ContainerTT = TContainerTraits<ContainerT>;
 	container.SetNum(ar.GetRemainingOffset<typename ContainerTT::ElementType>());
 
-	if constexpr (ContainerTT::InlineMemory)
+	if constexpr (ContainerTT::IsContiguous && IsPointer_V<typename ContainerTT::IteratorType>)
 	{
 		ar.Read(container.begin(), KOR_PTR_TYPED_DIFF(CArchive::SizeType, container.end(), container.begin()));
 	}
 	else
 	{
-		for (auto it = container.begin(); it != container.end(); ++it)
+		auto end = container.end();
+		for (auto it = container.begin(); it != end; ++it)
 		{
 			ar >> *it;
 		}

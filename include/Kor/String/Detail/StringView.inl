@@ -396,20 +396,6 @@ KOR_FORCEINLINE constexpr typename TStringView<CharT>::IteratorType TStringView<
 	return *_data + (_data.GetNum() - 1);
 }
 
-// Container traits
-// -------------------------------------------------------------------------
-
-template<typename T>
-struct TContainerTraits<TStringView<T>>
-	: TContainerTraitsBase<TStringView<T>>
-{
-	using ElementType = T;
-	using AllocatorType = void;
-	using SizeType = int32;
-
-	enum { InlineMemory = true };
-};
-
 // Archive operator<< && operator>>
 // -------------------------------------------------------------------------
 
