@@ -33,13 +33,13 @@ KOR_FORCEINLINE const typename TString<CharT>::CharType* TString<CharT>::GetChar
 template<typename CharT>
 KOR_FORCEINLINE typename TString<CharT>::CharType* TString<CharT>::GetChars() noexcept
 {
-	return _data;
+	return *_data;
 }
 
 template<typename CharT>
 KOR_FORCEINLINE const typename TString<CharT>::DataType& TString<CharT>::GetData() const noexcept
 {
-	return *_data;
+	return _data;
 }
 
 // Construction
@@ -971,23 +971,4 @@ template<typename CharT>
 KOR_FORCEINLINE typename TString<CharT>::ConstIteratorType TString<CharT>::end() const noexcept
 {
 	return *_data + (_data.GetNum() - 1);
-}
-
-// Archive operator<< && operator>>
-// -------------------------------------------------------------------------
-
-template<typename CharType>
-KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TString<CharType>& str)
-{
-	ar.Write(str.GetChars(), str.GetLength());
-	return ar;
-}
-
-template<typename CharType>
-KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TString<CharType>& str)
-{
-	typename TString<CharType>::DataType newData;
-	ar >> newData;
-	str = TString<CharType>(Move(newData));
-	return ar;
 }

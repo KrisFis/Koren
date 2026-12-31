@@ -42,7 +42,7 @@ public:
 	using ElementType = ElementT;
 	using SizeType = SizeT;
 
-	using ILType = std::initializer_list<typename TRemoveConst<ElementType>::Type>;
+	using ILType = TInitializerList<typename TRemoveConst<ElementType>::Type>;
 
 	using IteratorType = ElementType*;
 
@@ -185,6 +185,9 @@ private:
 
 template<typename ElementT, typename SizeT = int32>
 using TConstArrayView = TArrayView<const ElementT, SizeT>;
+
+template<typename T>
+TArrayView(TInitializerList<T>) -> TArrayView<const T, int32>;
 
 // [ Is TArrayView ]
 // Checks if type is TArrayView type

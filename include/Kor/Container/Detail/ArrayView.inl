@@ -200,6 +200,3 @@ KOR_FORCEINLINE constexpr TArrayView<ElementT, SizeT>::IteratorType TArrayView<E
 {
 	return _data + _num;
 }
-
-template<typename T>
-TArrayView(std::initializer_list<T>) -> TArrayView<const T, int32>;

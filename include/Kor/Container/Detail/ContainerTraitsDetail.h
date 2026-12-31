@@ -10,7 +10,9 @@
 #include "Kor/TypeTrait/Macros/HasFieldCheck.h"
 #include "Kor/TypeTrait/Qualifier.h"
 #include "Kor/TypeTrait/Relationship.h"
+#include "Kor/Utility/DataOf.h"
 #include "Kor/Utility/Forward.h"
+#include "Kor/Utility/NumOf.h"
 
 KOR_NAMESPACE_BEGIN
 
@@ -30,17 +32,6 @@ namespace Detail::Container
 		requires IsSame_V<TIterator<T>, TEndIterator<T>>;
 	};
 
-	template<typename T>
-	concept IsContainer_C = requires
-	{
-		typename T::ElementType;
-		typename T::SizeType;
-		requires !IsVoid_V<typename TClean<typename T::ElementType>::Type>;
-		requires IsIntegral_V<typename T::SizeType>;
-		requires IsIterable_C<T>;
-		requires IsIterable_C<const T>;
-	};
-
 	KOR_DEFINE_GET_TYPE_TRAIT(TAllocatorFamily, AllocatorFamilyType, void)
 	KOR_DEFINE_GET_TYPE_TRAIT(TAllocator, AllocatorType, void)
 
@@ -48,6 +39,32 @@ namespace Detail::Container
 	inline constexpr bool IsContiguous_V = requires
 	{
 		requires TBoolValue<static_cast<bool>(T::IsContiguous)>::Value;
+	};
+
+	template<typename T>
+	using TReference = typename TIteratorTraits<TIterator<T>>::ReferenceType;
+
+	template<typename T, typename ElementT>
+	concept HasContiguousData_C =
+		IsLValue_V<TReference<T>> &&
+		IsSame_V<typename TClean<TReference<T>>::Type, typename TRemoveConst<ElementT>::Type> &&
+		requires(T& container)
+		{
+			requires IsSame_V<decltype(DataOf(container)), typename TRemoveReference<TReference<T>>::Type*>;
+		};
+
+	template<typename T>
+	concept IsContainer_C = requires(const T& container)
+	{
+		typename T::ElementType;
+		typename T::SizeType;
+		requires !IsVoid_V<typename TClean<typename T::ElementType>::Type>;
+		requires IsIntegral_V<typename T::SizeType>;
+		requires IsIterable_C<T>;
+		requires IsIterable_C<const T>;
+		requires IsSame_V<decltype(NumOf(container)), typename T::SizeType>;
+		requires !IsContiguous_V<T> || (HasContiguousData_C<T, typename T::ElementType> &&
+			HasContiguousData_C<const T, typename T::ElementType>);
 	};
 }
 

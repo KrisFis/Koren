@@ -209,6 +209,9 @@ private:
 	DataType _data;
 };
 
+#include "Kor/String/Detail/StringView.inl"
+using CStringView = TStringView<tchar>;
+
 // [ Is TString View ]
 // Checks if type is TStringView type
 
@@ -216,9 +219,38 @@ template<typename T> inline constexpr bool IsTStringView_V = false;
 template<typename CharT> inline constexpr bool IsTStringView_V<TStringView<CharT>> = true;
 template<typename T> struct TIsTStringView : TBoolValue<IsTStringView_V<T>> {};
 
-#include "Kor/String/Detail/StringView.inl"
+// Archive operator<< && operator>>
+// -------------------------------------------------------------------------
 
-// Convenience typedef for platform char
-using CStringView = TStringView<tchar>;
+template<typename CharType>
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TStringView<CharType>& str)
+{
+	ar.Write(str.GetChars(), str.GetLength());
+	return ar;
+}
+
+template<typename CharType>
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TStringView<CharType>& str)
+{
+	typename TString<CharType>::DataType newData;
+	ar >> newData;
+	str = TString<CharType>(Move(newData));
+	return ar;
+}
+
+// Utilities
+// -------------------------------------------------------------------------
+
+template<typename CharT>
+KOR_NODISCARD KOR_FORCEINLINE typename TStringView<CharT>::SizeType NumOf(const TStringView<CharT>& str) noexcept
+{
+	return str.GetLength();
+}
+
+template<typename CharT>
+KOR_NODISCARD KOR_FORCEINLINE const CharT* DataOf(const TStringView<CharT>& str) noexcept
+{
+	return *str;
+}
 
 KOR_NAMESPACE_END

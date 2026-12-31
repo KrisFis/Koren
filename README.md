@@ -250,6 +250,10 @@ static_assert(Kor::IsSame_V<Kor::TIteratorTraits<TMyIterator<int>>::ReferenceTyp
 
 The `IsContainer_C` concept requires a non-void `ElementType`, an integral `SizeType`, and `begin()` and `end()` on both mutable and const instances. Each pair must return the same iterator type after removing references and top-level qualifiers. The mutable and const pairs may use different iterator types.
 
+An unqualified `NumOf(const T&)` call must return exactly `SizeType` and report the number of logical elements. Containers that opt into `IsContiguous` must yield lvalue references to their logical element type from both iterator types. For each of the mutable and const forms, `DataOf` must return a raw pointer to the contiguous sequence visited by iteration. Its pointee must exactly match the corresponding iterator's referent, including cv-qualifiers. A const view can therefore expose a mutable pointer when its const iterator also yields mutable references.
+
+Generic code should bring `Kor::NumOf` and `Kor::DataOf` into scope with using-declarations and call them unqualified. Custom containers can provide overloads in their own namespace for argument-dependent lookup, as the hidden friends below do.
+
 This fixed-size container uses `TMyIterator` from the previous example.
 
 ```cpp
@@ -259,6 +263,7 @@ struct SMyContainer
 {
     using ElementType = int;
     using SizeType = Kor::int32;
+    enum { IsContiguous = true };
 
     ElementType Values[3] = { 1, 2, 3 };
 
@@ -267,9 +272,14 @@ struct SMyContainer
 
     TMyIterator<const ElementType> begin() const noexcept { return { Values }; }
     TMyIterator<const ElementType> end() const noexcept { return { Values + 3 }; }
+
+    friend SizeType NumOf(const SMyContainer&) noexcept { return 3; }
+    friend ElementType* DataOf(SMyContainer& container) noexcept { return container.Values; }
+    friend const ElementType* DataOf(const SMyContainer& container) noexcept { return container.Values; }
 };
 
 static_assert(Kor::IsContainer_C<SMyContainer>);
+static_assert(Kor::TContainerTraits<SMyContainer>::IsContiguous);
 static_assert(Kor::IsSame_V<Kor::TContainerTraits<SMyContainer>::ConstReferenceType, const int&>);
 ```
 

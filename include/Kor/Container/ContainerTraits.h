@@ -14,6 +14,10 @@ KOR_NAMESPACE_BEGIN
 // [ Is Container ]
 // Checks for a non-void logical element type, an integral size type, and matching begin and end
 // iterator types on both mutable and const instances after removing references and top-level cv-qualifiers.
+// Unqualified `NumOf(const T&)` must return the logical element count as exactly `SizeType`.
+// An opt-in `IsContiguous` container must dereference both iterator types to lvalues of the logical
+// element type, with optional cv-qualification. Unqualified `DataOf` on mutable and const instances must
+// return the corresponding raw pointers, preserving the qualifiers of each iterator's referent.
 
 template<typename T>
 concept IsContainer_C = Detail::Container::IsContainer_C<typename TClean<T>::Type>;
@@ -63,7 +67,7 @@ struct TContainerTraits
 
 	enum
 	{
-		// Opt-in guarantee that iteration accesses adjacent logical elements by lvalue reference.
+		// Opt-in guarantee that DataOf points to the adjacent logical elements visited by iteration.
 		IsContiguous = Detail::Container::IsContiguous_V<ContainerType>,
 	};
 };

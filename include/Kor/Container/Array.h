@@ -53,7 +53,7 @@ public:
 	using SizeType = typename AllocatorFamilyTraits::SizeType;
 	using AllocatorType = AllocatorFamilyTraits::template TypedAllocator<ElementType>::Type;
 
-	using ILType = std::initializer_list<ElementType>;
+	using ILType = TInitializerList<ElementType>;
 
 	using ConstIteratorType = const ElementType*;
 	using IteratorType = ElementType*;

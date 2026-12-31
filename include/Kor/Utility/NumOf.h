@@ -24,7 +24,7 @@ KOR_NAMESPACE_BEGIN
 // usize idsNum = NumOf(Ids);
 
 template<typename RangeT>
-KOR_NODISCARD KOR_FORCEINLINE constexpr auto NumOf(RangeT&& range) noexcept
+KOR_NODISCARD KOR_FORCEINLINE constexpr auto NumOf(const RangeT& range) noexcept
 	-> decltype(Detail::TNumOfTrait<typename TClean<RangeT>::Type>::Get(range))
 {
 	return Detail::TNumOfTrait<typename TClean<RangeT>::Type>::Get(range);

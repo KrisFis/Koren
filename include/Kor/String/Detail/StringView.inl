@@ -27,7 +27,7 @@ KOR_FORCEINLINE typename TStringView<CharT>::SizeType TStringView<CharT>::GetLen
 template<typename CharT>
 KOR_FORCEINLINE const typename TStringView<CharT>::CharType* TStringView<CharT>::GetChars() const noexcept
 {
-	return _data;
+	return *_data;
 }
 
 // Construction
@@ -35,7 +35,7 @@ KOR_FORCEINLINE const typename TStringView<CharT>::CharType* TStringView<CharT>:
 
 template<typename CharT>
 KOR_FORCEINLINE constexpr TStringView<CharT>::TStringView() noexcept
-	: _data(&CharConstant::Null)
+	: _data(&CharConstant::Null, 1)
 {}
 
 template<typename CharT>
@@ -93,7 +93,7 @@ KOR_FORCEINLINE bool TStringView<CharT>::operator!=(const TStringView& other) co
 template<typename CharT>
 KOR_FORCEINLINE const CharT* TStringView<CharT>::operator*() const noexcept
 {
-	return _data;
+	return *_data;
 }
 
 template<typename CharT>
@@ -394,23 +394,4 @@ template<typename CharT>
 KOR_FORCEINLINE constexpr typename TStringView<CharT>::IteratorType TStringView<CharT>::end() const noexcept
 {
 	return *_data + (_data.GetNum() - 1);
-}
-
-// Archive operator<< && operator>>
-// -------------------------------------------------------------------------
-
-template<typename CharType>
-KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TStringView<CharType>& str)
-{
-	ar.Write(str.GetChars(), str.GetLength());
-	return ar;
-}
-
-template<typename CharType>
-KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TStringView<CharType>& str)
-{
-	typename TString<CharType>::DataType newData;
-	ar >> newData;
-	str = TString<CharType>(Move(newData));
-	return ar;
 }

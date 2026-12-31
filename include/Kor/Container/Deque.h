@@ -44,7 +44,7 @@ public:
 	using SizeType = typename AllocatorFamilyTraits::SizeType;
 	using AllocatorType = typename AllocatorFamilyTraits::template TypedAllocator<ElementType>::Type;
 
-	using ILType = std::initializer_list<ElementType>;
+	using ILType = TInitializerList<ElementType>;
 
 	using ConstIteratorType = Detail::TDequeIterator<const TDeque, const ElementType>;
 	using IteratorType = Detail::TDequeIterator<TDeque, ElementType>;

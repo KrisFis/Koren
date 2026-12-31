@@ -386,6 +386,9 @@ private:
 	template<typename OtherCharT> friend class TStringView;
 };
 
+#include "Kor/String/Detail/String.inl"
+using CString = TString<tchar>;
+
 // [ Is TString ]
 // Checks if type is TString type
 
@@ -393,9 +396,44 @@ template<typename T> inline constexpr bool IsTString_V = false;
 template<typename CharT> inline constexpr bool IsTString_V<TString<CharT>> = true;
 template<typename T> struct TIsTString : TBoolValue<IsTString_V<T>> {};
 
-#include "Kor/String/Detail/String.inl"
+// Utilities
+// -------------------------------------------------------------------------
 
-// Convenience typedef for platform char
-using CString = TString<tchar>;
+template<typename CharT>
+KOR_NODISCARD KOR_FORCEINLINE typename TString<CharT>::SizeType NumOf(const TString<CharT>& str) noexcept
+{
+	return str.GetLength();
+}
+
+template<typename CharT>
+KOR_NODISCARD KOR_FORCEINLINE CharT* DataOf(TString<CharT>& str) noexcept
+{
+	return *str;
+}
+
+template<typename CharT>
+KOR_NODISCARD KOR_FORCEINLINE const CharT* DataOf(const TString<CharT>& str) noexcept
+{
+	return *str;
+}
+
+// Archive operator<< && operator>>
+// -------------------------------------------------------------------------
+
+template<typename CharType>
+KOR_FORCEINLINE_DEBUG static CArchive& operator<<(CArchive& ar, const TString<CharType>& str)
+{
+	ar.Write(str.GetChars(), str.GetLength());
+	return ar;
+}
+
+template<typename CharType>
+KOR_FORCEINLINE_DEBUG static CArchive& operator>>(CArchive& ar, TString<CharType>& str)
+{
+	typename TString<CharType>::DataType newData;
+	ar >> newData;
+	str = TString<CharType>(Move(newData));
+	return ar;
+}
 
 KOR_NAMESPACE_END
