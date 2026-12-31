@@ -6,6 +6,7 @@
 #include "Kor/Container/Minimal.h"
 
 #include "Kor/Memory/AllocatorOps.h"
+#include "Kor/Utility/Forward.h"
 #include "Kor/Utility/Invoke.h"
 #include "Kor/Utility/Swap.h"
 
@@ -13,30 +14,7 @@ KOR_NAMESPACE_BEGIN
 
 namespace Detail
 {
-	// Low-level owning storage for contiguous array-like containers.
-	//
-	// This type owns:
-	// * the allocator instance,
-	// * the allocated element buffer,
-	// * the number of initialized elements,
-	// * the reserved element capacity.
-	//
-	// Most member functions are intentionally narrow, precondition-checked
-	// primitives. They assert when called with invalid ranges, invalid counts,
-	// or an incompatible current state. Public containers are expected to do
-	// higher-level policy checks first, then call these operations only when
-	// their preconditions are satisfied.
-	//
-	// Example:
-	// * public container copy constructor may skip the call entirely when the
-	//   source is empty;
-	// * CopyFromOther assumes the source contains at least one element because
-	//   it eventually allocates exactly other.Num elements.
-	//
-	// Element lifetime model:
-	// * [Data, Data + Num) contains initialized ElementType objects.
-	// * [Data + Num, Data + ReservedNum) is allocated but uninitialized storage.
-	// * Data is nullptr iff ReservedNum is 0.
+	// Owns the allocator and element buffer for a contiguous array.
 	template<typename ElementT, typename AllocatorT>
 	class TArrayStorage
 	{
@@ -85,10 +63,10 @@ namespace Detail
 		// Allocator used for allocating, reallocating, and freeing Data.
 		AllocatorType Allocator;
 
-		// Pointer to the first element in the allocated storage.
+		// Pointer to the first allocated slot. Null exactly when ReservedNum is zero.
 		ElementType* Data;
 
-		// Number of initialized elements in Data.
+		// Number of initialized elements in the prefix of Data. The remaining slots are uninitialized.
 		SizeType Num;
 
 		// Number of elements that can fit in the allocated Data buffer.
@@ -382,13 +360,9 @@ namespace Detail
 				Allocator = Move(other.Allocator);
 			}
 
-			Data = other.Data;
-			Num = other.Num;
-			ReservedNum = other.ReservedNum;
-
-			other.Data = nullptr;
-			other.ReservedNum = 0;
-			other.Num = 0;
+			Data = Exchange(other.Data, nullptr);
+			Num = Exchange(other.Num, 0);
+			ReservedNum = Exchange(other.ReservedNum, 0);
 		}
 
 		// Mutations

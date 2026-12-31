@@ -8,6 +8,15 @@
 
 KOR_NAMESPACE_BEGIN
 
+// [AddressOf]
+// * Returns the object's address even when operator& is overloaded.
+
+template<typename T>
+KOR_FORCEINLINE constexpr T* AddressOf(T& obj) noexcept
+{
+	return __builtin_addressof(obj);
+}
+
 // [Move]
 // * Indicates that a specific object should be "moved"
 
@@ -33,6 +42,18 @@ KOR_FORCEINLINE constexpr T&& Forward(typename TRemoveReference<T>::Type& obj) n
 
 template<typename T>
 KOR_FORCEINLINE constexpr T&& Forward(typename TRemoveReference<T>::Type&& obj) noexcept { return (T&&)obj; }
+
+// [Exchange]
+// * Replaces an object's value and returns its previous value.
+
+template<typename T, typename U = T>
+KOR_FORCEINLINE constexpr T Exchange(T& obj, U&& value)
+	noexcept(noexcept(T(Move(obj))) && noexcept(obj = Forward<U>(value)))
+{
+	T previous = Move(obj);
+	obj = Forward<U>(value);
+	return previous;
+}
 
 // [Decl Val]
 // * Converts to a reference type, making it possible to use member functions in decltype expressions without the need to go through constructors.

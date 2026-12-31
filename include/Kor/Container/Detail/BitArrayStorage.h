@@ -11,6 +11,7 @@
 #include "Kor/Memory/BitReference.h"
 #include "Kor/Memory/MemoryOps.h"
 #include "Kor/TypeTrait/Integer.h"
+#include "Kor/Utility/Forward.h"
 #include "Kor/Utility/Swap.h"
 
 KOR_NAMESPACE_BEGIN
@@ -457,13 +458,9 @@ namespace Detail
 				Allocator = Move(other.Allocator);
 			}
 
-			Data = other.Data;
-			Num = other.Num;
-			ReservedNum = other.ReservedNum;
-
-			other.Data = nullptr;
-			other.Num = 0;
-			other.ReservedNum = 0;
+			Data = Exchange(other.Data, nullptr);
+			Num = Exchange(other.Num, 0);
+			ReservedNum = Exchange(other.ReservedNum, 0);
 		}
 
 		// Bits
