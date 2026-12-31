@@ -475,7 +475,7 @@ namespace Detail
 		// * when Num is word-aligned, this zeroes the first unused word. It's harmless and avoids a branch.
 		KOR_FORCEINLINE void ClearUnusedBits() noexcept
 		{
-			KOR_ASSERT(Num < ReservedNum);
+			KOR_ASSERT_DEBUG(Num < ReservedNum);
 
 			WordType& word = Data[ToWordIndex((USizeType)Num)];
 			word = (WordType)(word & ((WordType(1) << ToWordBitIndex((USizeType)Num)) - 1));

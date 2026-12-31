@@ -7,6 +7,7 @@
 
 #include "Kor/Math/MathOps.h"
 #include "Kor/Memory/Bytes.h"
+#include "Kor/Utility/Assert.h"
 
 KOR_NAMESPACE_BEGIN
 
@@ -36,7 +37,7 @@ struct TFixedAllocator
 		T* GetAllocation(SizeType num) noexcept
 		{
 			// Ensure that expected allocation can fit
-			if (!KOR_EXPECT(SMathOps::IsWithin<int64>(num, 0, NumLimit))) return nullptr;
+			if (!KOR_EXPECT_DEBUG(SMathOps::IsWithin<int64>(num, 0, NumLimit))) return nullptr;
 			return _data[0].Get();
 		}
 

@@ -138,7 +138,7 @@ public:
 
 	// Index Operators
 	// Unsafe access; requires 0 <= idx < GetNum().
-	// * Asserts on a bad index or an empty array; undefined behavior in release.
+	// * Asserts on a bad index or an empty array when KOR_USE_ASSERT is enabled.
 	// -------------------------------------------------------------------------
 
 	ElementType& operator[](SizeType idx) noexcept;

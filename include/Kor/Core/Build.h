@@ -146,9 +146,9 @@
 	#define KOR_USE_UNICODE KOR_PLATFORM_WINDOWS
 #endif
 
-// Check runtime assertions. Enabled by default in debug builds only.
+// Check runtime assertions. Enabled by default in all build configurations.
 #ifndef KOR_USE_ASSERT
-	#define KOR_USE_ASSERT KOR_BUILD_DEBUG
+	#define KOR_USE_ASSERT 1
 #endif
 
 // Include compile-time tests that use static_assert. Enabled by default.

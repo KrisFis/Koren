@@ -46,7 +46,7 @@ inline void SMemoryOps::Free(void* ptr, uint32 alignment) noexcept
 {
 	using namespace Detail::Memory;
 
-	KOR_ASSERT_DEBUG(SMathOps::IsPowerOfTwo(alignment));
+	KOR_ASSERT(SMathOps::IsPowerOfTwo(alignment));
 
 	if (alignment <= KOR_DEFAULT_HEAP_ALIGNMENT)
 	{
@@ -106,7 +106,7 @@ inline void* SMemoryOps::Calloc(uint64 size, uint32 alignment) noexcept
 {
 	using namespace Detail::Memory;
 
-	KOR_ASSERT_DEBUG(SMathOps::IsPowerOfTwo(alignment));
+	KOR_ASSERT(SMathOps::IsPowerOfTwo(alignment));
 
 	if (alignment <= KOR_DEFAULT_HEAP_ALIGNMENT)
 	{
@@ -144,7 +144,7 @@ inline void* SMemoryOps::Realloc(void* ptr, uint64 size, uint32 alignment) noexc
 {
 	using namespace Detail::Memory;
 
-	KOR_ASSERT_DEBUG(SMathOps::IsPowerOfTwo(alignment));
+	KOR_ASSERT(SMathOps::IsPowerOfTwo(alignment));
 
 	if (alignment <= KOR_DEFAULT_HEAP_ALIGNMENT)
 	{

@@ -57,7 +57,7 @@ Set these macros to `0` or `1` before including any Koren header. Use the same s
 | Macro | Default | Effect when enabled |
 |:------|:--------|:--------------------|
 | `KOR_USE_UNICODE` | `1` on Windows, `0` elsewhere | Use wide characters for `tchar` and `KOR_TEXT`. |
-| `KOR_USE_ASSERT` | `1` in Debug, `0` in Release | Enable runtime assertion checks. |
+| `KOR_USE_ASSERT` | `1` | Enable runtime assertion diagnostics. |
 | `KOR_ALLOW_STATIC_TESTS` | `1` | Include compile-time tests using `static_assert`. |
 | `KOR_DEFAULT_WARNING_SUPPRESS` | `1` | Apply the platform's default warning suppressions. |
 | `KOR_USE_NAMESPACE` | `1` | Place library declarations in the `Kor` namespace. |
@@ -138,7 +138,7 @@ Kor::CString myStr = KOR_TEXT("Hello World!");
 | Extra utility types            | `TSharedClass`, `IsValid`                                                            |
 | Object-oriented string helpers | `CString::Split`                                                                     |
 | Character encoding             | `KOR_TEXT("myText")`, `KTEXT("myText")`                                              |
-| Debug assertions               | `KOR_ASSERT`, `KOR_EXPECT`                                                           |
+| Runtime assertions             | `KOR_ASSERT`, `KOR_EXPECT`, `KOR_ASSERT_DEBUG`, `KOR_EXPECT_DEBUG`                 |
 | Type Traits Generators         | `KOR_DEFINE_HAS_GLOBAL_METHOD_TRAIT(THasGetNum, GetNum); THasGetNum<SMyType>::Value` |
 
 ---
@@ -156,17 +156,22 @@ const Kor::tchar* b = KTEXT("Hello");
 
 ## Assertions
 
-By default, Koren enables assertions in Debug builds and disables them in Release builds. You can override this with `KOR_USE_ASSERT`. When assertions are disabled, `KOR_ASSERT` skips its expression entirely and `KOR_EXPECT` still evaluates its expression and returns a Boolean result.
+Koren enables runtime assertion diagnostics by default in both Debug and Release. Set `KOR_USE_ASSERT=0` to disable diagnostics for all four macros.
 
-| **Macro**      | **Fatal** | **Returns bool** | **Use when...**                               |
-|:---------------|:---------:|:----------------:|:----------------------------------------------|
-| `KOR_ASSERT`   |    YES    |        NO        | This must be true - statement, crash if not   |
-| `KOR_EXPECT`   |    NO     |       YES        | This should be true - warn and recover if not |
+| Macro | Diagnostics when enabled | Use for |
+|:------|:-------------------------|:--------|
+| `KOR_ASSERT` | Fatal in Debug and Release | Cheap preconditions that must hold, such as a valid index or a non-null allocation result before use. |
+| `KOR_ASSERT_DEBUG` | Fatal in Debug only | Expensive validation, redundant internal invariants, or hot paths with preconditions established by the caller. |
+| `KOR_EXPECT` | Breaks on the first failure at the call site in Debug and Release | Unexpected failures with a recovery path and a reason to diagnose them in Release. |
+| `KOR_EXPECT_DEBUG` | Breaks on the first failure at the call site in Debug only | The same recovery in every build with diagnostics limited to Debug. |
+
+Both `ASSERT` forms skip their expressions when their diagnostics are disabled. Keep required work outside their predicates. Both `EXPECT` forms always evaluate their expressions and return a Boolean result for the caller’s recovery path. Use ordinary control flow for routine failures. Branch hints favor success, and enabled checks still evaluate their predicates.
 
 ```cpp
-KOR_ASSERT(ptr != nullptr);         // fatal, hard requirement
+KOR_ASSERT(ptr != nullptr);
+KOR_ASSERT_DEBUG(ValidateTree(root)); // Optional, expensive invariant check.
 
-if (KOR_EXPECT(index < size))       // non-fatal - recoverable expectation
+if (KOR_EXPECT_DEBUG(index < size))
 {
     arr[index] = value;
 }
