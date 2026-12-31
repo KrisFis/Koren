@@ -30,7 +30,6 @@ template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE TArray<ElementT, AllocatorFamilyT>::TArray(TArray&& other) noexcept
 	: TArray()
 {
-	if (other._storage.Num == 0) return;
 	_storage.template MoveFromOther<false>(Move(other._storage));
 }
 
@@ -335,42 +334,42 @@ KOR_FORCEINLINE TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFam
 template<typename ElementT, typename AllocatorFamilyT>
 inline TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) noexcept
 {
-	KOR_ASSERT(idx + num <= _storage.Num);
+	KOR_ASSERT(_storage.IsValidRange(idx, num));
 	return TArrayView<ElementType, SizeType>(_storage.Data + idx, num);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 inline TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) const noexcept
 {
-	KOR_ASSERT(idx + num <= _storage.Num);
+	KOR_ASSERT(_storage.IsValidRange(idx, num));
 	return TConstArrayView<ElementType, SizeType>(_storage.Data + idx, num);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 inline TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::LeftView(SizeType num) noexcept
 {
-	KOR_ASSERT(num <= _storage.Num);
+	KOR_ASSERT(num >= 0 && num <= _storage.Num);
 	return TArrayView<ElementType, SizeType>(_storage.Data, num);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 inline TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::LeftView(SizeType num) const noexcept
 {
-	KOR_ASSERT(num <= _storage.Num);
+	KOR_ASSERT(num >= 0 && num <= _storage.Num);
 	return TConstArrayView<ElementType, SizeType>(_storage.Data, num);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 inline TArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::RightView(SizeType num) noexcept
 {
-	KOR_ASSERT(num <= _storage.Num);
+	KOR_ASSERT(num >= 0 && num <= _storage.Num);
 	return TArrayView<ElementType, SizeType>(_storage.Data + (_storage.Num - num), num);
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 inline TConstArrayView<ElementT, typename TArray<ElementT, AllocatorFamilyT>::SizeType> TArray<ElementT, AllocatorFamilyT>::RightView(SizeType num) const noexcept
 {
-	KOR_ASSERT(num <= _storage.Num);
+	KOR_ASSERT(num >= 0 && num <= _storage.Num);
 	return TConstArrayView<ElementType, SizeType>(_storage.Data + (_storage.Num - num), num);
 }
 
@@ -409,7 +408,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 	return Algo::FindIndexBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &key);
+			return el == key;
 		}
 	);
 }
@@ -428,7 +427,7 @@ KOR_FORCEINLINE ElementT* TArray<ElementT, AllocatorFamilyT>::Find(const KeyType
 	return Algo::FindBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &key);
+			return el == key;
 		}
 	);
 }
@@ -440,7 +439,7 @@ KOR_FORCEINLINE const ElementT* TArray<ElementT, AllocatorFamilyT>::Find(const K
 	return Algo::FindBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &key);
+			return el == key;
 		}
 	);
 }
@@ -466,7 +465,7 @@ KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::Contains(const KeyType&
 	return Algo::ContainsBy(*this,
 		[&key](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &key);
+			return el == key;
 		}
 	);
 }
@@ -481,6 +480,7 @@ KOR_FORCEINLINE bool TArray<ElementT, AllocatorFamilyT>::ContainsBy(PredT&& pred
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Reserve(SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num <= _storage.ReservedNum) return;
 	_storage.Grow(num);
 }
@@ -488,6 +488,7 @@ KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Reserve(SizeType num) n
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::ReserveExact(SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num <= _storage.ReservedNum) return;
 	_storage.Reallocate(num);
 }
@@ -495,6 +496,7 @@ KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::ReserveExact(SizeType n
 template<typename ElementT, typename AllocatorFamilyT>
 inline void TArray<ElementT, AllocatorFamilyT>::SetNum(SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num > _storage.Num)
 	{
 		if (num > _storage.ReservedNum) _storage.Grow(num);
@@ -511,6 +513,7 @@ inline void TArray<ElementT, AllocatorFamilyT>::SetNum(SizeType num) noexcept
 template<typename ElementT, typename AllocatorFamilyT>
 inline void TArray<ElementT, AllocatorFamilyT>::SetNumZeroed(SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num > _storage.Num)
 	{
 		if (num > _storage.ReservedNum) _storage.Grow(num);
@@ -527,6 +530,7 @@ inline void TArray<ElementT, AllocatorFamilyT>::SetNumZeroed(SizeType num) noexc
 template<typename ElementT, typename AllocatorFamilyT>
 inline void TArray<ElementT, AllocatorFamilyT>::SetNumUninitialized(SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num > _storage.Num)
 	{
 		if (num > _storage.ReservedNum) _storage.Grow(num);
@@ -566,6 +570,7 @@ KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Reset() noexcept
 template<typename ElementT, typename AllocatorFamilyT>
 inline void TArray<ElementT, AllocatorFamilyT>::Empty(SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num > 0)
 	{
 		_storage.ResetAndReallocate(num);
@@ -608,9 +613,11 @@ KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Assign(TArray&& other) 
 template<typename ElementT, typename AllocatorFamilyT>
 inline void TArray<ElementT, AllocatorFamilyT>::Assign(const ElementType& val, SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num > 0)
 	{
-		_storage.ResetAndReallocate(num);
+		KOR_ASSERT(_storage.CheckData(AddressOf(val)));
+		_storage.template ResetAndReallocate<false>(num);
 		SMemoryOps::FillConstruct(_storage.Data, val, num);
 		_storage.Num = num;
 	}
@@ -623,11 +630,12 @@ inline void TArray<ElementT, AllocatorFamilyT>::Assign(const ElementType& val, S
 template<typename ElementT, typename AllocatorFamilyT>
 inline void TArray<ElementT, AllocatorFamilyT>::Assign(const ElementType* data, SizeType num) noexcept
 {
+	KOR_ASSERT(num >= 0);
 	if (num > 0)
 	{
-		KOR_ASSERT(data);
+		KOR_ASSERT(data && _storage.CheckData(data));
 
-		_storage.ResetAndReallocate(num);
+		_storage.template ResetAndReallocate<false>(num);
 		SMemoryOps::CopyConstruct(_storage.Data, data, num);
 		_storage.Num = num;
 	}
@@ -642,6 +650,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 {
 	if (num == 0) return KOR_INDEX_NONE;
 
+	KOR_ASSERT(_storage.CheckData(AddressOf(val)));
 	const SizeType idx = _storage.Num;
 	_storage.Add(num);
 	SMemoryOps::FillConstruct(_storage.Data + idx, val, num);
@@ -651,15 +660,17 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::Add(ElementType&& val) noexcept
 {
+	KOR_ASSERT(_storage.CheckData(AddressOf(val)));
 	const SizeType idx = _storage.Num;
 	_storage.Add();
-	SMemoryOps::MoveConstruct(_storage.Data + (_storage.Num - 1), &val);
+	SMemoryOps::MoveConstruct(_storage.Data + (_storage.Num - 1), AddressOf(val));
 	return idx;
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::Add_GetRef(const ElementType& val, SizeType num) noexcept
 {
+	KOR_ASSERT(num > 0);
 	const SizeType idx = Add(val, num);
 	return _storage.Data[idx];
 }
@@ -674,7 +685,7 @@ KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::Add_GetRef(Element
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::AddUnique(const ElementType& val) noexcept
 {
-	if (const int32 foundIdx = FindIndex(val); foundIdx != KOR_INDEX_NONE)
+	if (const SizeType foundIdx = FindIndex(val); foundIdx != KOR_INDEX_NONE)
 	{
 		return foundIdx;
 	}
@@ -685,7 +696,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::AddUnique(ElementType&& val) noexcept
 {
-	if (const int32 foundIdx = FindIndex(val); foundIdx != KOR_INDEX_NONE)
+	if (const SizeType foundIdx = FindIndex(val); foundIdx != KOR_INDEX_NONE)
 	{
 		return foundIdx;
 	}
@@ -719,6 +730,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddDefaulted_GetRef(SizeType num) noexcept
 {
+	KOR_ASSERT(num > 0);
 	const SizeType idx = AddDefaulted(num);
 	return _storage.Data[idx];
 }
@@ -735,6 +747,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddZeroed_GetRef(SizeType num) noexcept
 {
+	KOR_ASSERT(num > 0);
 	const SizeType idx = AddZeroed(num);
 	return _storage.Data[idx];
 }
@@ -750,6 +763,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::AddUninitialized_GetRef(SizeType num) noexcept
 {
+	KOR_ASSERT(num > 0);
 	const SizeType idx = AddUninitialized(num);
 	return _storage.Data[idx];
 }
@@ -770,6 +784,7 @@ template<typename ElementT, typename AllocatorFamilyT>
 template<typename ... ArgTypes>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::Emplace(ArgTypes&&... args) noexcept
 {
+	KOR_ASSERT((_storage.CheckData(AddressOf(args)) && ...));
 	const SizeType idx = _storage.Num;
 	_storage.Add();
 	SMemoryOps::Construct(_storage.Data + idx, Forward<ArgTypes>(args)...);
@@ -787,15 +802,17 @@ KOR_FORCEINLINE ElementT& TArray<ElementT, AllocatorFamilyT>::Emplace_GetRef(Arg
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Insert(SizeType idx, const ElementType& val) noexcept
 {
+	KOR_ASSERT(_storage.CheckData(AddressOf(val)));
 	_storage.Insert(idx);
-	SMemoryOps::CopyConstruct(_storage.Data + idx, &val);
+	SMemoryOps::CopyConstruct(_storage.Data + idx, AddressOf(val));
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Insert(SizeType idx, ElementType&& val) noexcept
 {
+	KOR_ASSERT(_storage.CheckData(AddressOf(val)));
 	_storage.Insert(idx);
-	SMemoryOps::MoveConstruct(_storage.Data + idx, &val);
+	SMemoryOps::MoveConstruct(_storage.Data + idx, AddressOf(val));
 }
 
 template<typename ElementT, typename AllocatorFamilyT>
@@ -803,6 +820,7 @@ KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Insert(SizeType idx, co
 {
 	if (num == 0) return;
 
+	KOR_ASSERT(data && _storage.CheckData(data));
 	_storage.Insert(idx, num);
 	SMemoryOps::CopyConstruct(_storage.Data + idx, data, num);
 }
@@ -850,7 +868,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 {
 	if (num == 0) return KOR_INDEX_NONE;
 
-	KOR_ASSERT(data);
+	KOR_ASSERT(data && _storage.CheckData(data));
 
 	const SizeType idx = _storage.Num;
 	_storage.Add(num);
@@ -861,10 +879,11 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::Remove(const ElementType& val) noexcept
 {
+	KOR_ASSERT(_storage.CheckData(AddressOf(val)));
 	return _storage.RemoveBy(
 		[&val](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &val);
+			return el == val;
 		}
 	);
 }
@@ -875,7 +894,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 	const SizeType idx = Algo::FindIndexBy(*this,
 		[&val](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &val);
+			return el == val;
 		}
 	);
 
@@ -906,10 +925,11 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<ElementT, AllocatorFamilyT>::RemoveSwap(const ElementType& val) noexcept
 {
+	KOR_ASSERT(_storage.CheckData(AddressOf(val)));
 	return _storage.RemoveSwapBy(
 		[&val](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &val);
+			return el == val;
 		}
 	);
 }
@@ -920,7 +940,7 @@ KOR_FORCEINLINE typename TArray<ElementT, AllocatorFamilyT>::SizeType TArray<Ele
 	const SizeType idx = Algo::FindIndexBy(*this,
 		[&val](const ElementType& el) noexcept -> bool
 		{
-			return SMemoryOps::IsEqual(&el, &val);
+			return el == val;
 		}
 	);
 
@@ -979,7 +999,8 @@ KOR_FORCEINLINE ElementT TArray<ElementT, AllocatorFamilyT>::RemoveAtSwap_GetCop
 template<typename ElementT, typename AllocatorFamilyT>
 KOR_FORCEINLINE ElementT TArray<ElementT, AllocatorFamilyT>::Pop() noexcept
 {
-	ElementT copy = *GetAt(_storage.Num - 1);
+	KOR_ASSERT(_storage.Num > 0);
+	ElementT copy = Move(_storage.Data[_storage.Num - 1]);
 	_storage.RemoveFromBack();
 	return copy;
 }
@@ -999,11 +1020,11 @@ KOR_FORCEINLINE void TArray<ElementT, AllocatorFamilyT>::Swap(SizeType firstIdx,
 template<typename ElementT, typename AllocatorFamilyT>
 inline void TArray<ElementT, AllocatorFamilyT>::SwapRange(SizeType firstIdx, SizeType secondIdx, SizeType num) noexcept
 {
-	if (firstIdx == secondIdx) return;
+	if (firstIdx == secondIdx || num == 0) return;
 
-	KOR_ASSERT(firstIdx + num <= secondIdx);
-	KOR_ASSERT(0 <= firstIdx && firstIdx + (num - 1) <= _storage.Num - 1);
-	KOR_ASSERT(0 <= secondIdx && secondIdx + (num - 1) <= _storage.Num - 1);
+	KOR_ASSERT(_storage.IsValidRange(firstIdx, num));
+	KOR_ASSERT(_storage.IsValidRange(secondIdx, num));
+	KOR_ASSERT(num <= secondIdx - firstIdx || num <= firstIdx - secondIdx);
 
 	KOR_NAMESPACE::Swap(_storage.Data[firstIdx], _storage.Data[secondIdx], num);
 }

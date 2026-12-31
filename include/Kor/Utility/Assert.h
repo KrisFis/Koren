@@ -21,15 +21,15 @@
 	{																					\
 		if (!(statement)) [[ unlikely ]]												\
 		{																				\
-			Detail::LogFailed(#statement, __FILE__, __LINE__);							\
-			Detail::Crash();															\
+			KOR_NAMESPACE::Detail::LogFailed(#statement, __FILE__, __LINE__);				\
+			KOR_NAMESPACE::Detail::Crash();												\
 		}																				\
 	} while (0)
 
 	#define KOR_EXPECT(expression)														\
 		(KOR_LIKELY(!!(expression)) || []()												\
 		{ 																				\
-			Detail::LogFailed(#expression, __FILE__, __LINE__);							\
+			KOR_NAMESPACE::Detail::LogFailed(#expression, __FILE__, __LINE__);				\
 			static bool didBreak = false; 												\
 			if (!didBreak) 																\
 			{ 																			\

@@ -6,6 +6,8 @@
 #include "Kor/Container/Minimal.h"
 
 #include "Kor/Memory/AllocatorOps.h"
+#include "Kor/TypeTrait/Integer.h"
+#include "Kor/Utility/Forward.h"
 #include "Kor/Utility/Invoke.h"
 #include "Kor/Utility/Swap.h"
 
@@ -13,30 +15,7 @@ KOR_NAMESPACE_BEGIN
 
 namespace Detail
 {
-	// Low-level owning storage for contiguous array-like containers.
-	//
-	// This type owns:
-	// * the allocator instance,
-	// * the allocated element buffer,
-	// * the number of initialized elements,
-	// * the reserved element capacity.
-	//
-	// Most member functions are intentionally narrow, precondition-checked
-	// primitives. They assert when called with invalid ranges, invalid counts,
-	// or an incompatible current state. Public containers are expected to do
-	// higher-level policy checks first, then call these operations only when
-	// their preconditions are satisfied.
-	//
-	// Example:
-	// * public container copy constructor may skip the call entirely when the
-	//   source is empty;
-	// * CopyFromOther assumes the source contains at least one element because
-	//   it eventually allocates exactly other.Num elements.
-	//
-	// Element lifetime model:
-	// * [Data, Data + Num) contains initialized ElementType objects.
-	// * [Data + Num, Data + ReservedNum) is allocated but uninitialized storage.
-	// * Data is nullptr iff ReservedNum is 0.
+	// Owns the allocator and element buffer for a contiguous array.
 	template<typename ElementT, typename AllocatorT>
 	class TArrayStorage
 	{
@@ -83,16 +62,34 @@ namespace Detail
 		// -------------------------------------------------------------------------
 
 		// Allocator used for allocating, reallocating, and freeing Data.
-		AllocatorType Allocator;
+		KOR_NO_UNIQUE_ADDRESS AllocatorType Allocator;
 
-		// Pointer to the first element in the allocated storage.
+		// Pointer to the first allocated slot. Null exactly when ReservedNum is zero.
 		ElementType* Data;
 
-		// Number of initialized elements in Data.
+		// Number of initialized elements in the prefix of Data. The remaining slots are uninitialized.
 		SizeType Num;
 
 		// Number of elements that can fit in the allocated Data buffer.
 		SizeType ReservedNum;
+
+		// Mutation arguments must lie outside the entire allocation, including slack.
+		template<typename T>
+		bool CheckData(T* ptr) const noexcept
+		{
+			return KOR_PTR_DIFF(uintptr, ptr, Data) >= ReservedNum * sizeof(ElementType);
+		}
+
+		bool IsValidRange(SizeType idx, SizeType num) const noexcept
+		{
+			return idx >= 0 && idx <= Num && num >= 0 && num <= Num - idx;
+		}
+
+		SizeType CheckedAdd(SizeType num) const noexcept
+		{
+			KOR_ASSERT(num > 0 && num <= TLimits<SizeType>::Max - Num);
+			return Num + num;
+		}
 
 		// Lifetime
 		// -------------------------------------------------------------------------
@@ -275,7 +272,7 @@ namespace Detail
 			}
 		}
 
-		// Destroys all initialized elements and reallocates storage to exactly `num`.
+		// Destroys all initialized elements and ensures storage for `num` elements.
 		//
 		// This is a faster alternative to:
 		// * destructing/resetting all elements first;
@@ -286,8 +283,9 @@ namespace Detail
 		//
 		// Postconditions:
 		// * Num == 0
-		// * ReservedNum == num
-		// * Data points to storage for `num` elements
+		// * ReservedNum == num when Exact is true
+		// * ReservedNum >= num when Exact is false
+		template<bool Exact = true>
 		void ResetAndReallocate(SizeType num) noexcept
 		{
 			KOR_ASSERT(num > 0);
@@ -300,13 +298,16 @@ namespace Detail
 					Num = 0;
 				}
 
-				if (ReservedNum == num) return;
+				if (Exact ? ReservedNum == num : ReservedNum >= num)
+				{
+					return;
+				}
 
 				Data = AllocatorOps::ReallocateWithFallback(
 					Allocator,
 					Data,
 					num,
-					ReservedNum
+					0 // No live elements to preserve.
 				);
 
 				ReservedNum = num;
@@ -346,7 +347,7 @@ namespace Detail
 			}
 			else if constexpr (HasItems)
 			{
-				ResetAndReallocate(other.Num);
+				ResetAndReallocate<false>(other.Num);
 			}
 			else
 			{
@@ -382,13 +383,9 @@ namespace Detail
 				Allocator = Move(other.Allocator);
 			}
 
-			Data = other.Data;
-			Num = other.Num;
-			ReservedNum = other.ReservedNum;
-
-			other.Data = nullptr;
-			other.ReservedNum = 0;
-			other.Num = 0;
+			Data = Exchange(other.Data, nullptr);
+			Num = Exchange(other.Num, 0);
+			ReservedNum = Exchange(other.ReservedNum, 0);
 		}
 
 		// Mutations
@@ -405,9 +402,7 @@ namespace Detail
 		// * caller must construct elements in the newly exposed range.
 		void Add(SizeType num = 1) noexcept
 		{
-			KOR_ASSERT(num > 0);
-
-			const SizeType newNum = Num + num;
+			const SizeType newNum = CheckedAdd(num);
 
 			if (newNum > ReservedNum)
 			{
@@ -448,7 +443,16 @@ namespace Detail
 		// * other is reset to an empty state.
 		void AppendFromOther(TArrayStorage&& other) noexcept
 		{
-			KOR_ASSERT(this != &other);
+			KOR_ASSERT(this != &other && other.Num > 0);
+
+			if constexpr (IsEmpty_V<AllocatorType>)
+			{
+				if (ReservedNum == 0)
+				{
+					Swap(other);
+					return;
+				}
+			}
 
 			Add(other.Num);
 			SMemoryOps::MoveConstruct(
@@ -475,13 +479,10 @@ namespace Detail
 		// * [Data + idx, Data + idx + num) is uninitialized storage
 		void Insert(SizeType idx, SizeType num = 1) noexcept
 		{
-			KOR_ASSERT(
-				num > 0 &&
-				SMathOps::IsWithin(idx, 0, Num)
-			);
+			KOR_ASSERT(idx >= 0 && idx <= Num);
 
 			const SizeType oldNum = Num;
-			const SizeType newNum = oldNum + num;
+			const SizeType newNum = CheckedAdd(num);
 			if (newNum > ReservedNum)
 			{
 				Grow(newNum);
@@ -490,26 +491,34 @@ namespace Detail
 			ElementType* const data = Data;
 			const SizeType numToMove = oldNum - idx;
 
-			// Elements landing past oldNum hit raw memory; the rest land on still-live slots
-			const SizeType numIntoRaw = (num < numToMove) ? num : numToMove;
-			const SizeType numIntoLive = numToMove - numIntoRaw;
-
-			// Relocate tail into raw memory
-			if (numIntoRaw > 0)
+			if constexpr (IsTriviallyRelocatable_V<ElementType>)
 			{
-				SMemoryOps::MoveConstruct(data + oldNum + num - numIntoRaw, data + oldNum - numIntoRaw, numIntoRaw);
+				if (numToMove > 0)
+				{
+					SMemoryOps::Move(data + idx + num, data + idx, numToMove * sizeof(ElementType));
+				}
 			}
-
-			// Relocate overlap onto live slots
-			if (numIntoLive > 0)
+			else
 			{
-				SMemoryOps::MoveAssign(data + idx + num, data + idx, numIntoLive);
-			}
+				// Elements landing past oldNum hit raw memory; the rest land on still-live slots
+				const SizeType numIntoRaw = (num < numToMove) ? num : numToMove;
+				const SizeType numIntoLive = numToMove - numIntoRaw;
 
-			// Retire vacated source
-			// * [idx, idx + numIntoRaw) held the elements that were moved-from and never
-			//   overwritten by a destination write — those are the only ones needing destruction
-			SMemoryOps::Destruct(data + idx, numIntoRaw);
+				// Relocate tail into raw memory
+				if (numIntoRaw > 0)
+				{
+					SMemoryOps::MoveConstruct(data + oldNum + num - numIntoRaw, data + oldNum - numIntoRaw, numIntoRaw);
+				}
+
+				// Relocate overlap onto live slots
+				if (numIntoLive > 0)
+				{
+					SMemoryOps::MoveAssign(data + idx + num, data + idx, numIntoLive);
+				}
+
+				// Retire the moved-from elements in [idx, idx + numIntoRaw).
+				SMemoryOps::Destruct(data + idx, numIntoRaw);
+			}
 
 			Num = newNum;
 		}
@@ -524,11 +533,7 @@ namespace Detail
 		// * [idx, idx + num) is inside [0, Num)
 		void RemoveAt(SizeType idx,	SizeType num = 1) noexcept
 		{
-			KOR_ASSERT(
-				num > 0 &&
-				SMathOps::IsWithin(idx, 0, Num - 1) &&
-				(idx + num) <= Num
-			);
+			KOR_ASSERT(num > 0 && IsValidRange(idx, num));
 
 			const SizeType numAfterHole = Num - (idx + num);
 
@@ -556,11 +561,7 @@ namespace Detail
 		// * [idx, idx + num) is inside [0, Num)
 		void RemoveAtSwap(SizeType idx, SizeType num = 1) noexcept
 		{
-			KOR_ASSERT(
-				num > 0 &&
-				SMathOps::IsWithin(idx, 0, Num - 1) &&
-				(idx + num) <= Num
-			);
+			KOR_ASSERT(num > 0 && IsValidRange(idx, num));
 
 			const SizeType numAfterHole = Num - (idx + num);
 			const SizeType numToMove = SMathOps::Min(num, numAfterHole);
@@ -612,6 +613,11 @@ namespace Detail
 		{
 			static_assert(TIsInvocable<PredT, const ElementType&>::Value, "PredT format must be bool(const ElementT&)");
 
+			if (Num == 0)
+			{
+				return 0;
+			}
+
 			ElementType* const oldEnd = Data + Num;
 			ElementType* dst = Data;
 			ElementType* src = Data;
@@ -636,6 +642,11 @@ namespace Detail
 						SMemoryOps::MoveAssign(dst, runStart, runLen);
 					}
 					dst += runLen;
+					if (src != oldEnd)
+					{
+						// The run ended at an element that already matched the predicate.
+						++src;
+					}
 				}
 			}
 

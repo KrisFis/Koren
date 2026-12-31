@@ -88,7 +88,7 @@ public:
 	constexpr ElementType* operator*() const noexcept;
 
 	// Unsafe access; requires 0 <= idx < GetNum().
-	// * Asserts on a bad index or an empty array; undefined behavior in release.
+	// * Asserts on a bad index or an empty array when KOR_USE_ASSERT is enabled.
 	constexpr ElementType& operator[](SizeType idx) const noexcept;
 
 	// Property Getters
@@ -114,8 +114,8 @@ public:
 	// Safe, non-crashing access; unlike operator[] these never read out of bounds.
 	// -------------------------------------------------------------------------
 
-	// Requires 0 <= idx < GetNum() to read a real element.
-	// * Asserts on a bad index; release builds return nullptr instead.
+	// Pointer to the element at idx. An invalid index triggers a Debug assertion
+	// when KOR_USE_ASSERT is enabled and returns nullptr when that assertion is disabled.
 	constexpr ElementType* GetAt(SizeType idx) const noexcept;
 
 	// Pointer to the first element, or null if empty. Never asserts.

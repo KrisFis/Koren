@@ -144,19 +144,17 @@ struct SMemoryOps
 	static void Swap(void* lhs, void* rhs, uint64 size) noexcept;
 	template<typename T, typename R> static void Swap(T* lhs, R* rhs, uint64 num = 1) noexcept;
 
-	// Compare / CompareAs
-	// Compares two memory regions. Returns negative, zero, or positive like memcmp.
-	// * Ranges must not overlap
-	// * CompareAs compares element-by-element; ordering uses operator< for non-bitwise-comparable types
+	// Compare
+	// The void overload compares bytes. The typed overload orders elements lexicographically
+	// using operator< in both directions and requires a strict weak ordering.
 	// -------------------------------------------------------------------------
 
 	static int32 Compare(const void* lhs, const void* rhs, uint64 size) noexcept;
 	template<typename T, typename R> static int32 Compare(const T* lhs, const R* rhs, uint64 num = 1) noexcept;
 
-	// IsEqual / IsEqualAs
-	// Returns true if both memory regions are identical.
-	// * Ranges must not overlap
-	// * IsEqualAs uses operator== for non-bitwise-comparable types
+	// IsEqual
+	// The void overload compares bytes. The typed overload compares values,
+	// using bytewise equality for matching integer types.
 	// -------------------------------------------------------------------------
 
 	static bool IsEqual(const void* lhs, const void* rhs, uint64 size) noexcept;

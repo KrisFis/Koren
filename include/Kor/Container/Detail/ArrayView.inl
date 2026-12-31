@@ -99,7 +99,8 @@ KOR_FORCEINLINE constexpr typename TArrayView<ElementT, SizeT>::ElementType* TAr
 template<typename ElementT, typename SizeT>
 KOR_FORCEINLINE constexpr typename TArrayView<ElementT, SizeT>::ElementType& TArrayView<ElementT, SizeT>::operator[](SizeType idx) const noexcept
 {
-	return *GetAt(idx);
+	KOR_ASSERT(IsValidIndex(idx));
+	return _data[idx];
 }
 
 template<typename ElementT, typename SizeT>
@@ -123,14 +124,15 @@ KOR_FORCEINLINE constexpr bool TArrayView<ElementT, SizeT>::IsEmpty() const noex
 template<typename ElementT, typename SizeT>
 inline constexpr bool TArrayView<ElementT, SizeT>::IsValidIndex(SizeType idx) const noexcept
 {
-	return SMathOps::IsWithin(idx, (SizeType)0, _num - 1);
+	return idx >= 0 && idx < _num;
 }
 
 template<typename ElementT, typename SizeT>
 inline constexpr typename TArrayView<ElementT, SizeT>::ElementType* TArrayView<ElementT, SizeT>::GetAt(SizeType idx) const noexcept
 {
-	KOR_ASSERT(IsValidIndex(idx));
-	return _data + idx;
+	const bool isValid = IsValidIndex(idx);
+	KOR_ASSERT_DEBUG(isValid);
+	return isValid ? _data + idx : nullptr;
 }
 
 template<typename ElementT, typename SizeT>

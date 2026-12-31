@@ -53,21 +53,22 @@ struct TAllocatorOps
 		uint32 alignment = ElementAlignment) noexcept;
 
 	// Uses native Reallocate if available, otherwise Allocate + Move + Deallocate
-	// The fallback moves min(oldCapacity, newCapacity) elements bitwise (memmove)
+	// The fallback moves min(numToPreserve, newCapacity) elements bitwise (memmove)
 	// Asserts if the fallback allocation fails
-	// oldCapacity == 0 -> frees ptr (if any) and allocates a fresh block
+	// numToPreserve == 0 -> frees ptr (if any) and allocates a fresh block
 	static PointerType ReallocateWithFallback(
 		AllocatorType& allocator,
 		PointerType ptr,
 		SizeType newCapacity,
-		SizeType oldCapacity,
+		SizeType numToPreserve,
 		uint32 alignment = ElementAlignment) noexcept;
 
 	// Lifetime-aware reallocation: only [0, oldConstructed) holds live elements
 	// Untyped or trivially relocatable -> ReallocateWithFallback, moving oldConstructed elements
 	// Otherwise -> Allocate + MoveConstruct + destroy and free the old block
+	// If Allocate returns the existing block, keep the surviving prefix in place.
 	// The remainder of the new block is left uninitialized
-	// oldConstructed == 0 -> frees ptr (if oldCapacity > 0) and allocates a fresh block
+	// A fallback allocation preserves only the live prefix, bounded by newCapacity.
 	static PointerType ReallocateConstructed(
 		AllocatorType& allocator,
 		PointerType ptr,
