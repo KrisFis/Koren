@@ -6,6 +6,7 @@
 #include "Kor/Container/Minimal.h"
 
 #include "Kor/Math/MathOps.h"
+#include "Kor/Memory/Algo.h"
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
 #include "Kor/Memory/BitReference.h"
@@ -151,21 +152,6 @@ namespace Detail
 			word = (WordType)((word & ~(WordType(1) << bitIdx)) | (WordType(val) << bitIdx));
 		}
 
-		// Reads 'num' bits starting at 'idx' into the low bits of the result.
-		// * num must be in [1, BitsPerWord]; range may straddle two words
-		inline static WordType ReadBits(const WordType* data, USizeType idx, USizeType num) noexcept
-		{
-			const USizeType wordIdx = ToWordIndex(idx);
-			const USizeType bitIdx = ToWordBitIndex(idx);
-
-			WordType val = (WordType)(data[wordIdx] >> bitIdx);
-			if (bitIdx + num > BitsPerWord)
-			{
-				val = (WordType)(val | (data[wordIdx + 1] << (BitsPerWord - bitIdx)));
-			}
-			return (WordType)(val & ToLowMask(num));
-		}
-
 		// Writes the low 'num' bits of 'val' at 'idx', preserving all other bits.
 		// * num must be > 0 and the range must lie within a single word
 		// * bits of 'val' above 'num' must be zero
@@ -203,7 +189,7 @@ namespace Detail
 			if (const USizeType destBitIdx = ToWordBitIndex(destIdx); destBitIdx > 0)
 			{
 				const USizeType step = SMathOps::Min(num, BitsPerWord - destBitIdx);
-				WriteBits(dest, destIdx, step, ReadBits(src, srcIdx, step));
+				WriteBits(dest, destIdx, step, Algo::ReadBits(src, srcIdx, step));
 
 				destIdx += step;
 				srcIdx += step;
@@ -231,7 +217,8 @@ namespace Detail
 			if (const USizeType bitNum = ToWordBitIndex(num); bitNum > 0)
 			{
 				const USizeType offset = ToBitNum(wordNum);
-				WriteBits(dest, destIdx + offset, bitNum, ReadBits(src, srcIdx + offset, bitNum));
+				const WordType bits = Algo::ReadBits<WordType, USizeType>(src, srcIdx + offset, bitNum);
+				WriteBits(dest, destIdx + offset, bitNum, bits);
 			}
 		}
 
@@ -243,7 +230,8 @@ namespace Detail
 				const USizeType step = SMathOps::Min(num, endBitIdx);
 
 				num -= step;
-				WriteBits(dest, destIdx + num, step, ReadBits(src, srcIdx + num, step));
+				const WordType bits = Algo::ReadBits<WordType, USizeType>(src, srcIdx + num, step);
+				WriteBits(dest, destIdx + num, step, bits);
 			}
 
 			// Whole words
@@ -267,7 +255,7 @@ namespace Detail
 			// Leading partial word
 			if (bitNum > 0)
 			{
-				WriteBits(dest, destIdx, bitNum, ReadBits(src, srcIdx, bitNum));
+				WriteBits(dest, destIdx, bitNum, Algo::ReadBits(src, srcIdx, bitNum));
 			}
 		}
 

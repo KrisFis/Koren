@@ -5,9 +5,10 @@
 
 #include "Kor/Container/Minimal.h"
 
+#include "Kor/Container/BitView.h"
 #include "Kor/Container/ContainerTraits.h"
 #include "Kor/Container/Detail/BitArrayStorage.h"
-#include "Kor/Math/MathOps.h"
+#include "Kor/Memory/Algo.h"
 #include "Kor/Memory/Allocator.h"
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
@@ -131,6 +132,21 @@ public:
 
 	// True if idx is in [0, GetNum()).
 	bool IsValidIndex(SizeType idx) const noexcept;
+
+	// Views borrow the current logical bits. Reallocation invalidates all views.
+	// -------------------------------------------------------------------------
+
+	TBitView<WordType, SizeType> View() noexcept;
+	TConstBitView<WordType, SizeType> View() const noexcept;
+
+	TBitView<WordType, SizeType> SubView(SizeType idx, SizeType num) noexcept;
+	TConstBitView<WordType, SizeType> SubView(SizeType idx, SizeType num) const noexcept;
+
+	TBitView<WordType, SizeType> LeftView(SizeType num) noexcept;
+	TConstBitView<WordType, SizeType> LeftView(SizeType num) const noexcept;
+
+	TBitView<WordType, SizeType> RightView(SizeType num) noexcept;
+	TConstBitView<WordType, SizeType> RightView(SizeType num) const noexcept;
 
 	// GetAt / SetAt / FlipAt
 	// Safe, non-crashing access; never touches memory out of bounds.

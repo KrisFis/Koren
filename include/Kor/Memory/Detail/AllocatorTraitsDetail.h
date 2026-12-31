@@ -79,6 +79,12 @@ namespace Detail::Allocator
 	template<IsAllocator_C T>
 	inline constexpr bool SupportsShrinkPolicy_V = NeedsAlignment_V<T> ? CanCalculateShrink_C<T, uint32> : CanCalculateShrink_C<T>;
 
+	template<IsAllocator_C T>
+	inline constexpr bool IsStateful_V = IsEmpty_V<T> || requires
+	{
+		requires TBoolValue<static_cast<bool>(T::IsStateful)>::Value;
+	};
+
 	KOR_DEFINE_GET_TYPE_TRAIT(TUntypedOf, Untyped)
 	KOR_DEFINE_GET_TEMPLATE_TYPE_TRAIT(TTypedOf, Typed)
 

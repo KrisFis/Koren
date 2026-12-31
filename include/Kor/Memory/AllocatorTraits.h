@@ -112,6 +112,9 @@ struct TAllocatorTraits
 		// True if `CalculateShrink` is callable and its result converts to `SizeType`.
 		SupportsShrinkPolicy = Detail::Allocator::SupportsShrinkPolicy_V<T>,
 
+		// True if allocator is stateful or when `IteratorType::IsStateful` casts to `true` at compile time.
+		IsStateful = IsEmpty_V<AllocatorType>,
+
 		// True if `ElementType` differs from `void`, indicating object storage.
 		IsTyped = !IsVoid_V<ElementType>,
 

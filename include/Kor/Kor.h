@@ -26,8 +26,9 @@
 #include "Kor/Container/Array.h"
 #include "Kor/Container/ArrayView.h"
 #include "Kor/Container/BitArray.h"
+#include "Kor/Container/BitView.h"
 #include "Kor/Container/ContainerTraits.h"
-#include "Kor/Container/Iterator.h"
+#include "Kor/Container/Deque.h"
 #include "Kor/Container/Queue.h"
 
 // IO
@@ -43,6 +44,7 @@
 // Memory
 // -------------------------------------------------------------------------
 
+#include "Kor/Memory/Algo.h"
 #include "Kor/Memory/Allocator.h"
 #include "Kor/Memory/AllocatorOps.h"
 #include "Kor/Memory/AllocatorTraits.h"
@@ -75,8 +77,6 @@
 #include "Kor/TypeTrait/Construct.h"
 #include "Kor/TypeTrait/Decay.h"
 #include "Kor/TypeTrait/Integer.h"
-#include "Kor/TypeTrait/Macros/HasFieldCheck.h"
-#include "Kor/TypeTrait/Macros/VariadicIterator.h"
 #include "Kor/TypeTrait/MemberFunction.h"
 #include "Kor/TypeTrait/MemberPointer.h"
 #include "Kor/TypeTrait/Pack.h"
@@ -84,6 +84,8 @@
 #include "Kor/TypeTrait/Qualifier.h"
 #include "Kor/TypeTrait/Relationship.h"
 #include "Kor/TypeTrait/String.h"
+#include "Kor/TypeTrait/Macros/HasFieldCheck.h"
+#include "Kor/TypeTrait/Macros/VariadicIterator.h"
 
 // Utility
 // -------------------------------------------------------------------------

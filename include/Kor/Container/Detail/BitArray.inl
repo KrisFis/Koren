@@ -176,6 +176,62 @@ KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::IsValidIndex(SizeType i
 }
 
 template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::View() noexcept
+{
+	return TBitView<WordType, SizeType>(GetData(), GetNum());
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TConstBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::View() const noexcept
+{
+	return TConstBitView<WordType, SizeType>(GetData(), GetNum());
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) noexcept
+{
+	return View().SubView(idx, num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TConstBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::SubView(SizeType idx, SizeType num) const noexcept
+{
+	return View().SubView(idx, num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::LeftView(SizeType num) noexcept
+{
+	return View().LeftView(num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TConstBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::LeftView(SizeType num) const noexcept
+{
+	return View().LeftView(num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::RightView(SizeType num) noexcept
+{
+	return View().RightView(num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
+KOR_FORCEINLINE TConstBitView<WordT, typename TBitArray<WordT, AllocatorFamilyT>::SizeType>
+TBitArray<WordT, AllocatorFamilyT>::RightView(SizeType num) const noexcept
+{
+	return View().RightView(num);
+}
+
+template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE_DEBUG bool TBitArray<WordT, AllocatorFamilyT>::GetAt(SizeType idx, bool fallback) const noexcept
 {
 	if (!IsValidIndex(idx)) return fallback;
@@ -416,22 +472,7 @@ KOR_FORCEINLINE void TBitArray<WordT, AllocatorFamilyT>::Assign(TBitArray&& othe
 template<typename WordT, typename AllocatorFamilyT>
 inline typename TBitArray<WordT, AllocatorFamilyT>::SizeType TBitArray<WordT, AllocatorFamilyT>::FindIndex(bool val) const noexcept
 {
-	const USizeType wordNum = StorageType::ToWordNum((USizeType)_storage.Num);
-
-	// Searching for false is searching for true in the inverted word
-	const WordType invert = (WordType)(WordType(val) - WordType(1)); // all zeros or all ones
-
-	for (USizeType i = 0; i < wordNum; ++i)
-	{
-		const WordType word = (WordType)(_storage.Data[i] ^ invert);
-		if (word == 0) continue;
-
-		const SizeType idx = (SizeType)(StorageType::ToBitNum(i) + (USizeType)SMathOps::CountTrailingZeros(word));
-
-		// Unused bits of the last word are zero, so they match when searching for false
-		return idx < _storage.Num ? idx : KOR_INDEX_NONE;
-	}
-	return KOR_INDEX_NONE;
+	return Algo::FindBitIndex(_storage.Data, SizeType(0), _storage.Num, val);
 }
 
 template<typename WordT, typename AllocatorFamilyT>
@@ -443,23 +484,23 @@ KOR_FORCEINLINE bool TBitArray<WordT, AllocatorFamilyT>::Contains(bool val) cons
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::begin() noexcept
 {
-	return IteratorType(_storage.Data, 0);
+	return View().begin();
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::begin() const noexcept
 {
-	return ConstIteratorType(_storage.Data, _storage.Num - 1);
+	return View().begin();
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::IteratorType TBitArray<WordT, AllocatorFamilyT>::end() noexcept
 {
-	return IteratorType(_storage.Data, _storage.Num - 1);
+	return View().end();
 }
 
 template<typename WordT, typename AllocatorFamilyT>
 KOR_FORCEINLINE typename TBitArray<WordT, AllocatorFamilyT>::ConstIteratorType TBitArray<WordT, AllocatorFamilyT>::end() const noexcept
 {
-	return ConstIteratorType(_storage.Data, _storage.Num - 1);
+	return View().end();
 }
