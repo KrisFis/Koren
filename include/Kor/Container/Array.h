@@ -51,8 +51,8 @@ public:
 
 	using ILType = std::initializer_list<ElementType>;
 
-	using IteratorType = ElementType*;
 	using ConstIteratorType = const ElementType*;
+	using IteratorType = ElementType*;
 
 	enum { IsContiguous = true };
 
@@ -63,7 +63,7 @@ public:
 	constexpr TArray() noexcept;
 	explicit constexpr TArray(AllocatorType&& allocator) noexcept;
 
-	// Leaves Detail state uninitialized.
+	// Leaves state uninitialized.
 	// * Caller must bring it to a valid state before any other use.
 	explicit consteval TArray(Init::SConstEval) noexcept;
 

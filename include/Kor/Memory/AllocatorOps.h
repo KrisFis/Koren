@@ -66,6 +66,7 @@ struct TAllocatorOps
 	// Lifetime-aware reallocation: only [0, oldConstructed) holds live elements
 	// Untyped or trivially relocatable -> ReallocateWithFallback, moving oldConstructed elements
 	// Otherwise -> Allocate + MoveConstruct + destroy and free the old block
+	// If Allocate returns the existing block, keep the surviving prefix in place.
 	// The remainder of the new block is left uninitialized
 	// oldConstructed == 0 -> frees ptr (if oldCapacity > 0) and allocates a fresh block
 	static PointerType ReallocateConstructed(

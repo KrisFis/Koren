@@ -90,6 +90,15 @@ typename TAllocatorOps<AllocatorT>::PointerType TAllocatorOps<AllocatorT>::Reall
 			PointerType newData = Allocate(allocator, newCapacity, alignment);
 			KOR_ASSERT(newData);
 
+			if (newData == ptr)
+			{
+				if (newCapacity < oldConstructed)
+				{
+					SMemoryOps::Destruct(ptr + newCapacity, oldConstructed - newCapacity);
+				}
+				return newData;
+			}
+
 			SMemoryOps::MoveConstruct(newData, ptr, SMathOps::Min(oldConstructed, newCapacity));
 			DeallocateConstructed(allocator, ptr, oldConstructed, alignment);
 
