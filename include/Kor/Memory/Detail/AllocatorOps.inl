@@ -9,6 +9,7 @@ KOR_FORCEINLINE typename TAllocatorOps<AllocatorT>::PointerType TAllocatorOps<Al
 	SizeType capacity,
 	uint32 alignment) noexcept
 {
+	KOR_ASSERT(capacity >= 0 && (uint64)capacity <= TLimits<usize>::Max / ElementSize);
 	if constexpr (Traits::NeedsAlignment) { return allocator.Allocate(capacity, alignment); }
 	else { return allocator.Allocate(capacity); }
 }
@@ -20,9 +21,10 @@ KOR_FORCEINLINE typename TAllocatorOps<AllocatorT>::PointerType TAllocatorOps<Al
 	SizeType newCapacity,
 	uint32 alignment) noexcept
 {
+	KOR_ASSERT(newCapacity >= 0 && (uint64)newCapacity <= TLimits<usize>::Max / ElementSize);
 	static_assert(Traits::SupportsReallocate,
 	              "Allocator does not support Reallocate. "
-	              "Prefer `ReallocateWithFallback(allocator, ptr, newCapacity, oldCapacity, alignment)`");
+	              "Prefer `ReallocateWithFallback(allocator, ptr, newCapacity, numToPreserve, alignment)`");
 
 	if constexpr (Traits::NeedsAlignment) { return allocator.Reallocate(ptr, newCapacity, alignment); }
 	else { return allocator.Reallocate(ptr, newCapacity); }
@@ -33,20 +35,22 @@ typename TAllocatorOps<AllocatorT>::PointerType TAllocatorOps<AllocatorT>::Reall
 	AllocatorType& allocator,
 	PointerType ptr,
 	SizeType newCapacity,
-	SizeType oldCapacity,
+	SizeType numToPreserve,
 	uint32 alignment) noexcept
 {
+	KOR_ASSERT(numToPreserve >= 0);
 	if constexpr (Traits::SupportsReallocate)
 	{
-		if constexpr (Traits::NeedsAlignment) { return allocator.Reallocate(ptr, newCapacity, alignment); }
-		else { return allocator.Reallocate(ptr, newCapacity); }
+		return Reallocate(allocator, ptr, newCapacity, alignment);
 	}
-	else if (oldCapacity > 0)
+	else if (numToPreserve > 0)
 	{
 		PointerType newData = Allocate(allocator, newCapacity, alignment);
 		KOR_ASSERT(newData);
 
-		SPlatformMemoryOps::Move(newData, ptr, SMathOps::Min(oldCapacity, newCapacity) * ElementSize);
+		if (newData == ptr) return newData;
+		const usize count = (usize)SMathOps::Min(numToPreserve, newCapacity);
+		SPlatformMemoryOps::Move(newData, ptr, count * ElementSize);
 		Deallocate(allocator, ptr, alignment);
 
 		return newData;
@@ -67,10 +71,10 @@ typename TAllocatorOps<AllocatorT>::PointerType TAllocatorOps<AllocatorT>::Reall
 	SizeType oldConstructed,
 	uint32 alignment) noexcept
 {
+	KOR_ASSERT(oldConstructed >= 0 && oldConstructed <= oldCapacity);
 	if constexpr (!Traits::IsTyped)
 	{
-		// We know that "oldConstructed" will be used for moving bytes and we don't want to move "oldCapacity"
-		return ReallocateWithFallback(allocator, ptr, newCapacity, oldCapacity, alignment);
+		return ReallocateWithFallback(allocator, ptr, newCapacity, oldConstructed, alignment);
 	}
 	else // Traits::IsTyped
 	{
@@ -82,8 +86,7 @@ typename TAllocatorOps<AllocatorT>::PointerType TAllocatorOps<AllocatorT>::Reall
 				oldConstructed = newCapacity;
 			}
 
-			// We know that "oldConstructed" will be used for moving bytes and we don't want to move "oldCapacity"
-			return ReallocateWithFallback(allocator, ptr, newCapacity, oldCapacity, alignment);
+			return ReallocateWithFallback(allocator, ptr, newCapacity, oldConstructed, alignment);
 		}
 		else if (oldConstructed > 0)
 		{

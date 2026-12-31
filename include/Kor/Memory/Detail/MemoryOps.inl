@@ -447,21 +447,14 @@ KOR_FORCEINLINE int32 SMemoryOps::Compare(const void* lhs, const void* rhs, uint
 template<typename T, typename R>
 KOR_FORCEINLINE int32 SMemoryOps::Compare(const T* lhs, const R* rhs, uint64 num) noexcept
 {
-	if constexpr (!IsFundamental_V<T> && !IsEnum_V<T>)
+	while (num-- > 0)
 	{
-		while (num-- > 0)
-		{
-			if (*lhs < *rhs) return -1;
-			if (*rhs < *lhs) return 1;
-			++lhs;
-			++rhs;
-		}
-		return 0;
-	} 
-	else
-	{
-		return Compare((const void*)lhs, (const void*)rhs, sizeof(T) * num);
+		if (*lhs < *rhs) return -1;
+		if (*rhs < *lhs) return 1;
+		++lhs;
+		++rhs;
 	}
+	return 0;
 }
 
 KOR_FORCEINLINE bool SMemoryOps::IsEqual(const void* lhs, const void* rhs, uint64 size) noexcept
@@ -472,7 +465,7 @@ KOR_FORCEINLINE bool SMemoryOps::IsEqual(const void* lhs, const void* rhs, uint6
 template<typename T, typename R>
 KOR_FORCEINLINE bool SMemoryOps::IsEqual(const T* lhs, const R* rhs, uint64 num) noexcept
 {
-	if constexpr (!IsFundamental_V<T> && !IsEnum_V<T>)
+	if constexpr (!(IsSame_V<T, R> && IsInteger_V<T>))
 	{
 		while (num-- > 0)
 		{

@@ -31,17 +31,16 @@ inline SizeType SDefaultAllocationPolicy::CalculateGrow(SizeType newNum, SizeTyp
 	static constexpr SizeType FACTOR_NUM = 3;
 	static constexpr SizeType FACTOR_DEN = 8;
 
-	// First small allocation: start at INIT
-	if (oldNum == 0 && newNum <= INIT)
-	{
-		return INIT;
-	}
-
-	// 64-bit intermediate so num * FACTOR_NUM can't overflow a 32-bit SizeT
+	KOR_ASSERT(bytesPerElement > 0);
+	const uint64 limit = SMathOps::Min<uint64>(TLimits<SizeType>::Max, TLimits<usize>::Max / bytesPerElement);
 	const uint64 n = (uint64)newNum;
-	const uint64 result = n + (n * FACTOR_NUM) / FACTOR_DEN + PADDING;
+	KOR_ASSERT(n <= limit);
+	if (oldNum == 0 && newNum <= INIT) return (SizeType)SMathOps::Min<uint64>(INIT, limit);
 
-	return (SizeType)SMathOps::Clamp<uint64>(result, 0, TLimits<SizeType>::Max);
+	// Split the quotient and remainder so the factor also fits for 64-bit counts.
+	const uint64 extra = (n / FACTOR_DEN) * FACTOR_NUM + (n % FACTOR_DEN) * FACTOR_NUM / FACTOR_DEN + PADDING;
+	if (n >= limit || extra >= limit - n) return (SizeType)limit;
+	return (SizeType)(n + extra);
 }
 
 template<typename SizeType>

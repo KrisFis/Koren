@@ -26,6 +26,10 @@ KOR_NAMESPACE_BEGIN
 //   TArray<int32> values = { 1, 2, 3 };
 //   values.Add(4);
 //
+// Arguments to Add, Emplace, Insert, Append, Assign and multi-element removal
+// must not reference this array's storage. This includes indirect references.
+// Counted _GetRef operations require a positive count.
+//
 // TODO: Support generic containers via constructor/comparison operators
 // NOTE: Might be worth to include "extract_if/drain" pattern
 //
@@ -223,7 +227,7 @@ public:
 	void SetNumUninitialized(SizeType num) noexcept;
 
 	// Frees excess capacity so GetReservedNum() == GetNum().
-	// * No-op if already tight or empty.
+	// * Releases the buffer when empty.
 	void ShrinkToFit() noexcept;
 
 	// Destroys all elements. Num becomes 0, capacity is unchanged.
@@ -393,7 +397,7 @@ public:
 	// * Never asserts, even on an empty array.
 	// -------------------------------------------------------------------------
 
-	// Matches via memcmp if simple type otherwise operator==
+	// Matches by value using operator==
 	template<typename KeyType>
 	SizeType FindIndex(const KeyType& key) const noexcept;
 
@@ -405,11 +409,11 @@ public:
 	// Returns a pointer to the first match, or nullptr. Never asserts.
 	// -------------------------------------------------------------------------
 
-	// Matches via memcmp if simple type otherwise operator==
+	// Matches by value using operator==
 	template<typename KeyType>
 	ElementType* Find(const KeyType& key) noexcept;
 
-	// Matches via memcmp if simple type otherwise operator==
+	// Matches by value using operator==
 	template<typename KeyType>
 	const ElementType* Find(const KeyType& key) const noexcept;
 
@@ -424,7 +428,7 @@ public:
 	// True if any element matches. Never asserts; false on an empty array.
 	// -------------------------------------------------------------------------
 
-	// Matches via memcmp if simple type otherwise operator==
+	// Matches by value using operator==
 	template<typename KeyType>
 	bool Contains(const KeyType& key) const noexcept;
 
